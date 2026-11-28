@@ -474,10 +474,10 @@ window.CourseBackend = {
         const cleanEmail = String(student.email || "").trim().toLowerCase();
 
         try {
-            // Consulta public.pedidos onde status_pagamento = 'pago'
+            // Consulta public.pedidos onde status_pagamento = 'pago' (incluindo codigo_rastreio caso o Admin cole um link de PDF lá)
             const pedidosPagos = await this.supabaseSelect(
                 "pedidos",
-                `select=id,cliente_id,cliente_cpf,cliente_email,status_pagamento,itens,valor_total,created_at&status_pagamento=eq.pago&order=id.desc&limit=200`
+                `select=id,cliente_id,cliente_cpf,cliente_email,status_pagamento,codigo_rastreio,itens,valor_total,created_at&status_pagamento=eq.pago&order=id.desc&limit=200`
             );
 
             const meusPedidos = (pedidosPagos || []).filter(p => {
@@ -507,20 +507,41 @@ window.CourseBackend = {
                     if (idStr === "CERT_20H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("20h") || titStr.includes("20 horas")))) {
                         cursoPago = true;
                         if (!paidTiers.CERT_20H) {
-                            paidTiers.CERT_20H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 20h", valor: it.preco_unit || p.valor_total };
+                            paidTiers.CERT_20H = {
+                                pedido_id: p.id,
+                                titulo: it.titulo || "Certificado Curso Básico 20h",
+                                valor: it.preco_unit || p.valor_total,
+                                data_compra: p.created_at,
+                                link_arquivo_admin: p.codigo_rastreio || "",
+                                codigo_validacao: `TAGS-20H-${p.id}`
+                            };
                         }
                     }
                     if (idStr === "CERT_40H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("40h") || titStr.includes("40 horas")))) {
                         cursoPago = true;
                         if (!paidTiers.CERT_40H) {
-                            paidTiers.CERT_40H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 40h", valor: it.preco_unit || p.valor_total };
+                            paidTiers.CERT_40H = {
+                                pedido_id: p.id,
+                                titulo: it.titulo || "Certificado Curso Básico 40h",
+                                valor: it.preco_unit || p.valor_total,
+                                data_compra: p.created_at,
+                                link_arquivo_admin: p.codigo_rastreio || "",
+                                codigo_validacao: `TAGS-40H-${p.id}`
+                            };
                         }
                     }
                     if (idStr === "CERT_75H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("75h") || titStr.includes("75 horas")))) {
                         cursoPago = true;
                         acessoAvancado = true;
                         if (!paidTiers.CERT_75H) {
-                            paidTiers.CERT_75H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 75h", valor: it.preco_unit || p.valor_total };
+                            paidTiers.CERT_75H = {
+                                pedido_id: p.id,
+                                titulo: it.titulo || "Certificado Curso Básico 75h",
+                                valor: it.preco_unit || p.valor_total,
+                                data_compra: p.created_at,
+                                link_arquivo_admin: p.codigo_rastreio || "",
+                                codigo_validacao: `TAGS-75H-${p.id}`
+                            };
                         }
                     }
                     if (titStr.includes("avan") || titStr.includes("mentoria")) {

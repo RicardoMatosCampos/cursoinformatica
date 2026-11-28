@@ -3236,25 +3236,47 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
             <label class="cert-self-confirm-label">
                 <input type="checkbox" id="paid-confirm-chk" checked>
                 <div>
-                    <strong>✅ Confirmação do Aluno para Emissão</strong>
-                    <span>Confirmo que meus dados acima estão corretos, que concluí as atividades da carga horária escolhida e solicito o envio do meu Certificado Oficial.</span>
+                    <strong>✅ Certificado Salvo Permanentemente na Sua Conta</strong>
+                    <span>Este certificado fica vinculado ao seu login (CPF/E-mail). Você pode visualizá-lo, baixar em PDF (Frente e Verso) ou solicitar por WhatsApp/E-mail sempre que precisar!</span>
                 </div>
             </label>
         </div>
 
-        <p style="font-size: 13px; color: var(--text-secondary); margin: 14px 0 10px;">
-            Envie agora a sua solicitação com a confirmação de pagamento pelo <strong>WhatsApp</strong> ou por <strong>E-mail</strong> para receber o arquivo do seu certificado:
+        <!-- MINIATURA / PRÉVIA DO CERTIFICADO DISPONÍVEL NA CONTA DO ALUNO -->
+        <div class="student-saved-cert-card" id="student-saved-cert-card">
+            <div class="saved-cert-seal">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <div class="saved-cert-info">
+                <span class="saved-cert-tag">DISPONÍVEL NA SUA CONTA 24H</span>
+                <h4 id="saved-cert-preview-title">Certificado de Informática Básica</h4>
+                <p id="saved-cert-preview-meta">Emitido para: Aluno • Código: TAGS-000</p>
+            </div>
+            <button type="button" id="btn-open-pdf-cert" class="btn btn-primary" style="background: linear-gradient(135deg, #10b981, #059669); padding: 12px 18px;">
+                <i class="fa-solid fa-file-pdf"></i> Abrir / Baixar Certificado (PDF)
+            </button>
+        </div>
+
+        <!-- Botão extra caso o Admin tenha anexado um link externo no campo Rastreio/Obs do Pedido na Loja -->
+        <div id="admin-custom-cert-link-box" style="display: none; margin-top: 12px;">
+            <a id="btn-admin-custom-cert" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100" style="background: #8b5cf6; padding: 13px 20px;">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Baixar Arquivo do Certificado Enviado pelo Professor
+            </a>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-secondary); margin: 18px 0 10px;">
+            Além de baixar acima quando quiser, você também pode enviar ou solicitar pelo <strong>WhatsApp</strong> e <strong>E-mail</strong>:
         </p>
 
         <div class="cert-request-buttons">
             <a id="btn-wpp-paid" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100" style="padding: 14px 20px; font-size: 0.98rem;">
-                <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> Solicitar Certificado pelo WhatsApp (92 99490-1349)
+                <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> Enviar / Solicitar pelo WhatsApp (92 99490-1349)
             </a>
             <a id="btn-email-paid" href="#" class="btn btn-primary w-100" style="padding: 13px 20px; font-size: 0.95rem; background: #2563eb;">
-                <i class="fa-solid fa-envelope"></i> Solicitar Certificado por E-mail (rmc.tec.cia@gmail.com)
+                <i class="fa-solid fa-envelope"></i> Enviar / Solicitar por E-mail (rmc.tec.cia@gmail.com)
             </a>
             <button type="button" id="btn-resend-auto-notify" class="btn btn-secondary w-100" style="font-size: 12.5px; padding: 10px 14px;">
-                <i class="fa-solid fa-bell"></i> Reenviar Alerta Automático ao Professor
+                <i class="fa-solid fa-bell"></i> Reenviar Confirmação Automática ao Professor
             </button>
         </div>
     </div>

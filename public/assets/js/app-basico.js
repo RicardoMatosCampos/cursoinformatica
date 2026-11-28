@@ -674,6 +674,159 @@ document.addEventListener('DOMContentLoaded', () => {
         return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
+    // Gera e abre o Certificado Oficial da TagsInfor (Frente e Verso A4 Paisagem pronto para Salvar em PDF / Imprimir 24h)
+    function openPrintableCertificateWindow({ nome, cpf, hoursLabel, tierId, pedidoId, codigoValidacao, dataEmissao }) {
+        let syllabusItems = [
+            "<li><strong>Módulo 1 – Introdução à Informática (10h):</strong> Conceitos fundamentais, história e evolução dos computadores, hardware, periféricos, conexões físicas, sistemas operacionais e ambiente Windows.</li>",
+            "<li><strong>Módulo 2 – Sistema Operacional e Windows (10h):</strong> Estrutura de diretórios, criação e gerenciamento de arquivos e pastas, atalhos do sistema, personalização e armazenamento removível seguro.</li>"
+        ];
+
+        if (tierId === 'CERT_40H') {
+            syllabusItems = [
+                "<li><strong>Módulo 1 – Introdução à Informática (10h):</strong> Conceitos fundamentais, evolução dos computadores, componentes de hardware, periféricos e interface do sistema operacional.</li>",
+                "<li><strong>Módulo 2 – Sistema Operacional e Windows (20h):</strong> Organização de arquivos e subpastas, atalhos, pen drives, tipos de arquivos, painel de controle, atualizações, gerenciador de tarefas e instalação segura.</li>",
+                "<li><strong>Módulo 3 – Internet e Segurança Digital (10h):</strong> Navegadores, motores de busca, downloads seguros, e-mail corporativo, prevenção contra phishing e comportamento seguro em redes.</li>"
+            ];
+        } else if (tierId === 'CERT_75H') {
+            syllabusItems = [
+                "<li><strong>Módulo 1 – Introdução à Informática (10h):</strong> Fundamentos da computação, história dos computadores, hardware, periféricos e introdução ao Windows.</li>",
+                "<li><strong>Módulo 2 – Sistema Operacional e Windows (20h):</strong> Gestão avançada de arquivos e pastas, extensões, configurações do sistema, gerenciador de tarefas e segurança nativa.</li>",
+                "<li><strong>Módulo 3 – Internet e Segurança Digital (15h):</strong> Navegação segura, downloads, e-mail profissional, proteção contra golpes (phishing), senhas fortes, autenticação em 2 fatores (2FA) e netiqueta.</li>",
+                "<li><strong>Módulo 4 – Pacote Office e LibreOffice (20h):</strong> Edição e formatação de documentos (Word/Writer), planilhas eletrônicas e fórmulas (Excel/Calc) e apresentações profissionais (PowerPoint/Impress).</li>",
+                "<li><strong>Módulo 5 – Organização e Manutenção Preventiva (10h):</strong> Metodologia 5S digital, armazenamento em nuvem, conservação de hardware, manutenção preventiva e diagnóstico de falhas comuns.</li>"
+            ];
+        }
+
+        const certWin = window.open('', '_blank');
+        if (!certWin) {
+            alert("Permita pop-ups neste site para abrir e salvar o PDF do seu Certificado.");
+            return;
+        }
+
+        const htmlDoc = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificado Oficial TagsInfor - ${nome} (${hoursLabel})</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0f172a; font-family: 'Inter', sans-serif; color: #0f172a; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+        .toolbar { background: #1e293b; color: #f8fafc; padding: 14px 24px; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1080px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); }
+        .toolbar button { background: #10b981; color: #fff; border: none; padding: 10px 22px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .toolbar button:hover { background: #059669; }
+        .sheet { width: 1080px; height: 760px; background: #ffffff; border-radius: 6px; position: relative; padding: 36px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); overflow: hidden; page-break-after: always; }
+        .sheet-border { width: 100%; height: 100%; border: 3px solid #1e3a8a; padding: 8px; position: relative; }
+        .sheet-inner { width: 100%; height: 100%; border: 1.5px solid #93c5fd; padding: 42px 54px; display: flex; flex-direction: column; justify-content: space-between; position: relative; background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%); }
+        .header { text-align: center; }
+        .brand { font-size: 15px; font-weight: 800; letter-spacing: 3px; color: #2563eb; text-transform: uppercase; margin-bottom: 8px; }
+        .title { font-family: 'Playfair Display', serif; font-size: 46px; font-weight: 700; color: #0f172a; letter-spacing: 1px; }
+        .subtitle { font-size: 14px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 2px; margin-top: 6px; }
+        .body-text { text-align: center; max-width: 850px; margin: 0 auto; line-height: 1.8; font-size: 17px; color: #334155; }
+        .student-name { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 700; color: #1e3a8a; margin: 16px 0; border-bottom: 2px solid #cbd5e1; display: inline-block; padding: 0 32px 6px; }
+        .footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 20px; padding-top: 20px; }
+        .sig-block { text-align: center; width: 270px; }
+        .sig-name { font-family: 'Playfair Display', serif; font-style: italic; font-size: 22px; color: #1e3a8a; margin-bottom: 4px; }
+        .sig-line { border-top: 1.5px solid #334155; padding-top: 6px; font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; }
+        .sig-role { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .seal-badge { width: 110px; height: 110px; border-radius: 50%; border: 3px double #ca8a04; background: linear-gradient(135deg, #fef08a, #eab308); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #713f12; font-weight: 800; font-size: 11px; box-shadow: 0 4px 15px rgba(234,179,8,0.35); }
+        .seal-badge strong { font-size: 20px; display: block; }
+        .verso-title { font-size: 22px; font-weight: 800; color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 18px; text-transform: uppercase; }
+        .syllabus-list { list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.6; color: #1e293b; }
+        .syllabus-list li { background: #f1f5f9; border-left: 4px solid #2563eb; padding: 10px 14px; border-radius: 4px; }
+        .auth-box { background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 8px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #1e3a8a; }
+        @page { size: A4 landscape; margin: 0; }
+        @media print {
+            body { background: #fff; padding: 0; gap: 0; }
+            .toolbar { display: none !important; }
+            .sheet { width: 100vw; height: 100vh; box-shadow: none; border-radius: 0; padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <div>
+            <strong>🎓 Certificado Oficial TagsInfor (${hoursLabel})</strong>
+            <div style="font-size: 12px; color: #94a3b8;">Dica: Na janela de impressão, escolha "Salvar como PDF" para baixar o arquivo no seu computador ou celular.</div>
+        </div>
+        <button onclick="window.print()">🖨️ Salvar como PDF / Imprimir (Frente e Verso)</button>
+    </div>
+
+    <!-- PÁGINA 1: FRENTE DO CERTIFICADO -->
+    <div class="sheet">
+        <div class="sheet-border">
+            <div class="sheet-inner">
+                <div class="header">
+                    <div class="brand">TagsInfor • Educação & Tecnologia Profissional</div>
+                    <div class="title">CERTIFICADO DE CONCLUSÃO</div>
+                    <div class="subtitle">Curso Livre de Capacitação Profissional</div>
+                </div>
+
+                <div class="body-text">
+                    Certificamos que<br>
+                    <div class="student-name">${nome}</div><br>
+                    portador(a) do CPF nº <strong>${cpf}</strong>, concluiu com êxito o curso de
+                    <strong>Informática Básica Profissionalizante</strong>, com carga horária total de
+                    <strong>${hoursLabel}</strong>, cumprindo 100% das atividades teóricas e avaliações práticas de fixação.
+                </div>
+
+                <div class="footer">
+                    <div class="sig-block">
+                        <div style="font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 12px;">Manaus/AM, ${dataEmissao}</div>
+                        <div class="sig-line">Data e Local de Emissão</div>
+                        <div class="sig-role">Código de Registro: ${codigoValidacao}</div>
+                    </div>
+
+                    <div class="seal-badge">
+                        <span>CARGA HORÁRIA</span>
+                        <strong>${hoursLabel}</strong>
+                        <span>AUTENTICADO</span>
+                    </div>
+
+                    <div class="sig-block">
+                        <div class="sig-name">Ricardo Matos Campos</div>
+                        <div class="sig-line">Coordenação Pedagógica • TagsInfor</div>
+                        <div class="sig-role">Especialista em Redes & Docência no Ensino Superior</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA 2: VERSO DO CERTIFICADO (CONTEÚDO PROGRAMÁTICO E VALIDAÇÃO) -->
+    <div class="sheet">
+        <div class="sheet-border">
+            <div class="sheet-inner">
+                <div>
+                    <div class="verso-title">Conteúdo Programático Cumprido (${hoursLabel})</div>
+                    <ul class="syllabus-list">
+                        ${syllabusItems.join('')}
+                    </ul>
+                </div>
+
+                <div class="auth-box">
+                    <div style="line-height: 1.6;">
+                        <strong>REGISTRO DE AUTENTICIDADE E AMPARO LEGAL:</strong><br>
+                        • <strong>Titular:</strong> ${nome} (CPF: ${cpf})<br>
+                        • <strong>Código de Validação:</strong> <code>${codigoValidacao}</code> &nbsp;|&nbsp; <strong>Pedido Confirmado:</strong> #${pedidoId}<br>
+                        • Curso Livre de Qualificação Profissional amparado pela Lei nº 9.394/96 (Diretrizes e Bases da Educação Nacional) e Decreto nº 5.154/04.
+                    </div>
+                    <div style="text-align: right; font-weight: 700;">
+                        TAGSINFOR CURSOS<br>
+                        <span style="font-size: 12px; font-weight: 500;">Manaus - Amazonas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>`;
+
+        certWin.document.open();
+        certWin.document.write(htmlDoc);
+        certWin.document.close();
+    }
+
     function initCertificateCheckout() {
         stopPixPolling();
 
@@ -1056,6 +1209,39 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('paid-validation-code').textContent = codVal;
             const progEl = document.getElementById('paid-progress-info');
             if (progEl) progEl.textContent = progTxt;
+
+            // Atualiza o card permanente do certificado na conta do aluno
+            const prevTitle = document.getElementById('saved-cert-preview-title');
+            const prevMeta = document.getElementById('saved-cert-preview-meta');
+            if (prevTitle) prevTitle.textContent = `${certTitle} (${tierProgress.tier.hoursLabel})`;
+            if (prevMeta) prevMeta.textContent = `Aluno(a): ${stName} • CPF: ${stCpf} • Registro: ${codVal}`;
+
+            // Se o Admin tiver colado um link externo no campo Rastreio/Obs do Pedido na Loja, exibe o botão extra
+            const customLinkBox = document.getElementById('admin-custom-cert-link-box');
+            const customLinkBtn = document.getElementById('btn-admin-custom-cert');
+            if (customLinkBox && customLinkBtn && orderData.link_arquivo_admin && String(orderData.link_arquivo_admin).startsWith('http')) {
+                customLinkBtn.href = orderData.link_arquivo_admin;
+                customLinkBox.style.display = 'block';
+            } else if (customLinkBox) {
+                customLinkBox.style.display = 'none';
+            }
+
+            // Botão para Abrir / Baixar o Certificado Oficial em PDF (Frente e Verso A4) a qualquer momento
+            const btnOpenPdf = document.getElementById('btn-open-pdf-cert');
+            if (btnOpenPdf) {
+                btnOpenPdf.onclick = () => {
+                    openPrintableCertificateWindow({
+                        nome: stName,
+                        cpf: stCpf,
+                        email: stEmail,
+                        hoursLabel: tierProgress.tier.hoursLabel,
+                        tierId: tierId,
+                        pedidoId: orderData.pedido_id,
+                        codigoValidacao: codVal,
+                        dataEmissao: orderData.data_compra ? new Date(orderData.data_compra).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR')
+                    });
+                };
+            }
 
             // Texto completo padronizado com solicitação + observação de pagamento confirmado
             const fullMessageText = [
