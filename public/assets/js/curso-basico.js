@@ -3036,45 +3036,48 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
     <!-- PAINEL DE PROGRESSO POR FAIXA DE CARGA HORÁRIA (20H / 40H / 75H) -->
     <div id="cert-tiers-progress-overview" class="cert-tiers-overview"></div>
 
-    <!-- ETAPA 1: FORMULÁRIO E ESCOLHA DA CARGA HORÁRIA -->
+    <!-- SELETOR SEMPRE VISÍVEL DOS 3 CERTIFICADOS (1º: 20H | 2º: 40H | 3º: 75H) -->
+    <h3>1. Escolha qual Certificado deseja Emitir</h3>
+    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+        Clique no certificado desejado abaixo. Conforme você avança nos módulos, os próximos certificados são desbloqueados automaticamente:
+    </p>
+
+    <div class="cert-options-grid" id="cert-cards-selector">
+        <label class="cert-option-card active" data-option="CERT_20H">
+            <input type="radio" name="opcao_id_global" value="CERT_20H" checked>
+            <div class="cert-option-badge">1º Certificado • Mód. 2 (Aula 6)</div>
+            <div class="cert-option-hours">20 Horas</div>
+            <div class="cert-option-price">R$ 10,00</div>
+            <div class="cert-option-desc">Liberado ao concluir até a Aula 6 do Módulo 2</div>
+            <div class="cert-option-status" id="tier-status-CERT_20H">Verificando...</div>
+        </label>
+
+        <label class="cert-option-card" data-option="CERT_40H">
+            <input type="radio" name="opcao_id_global" value="CERT_40H">
+            <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">2º Certificado • Mód. 3 (Aula 5)</div>
+            <div class="cert-option-hours">40 Horas</div>
+            <div class="cert-option-price">R$ 29,90</div>
+            <div class="cert-option-desc">Liberado ao concluir até a Aula 5 do Módulo 3 (ou Módulo 3)</div>
+            <div class="cert-option-status" id="tier-status-CERT_40H">Verificando...</div>
+        </label>
+
+        <label class="cert-option-card" data-option="CERT_75H">
+            <input type="radio" name="opcao_id_global" value="CERT_75H">
+            <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">3º Certificado • Fim do Curso</div>
+            <div class="cert-option-hours">75 Horas</div>
+            <div class="cert-option-price">R$ 49,90</div>
+            <div class="cert-option-desc">Liberado somente ao concluir todo o curso (Módulo 5)</div>
+            <div class="cert-option-status" id="tier-status-CERT_75H">Verificando...</div>
+        </label>
+    </div>
+
+    <!-- Aviso dinâmico da faixa selecionada (mostra se já pagou, se faltam atividades ou se está pronto para emitir) -->
+    <div id="cert-selected-tier-gate" class="cert-tier-gate-box"></div>
+
+    <!-- ETAPA 1: FORMULÁRIO E FORMA DE PAGAMENTO -->
     <div id="cert-checkout-form-step">
-        <h3>1. Escolha a Carga Horária do Certificado</h3>
-        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
-            Cada certificado exige a conclusão das atividades que compõem sua carga horária <strong>e</strong> a confirmação do respectivo pagamento:
-        </p>
-
         <form id="form-pix-certificado" class="cert-checkout-form">
-            <div class="cert-options-grid">
-                <label class="cert-option-card active" data-option="CERT_20H">
-                    <input type="radio" name="opcao_id" value="CERT_20H" checked>
-                    <div class="cert-option-badge">Módulo 2 • Aula 6</div>
-                    <div class="cert-option-hours">20 Horas</div>
-                    <div class="cert-option-price">R$ 10,00</div>
-                    <div class="cert-option-desc">Liberado ao concluir até a Aula 6 do Módulo 2 (12 atividades)</div>
-                    <div class="cert-option-status" id="tier-status-CERT_20H">Verificando...</div>
-                </label>
-
-                <label class="cert-option-card" data-option="CERT_40H">
-                    <input type="radio" name="opcao_id" value="CERT_40H">
-                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Módulo 3 • Aula 5</div>
-                    <div class="cert-option-hours">40 Horas</div>
-                    <div class="cert-option-price">R$ 29,90</div>
-                    <div class="cert-option-desc">Liberado ao concluir até a Aula 5 do Módulo 3 (22 atividades)</div>
-                    <div class="cert-option-status" id="tier-status-CERT_40H">Verificando...</div>
-                </label>
-
-                <label class="cert-option-card" data-option="CERT_75H">
-                    <input type="radio" name="opcao_id" value="CERT_75H">
-                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Fim do Curso (Módulo 5)</div>
-                    <div class="cert-option-hours">75 Horas</div>
-                    <div class="cert-option-price">R$ 49,90</div>
-                    <div class="cert-option-desc">Liberado somente ao concluir todo o curso (46 atividades)</div>
-                    <div class="cert-option-status" id="tier-status-CERT_75H">Verificando...</div>
-                </label>
-            </div>
-
-            <!-- Aviso dinâmico da faixa selecionada (mostra se já pagou, se faltam atividades ou se está pronto para emitir) -->
-            <div id="cert-selected-tier-gate" class="cert-tier-gate-box"></div>
+            <input type="hidden" id="cert-selected-opcao-input" name="opcao_id" value="CERT_20H">
 
             <h3 style="margin-top: 28px;">2. Forma de Pagamento (Mercado Pago)</h3>
             <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Escolha entre PIX imediato ou Cartão de Crédito em até 2x (sem opção de boleto):</p>
@@ -3188,15 +3191,19 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
         </div>
     </div>
 
-    <!-- ETAPA 3: PAGAMENTO CONFIRMADO AUTOMATICAMENTE -->
+    <!-- ETAPA 3: PAGAMENTO CONFIRMADO + SOLICITAÇÃO DE EMISSÃO (WHATSAPP E E-MAIL) -->
     <div id="cert-paid-step" class="cert-paid-box" style="display: none;">
         <div class="cert-paid-icon">
             <i class="fa-solid fa-circle-check"></i>
         </div>
-        <h3>🎉 Pagamento Confirmado Automaticamente!</h3>
-        <p style="color: var(--text-secondary); max-width: 520px; margin: 8px auto 20px;">
-            O Mercado Pago confirmou o seu pagamento e o seu pedido já consta como <strong>PAGO</strong> no sistema da <strong>TagsInfor</strong>!
+        <h3>🎉 Pagamento Confirmado & Requisitos Concluídos!</h3>
+        <p style="color: var(--text-secondary); max-width: 540px; margin: 8px auto 16px;">
+            O seu pagamento já consta como <strong>PAGO</strong> no sistema da <strong>TagsInfor</strong> e você já concluiu as atividades obrigatórias desta carga horária!
         </p>
+
+        <div id="cert-auto-sent-badge" class="cert-auto-sent-badge">
+            <i class="fa-solid fa-paper-plane"></i> Solicitação e confirmação de pagamento registradas automaticamente no sistema!
+        </div>
 
         <div class="cert-receipt-card">
             <div class="cert-receipt-row">
@@ -3204,15 +3211,19 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
                 <strong id="paid-order-id">#000</strong>
             </div>
             <div class="cert-receipt-row">
-                <span>Status na Loja:</span>
-                <strong style="color: #10b981;"><i class="fa-solid fa-check"></i> PAGO E CONFIRMADO</strong>
+                <span>Observação de Pagamento:</span>
+                <strong style="color: #10b981;"><i class="fa-solid fa-check-double"></i> PAGO E CONFIRMADO (Mercado Pago)</strong>
             </div>
             <div class="cert-receipt-row">
-                <span>Certificado Escolhido:</span>
+                <span>Certificado Liberado:</span>
                 <strong id="paid-cert-title">-</strong>
             </div>
             <div class="cert-receipt-row">
-                <span>Aluno(a):</span>
+                <span>Progresso Cumprido:</span>
+                <strong id="paid-progress-info" style="color: #34d399;">-</strong>
+            </div>
+            <div class="cert-receipt-row">
+                <span>Aluno(a) / CPF:</span>
                 <strong id="paid-student-name">-</strong>
             </div>
             <div class="cert-receipt-row">
@@ -3221,12 +3232,29 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
             </div>
         </div>
 
-        <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center;">
-            <a id="btn-wpp-paid" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100" style="max-width: 420px; padding: 14px 20px; font-size: 1rem;">
-                <i class="fa-brands fa-whatsapp"></i> Receber Certificado no WhatsApp
+        <div class="cert-self-confirm-box" style="margin-top: 18px; text-align: left;">
+            <label class="cert-self-confirm-label">
+                <input type="checkbox" id="paid-confirm-chk" checked>
+                <div>
+                    <strong>✅ Confirmação do Aluno para Emissão</strong>
+                    <span>Confirmo que meus dados acima estão corretos, que concluí as atividades da carga horária escolhida e solicito o envio do meu Certificado Oficial.</span>
+                </div>
+            </label>
+        </div>
+
+        <p style="font-size: 13px; color: var(--text-secondary); margin: 14px 0 10px;">
+            Envie agora a sua solicitação com a confirmação de pagamento pelo <strong>WhatsApp</strong> ou por <strong>E-mail</strong> para receber o arquivo do seu certificado:
+        </p>
+
+        <div class="cert-request-buttons">
+            <a id="btn-wpp-paid" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100" style="padding: 14px 20px; font-size: 0.98rem;">
+                <i class="fa-brands fa-whatsapp" style="font-size: 18px;"></i> Solicitar Certificado pelo WhatsApp (92 99490-1349)
             </a>
-            <button type="button" id="btn-new-cert-order" class="btn btn-secondary" style="font-size: 12px; padding: 8px 14px;">
-                Fazer nova solicitação
+            <a id="btn-email-paid" href="#" class="btn btn-primary w-100" style="padding: 13px 20px; font-size: 0.95rem; background: #2563eb;">
+                <i class="fa-solid fa-envelope"></i> Solicitar Certificado por E-mail (rmc.tec.cia@gmail.com)
+            </a>
+            <button type="button" id="btn-resend-auto-notify" class="btn btn-secondary w-100" style="font-size: 12.5px; padding: 10px 14px;">
+                <i class="fa-solid fa-bell"></i> Reenviar Alerta Automático ao Professor
             </button>
         </div>
     </div>

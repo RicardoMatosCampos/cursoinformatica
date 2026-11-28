@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const SCRIPT_URL = (window.APP_CONFIG && window.APP_CONFIG.SCRIPT_URL) ||
         "https://script.google.com/macros/s/AKfycbwICJpxYs6JVOO5Htck3L4zEylMj01CyDnzOQxvBZP6UJXSi4CHU74sG9TjauAfqdzt/exec";
     const WHATSAPP_NUMBER = (window.APP_CONFIG && window.APP_CONFIG.WHATSAPP_NUMBER) || "5592994901349";
+    const ADMIN_EMAIL = (window.APP_CONFIG && window.APP_CONFIG.ADMIN_EMAIL) || "rmc.tec.cia@gmail.com";
 
     const studentKeySuffix = (currentStudent && (currentStudent.cpf || currentStudent.email))
         ? `_${String(currentStudent.cpf || currentStudent.email).replace(/[^a-zA-Z0-9]/g, '')}`
@@ -179,17 +180,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const doneLessons = requiredLessons.filter(item => completed.includes(item.lesson.id));
         const pendingLessons = requiredLessons.filter(item => !completed.includes(item.lesson.id));
+
+        // Verifica também se o aluno já concluiu a aula-marco ou o módulo correspondente
+        // (ex.: se concluiu o Módulo 3 ou até a Aula 5 do Módulo 3, libera o 2º certificado de 40h!)
+        let milestoneReached = pendingLessons.length === 0;
+        if (!milestoneReached && tierId === 'CERT_20H') {
+            const mod2LessonsUpTo6 = ['2-1', '2-2', '2-3', '2-4', '2-5', '2-6'];
+            const doneMod2UpTo6 = mod2LessonsUpTo6.every(id => completed.includes(id));
+            if (doneMod2UpTo6 || completed.length >= 12) {
+                milestoneReached = true;
+            }
+        } else if (!milestoneReached && tierId === 'CERT_40H') {
+            const mod3LessonsUpTo5 = ['3-1', '3-2', '3-3', '3-4', '3-5'];
+            const doneMod3UpTo5 = mod3LessonsUpTo5.every(id => completed.includes(id));
+            if (doneMod3UpTo5 || completed.includes('fix-3') || completed.length >= 22) {
+                milestoneReached = true;
+            }
+        }
+
         const total = requiredLessons.length;
-        const done = doneLessons.length;
+        const done = milestoneReached ? total : doneLessons.length;
         const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
         return {
             tier,
             total,
             done,
-            pendingCount: pendingLessons.length,
+            pendingCount: milestoneReached ? 0 : pendingLessons.length,
             percent,
-            isStudyComplete: total > 0 && pendingLessons.length === 0,
+            isStudyComplete: total > 0 && milestoneReached,
             nextPending: pendingLessons[0] || null
         };
     }
@@ -670,16 +689,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const gateBox = document.getElementById('cert-selected-tier-gate');
         const submitBtn = document.getElementById('btn-gerar-pix');
 
-        // Mapa dos pagamentos já confirmados para este aluno no Supabase (public.pedidos) ou localStorage
+        // Mapa dos pagamentos e pedidos por faixa (CERT_20H, CERT_40H, CERT_75H)
         let paidTiersMap = { CERT_20H: null, CERT_40H: null, CERT_75H: null };
+        let pendingOrdersByTier = { CERT_20H: null, CERT_40H: null, CERT_75H: null };
+
+        // Seleciona automaticamente o maior certificado que o aluno já desbloqueou pelo estudo!
+        // - Se concluiu todo o curso (75h) -> seleciona CERT_75H (3º Certificado)
+        // - Se concluiu o Módulo 3 / Aula 5 do Módulo 3 (40h) -> seleciona CERT_40H (2º Certificado)
+        // - Caso contrário -> seleciona CERT_20H (1º Certificado)
         let selectedTierId = 'CERT_20H';
+        if (getTierProgressInfo('CERT_75H').isStudyComplete) {
+            selectedTierId = 'CERT_75H';
+        } else if (getTierProgressInfo('CERT_40H').isStudyComplete) {
+            selectedTierId = 'CERT_40H';
+        }
 
         try {
             const localSaved = JSON.parse(localStorage.getItem(STORAGE_CERT_ORDER_KEY) || 'null');
-            if (localSaved && localSaved.status_pagamento === 'pago' && localSaved.opcao_id) {
-                paidTiersMap[localSaved.opcao_id] = localSaved;
+            if (localSaved && localSaved.pedido_id && localSaved.opcao_id) {
+                if (localSaved.status_pagamento === 'pago') {
+                    paidTiersMap[localSaved.opcao_id] = localSaved;
+                } else {
+                    pendingOrdersByTier[localSaved.opcao_id] = localSaved;
+                }
             }
         } catch (e) {}
+
+        function syncSelectedCardVisual(tierId) {
+            selectedTierId = tierId;
+            const hiddenIn = document.getElementById('cert-selected-opcao-input');
+            if (hiddenIn) hiddenIn.value = tierId;
+            root.querySelectorAll('.cert-option-card').forEach(c => {
+                const isTarget = c.getAttribute('data-option') === tierId;
+                c.classList.toggle('active', isTarget);
+                const r = c.querySelector('input[type="radio"]');
+                if (r) r.checked = isTarget;
+            });
+        }
+
+        syncSelectedCardVisual(selectedTierId);
 
         // Adiciona caixa de Declaração de Conclusão se ainda não existir
         if (form && !document.getElementById('cert-self-confirm-box')) {
@@ -763,21 +811,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }
 
-            // 3. Verifica a regra dupla (Atividades Concluídas da Faixa + Pagamento da Faixa) para a opção selecionada
+            // 3. Padronização das 4 situações para a opção selecionada (20h, 40h ou 75h):
+            // - Quem ainda NÃO pagou -> PODE PAGAR a qualquer momento!
+            // - Quem JÁ PAGOU -> Só libera a Solicitação do Certificado quando concluir as atividades da opção que pagou!
             const selInfo = getTierProgressInfo(selectedTierId);
             const selPaidOrder = paidTiersMap[selectedTierId];
 
-            // CASO A: Já pagou esta faixa E já concluiu todas as atividades exigidas para ela -> LIBERA O CERTIFICADO!
+            // CASO A: JÁ PAGOU esta faixa E JÁ CONCLUIU as atividades desta faixa -> LIBERA A SOLICITAÇÃO DO CERTIFICADO!
             if (selPaidOrder && selInfo.isStudyComplete) {
                 if (gateBox) {
                     gateBox.innerHTML = `
                         <div class="cert-gate-alert unlocked">
                             <div>
-                                <h4>🎉 Certificado de ${selInfo.tier.hoursLabel} Desbloqueado!</h4>
-                                <p>Você já concluiu as <strong>${selInfo.total} atividades</strong> (${selInfo.tier.descModulos}) e o seu pagamento (Pedido <strong>#${selPaidOrder.pedido_id}</strong>) já está confirmado!</p>
+                                <h4>🎉 Pagamento Confirmado (Pedido #${selPaidOrder.pedido_id}) + Requisitos de ${selInfo.tier.hoursLabel} Concluídos!</h4>
+                                <p>Observação: <strong>PAGAMENTO JÁ CONFIRMADO</strong> e todas as <strong>${selInfo.total} atividades</strong> (${selInfo.tier.descModulos}) foram concluídas. Sua opção de solicitar o certificado está liberada abaixo!</p>
                             </div>
                             <button type="button" id="btn-open-unlocked-cert" class="btn btn-success">
-                                <i class="fa-solid fa-award"></i> Emitir Certificado de ${selInfo.tier.hoursLabel} Agora
+                                <i class="fa-solid fa-award"></i> Solicitar Emissão do Certificado de ${selInfo.tier.hoursLabel}
                             </button>
                         </div>
                     `;
@@ -788,7 +838,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                 ...selPaidOrder,
                                 opcao_id: selectedTierId,
                                 titulo: selInfo.tier.titulo,
-                                nome: (loggedStudent && loggedStudent.nome) || document.getElementById('cert-nome')?.value || 'Aluno'
+                                valor: selPaidOrder.valor || selInfo.tier.valor,
+                                nome: (loggedStudent && loggedStudent.nome) || document.getElementById('cert-nome')?.value || 'Aluno',
+                                cpf: (loggedStudent && loggedStudent.cpf) || document.getElementById('cert-cpf')?.value || '',
+                                email: (loggedStudent && loggedStudent.email) || document.getElementById('cert-email')?.value || '',
+                                telefone: (loggedStudent && loggedStudent.telefone) || document.getElementById('cert-telefone')?.value || ''
                             });
                         });
                     }
@@ -797,22 +851,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (confirmChk) confirmChk.required = false;
                 if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<i class="fa-solid fa-award"></i> Pagamento já Confirmado — Ver Meu Certificado de ${selInfo.tier.hoursLabel}`;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-award"></i> Pagamento Confirmado — Solicitar Meu Certificado de ${selInfo.tier.hoursLabel}`;
                 }
                 return;
             }
 
-            // CASO B: Já pagou esta faixa (ex: pagou 75h ou 20h), MAS AINDA FALTAM ATIVIDADES para atingir essa carga horária -> BLOQUEIA EMISSÃO!
+            // CASO B: JÁ PAGOU esta faixa, MAS AINDA FALTAM ATIVIDADES desta faixa -> Mostra que já está PAGO, mas bloqueia a solicitação até concluir as atividades!
             if (selPaidOrder && !selInfo.isStudyComplete) {
                 if (gateBox) {
                     gateBox.innerHTML = `
                         <div class="cert-gate-alert paid-locked">
                             <div>
-                                <h4>💳 Pagamento de ${selInfo.tier.hoursLabel} Confirmado (Pedido #${selPaidOrder.pedido_id}) — 🔒 Aguardando Conclusão das Atividades</h4>
-                                <p>Seu pagamento do <strong>${selInfo.tier.titulo}</strong> já está pago! Porém, para liberar a emissão deste certificado de <strong>${selInfo.tier.hoursLabel}</strong>, você precisa concluir todas as <strong>${selInfo.total} atividades</strong> que compõem essa carga horária (${selInfo.tier.descModulos}). Atualmente você concluiu <strong>${selInfo.done} de ${selInfo.total}</strong> (faltam ${selInfo.pendingCount}).</p>
+                                <h4>✅ PAGAMENTO CONFIRMADO (Pedido #${selPaidOrder.pedido_id}) — 🔒 Conclua as atividades para Solicitar o Certificado</h4>
+                                <p>Observação: O seu <strong>${selInfo.tier.titulo}</strong> já consta como <strong>PAGO</strong>! Para liberar o botão de solicitar a emissão do certificado de <strong>${selInfo.tier.hoursLabel}</strong>, conclua as atividades restantes de <strong>${selInfo.tier.descModulos}</strong>. Progresso atual: <strong>${selInfo.done} de ${selInfo.total} concluídas</strong> (faltam ${selInfo.pendingCount}).</p>
                             </div>
                             <button type="button" id="btn-gate-continue-study" class="btn btn-primary">
-                                <i class="fa-solid fa-play"></i> Continuar Estudos (Ir para Próxima Aula Pendente)
+                                <i class="fa-solid fa-play"></i> Continuar Estudos (${selInfo.nextPending ? selInfo.nextPending.lesson.title.split(':')[0] : 'Próxima Aula'})
                             </button>
                         </div>
                     `;
@@ -825,22 +879,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (confirmChk) confirmChk.required = false;
                 if (submitBtn) {
                     submitBtn.disabled = true;
-                    submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Conclua as ${selInfo.pendingCount} atividades restantes para liberar seu Certificado de ${selInfo.tier.hoursLabel}`;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Já Pago (Pedido #${selPaidOrder.pedido_id}) • Conclua mais ${selInfo.pendingCount} atividade(s) para Solicitar o Certificado`;
                 }
                 return;
             }
 
-            // CASO C: Ainda NÃO concluiu as atividades desta faixa e ainda NÃO pagou -> Bloqueia até concluir as atividades da faixa!
+            // CASO C: AINDA NÃO PAGOU esta faixa e AINDA NÃO CONCLUIU as atividades desta faixa:
+            // Permite que o aluno PAGUE agora se for a escolha dele, avisando que a solicitação do certificado será liberada quando ele concluir as atividades!
             if (!selInfo.isStudyComplete) {
                 if (gateBox) {
                     gateBox.innerHTML = `
                         <div class="cert-gate-alert locked">
                             <div>
-                                <h4>🔒 Complete as atividades de ${selInfo.tier.hoursLabel} para liberar esta opção</h4>
-                                <p>O <strong>${selInfo.tier.titulo}</strong> exige a conclusão de <strong>${selInfo.tier.descModulos}</strong>. Você concluiu <strong>${selInfo.done} de ${selInfo.total} atividades</strong> (faltam ${selInfo.pendingCount} atividades).</p>
+                                <h4>💳 Pagamento Disponível (${selInfo.tier.hoursLabel}) • ⏳ Progresso de Estudo: ${selInfo.done}/${selInfo.total} atividades</h4>
+                                <p>Você já pode realizar o pagamento do <strong>${selInfo.tier.titulo} (R$ ${selInfo.tier.valor.toFixed(2).replace('.', ',')})</strong> agora se desejar! A emissão do certificado de <strong>${selInfo.tier.hoursLabel}</strong> será liberada assim que o pagamento for confirmado e você concluir <strong>${selInfo.tier.descModulos}</strong> (faltam ${selInfo.pendingCount} atividades).</p>
                             </div>
-                            <button type="button" id="btn-gate-go-study" class="btn btn-primary">
-                                <i class="fa-solid fa-play"></i> Ir para a Próxima Atividade Pendente (${selInfo.nextPending ? selInfo.nextPending.lesson.title.split(':')[0] : 'Estudar'})
+                            <button type="button" id="btn-gate-go-study" class="btn btn-secondary">
+                                <i class="fa-solid fa-play"></i> Ir Estudar (${selInfo.nextPending ? selInfo.nextPending.lesson.title.split(':')[0] : 'Aulas'})
                             </button>
                         </div>
                     `;
@@ -852,19 +907,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (confirmBox) confirmBox.style.display = 'none';
                 if (confirmChk) confirmChk.required = false;
                 if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.innerHTML = `<i class="fa-solid fa-lock"></i> Bloqueado: Conclua ${selInfo.tier.descModulos} (Faltam ${selInfo.pendingCount} atividades)`;
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-credit-card"></i> Pagar R$ ${selInfo.tier.valor.toFixed(2).replace('.', ',')} Agora (${selInfo.tier.titulo})`;
                 }
                 return;
             }
 
-            // CASO D: Já concluiu 100% das atividades desta faixa, falta apenas confirmar e pagar esta faixa!
+            // CASO D: AINDA NÃO PAGOU esta faixa, mas JÁ CONCLUIU 100% das atividades desta faixa!
             if (gateBox) {
                 gateBox.innerHTML = `
                     <div class="cert-gate-alert ready-to-pay">
                         <div>
-                            <h4>✅ Requisitos de ${selInfo.tier.hoursLabel} Cumpridos (${selInfo.done}/${selInfo.total} atividades concluídas)!</h4>
-                            <p>Você já concluiu todas as atividades de <strong>${selInfo.tier.descModulos}</strong>. Confirme sua declaração abaixo e realize o pagamento do <strong>${selInfo.tier.titulo} (R$ ${selInfo.tier.valor.toFixed(2).replace('.', ',')})</strong> para liberar seu certificado imediatamente!</p>
+                            <h4>✅ Atividades de ${selInfo.tier.hoursLabel} Concluídas (${selInfo.done}/${selInfo.total})! Falta apenas o Pagamento</h4>
+                            <p>Você já cumpriu todos os requisitos de estudo (${selInfo.tier.descModulos}). Realize o pagamento de <strong>R$ ${selInfo.tier.valor.toFixed(2).replace('.', ',')}</strong> abaixo para liberar imediatamente a solicitação do seu <strong>${selInfo.tier.titulo}</strong>!</p>
                         </div>
                     </div>
                 `;
@@ -873,8 +928,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 confirmBox.style.display = 'block';
                 const cTitle = document.getElementById('cert-confirm-title');
                 const cDesc = document.getElementById('cert-confirm-desc');
-                if (cTitle) cTitle.textContent = `✅ Declaração de Conclusão — ${selInfo.tier.hoursLabel} (${selInfo.done}/${selInfo.total} atividades)`;
-                if (cDesc) cDesc.textContent = `Confirmo que concluí todas as aulas e atividades referentes a ${selInfo.tier.descModulos} e solicito a emissão do meu Certificado de ${selInfo.tier.hoursLabel} após a confirmação do pagamento.`;
+                if (cTitle) cTitle.textContent = `✅ Declaração de Conclusão — ${selInfo.tier.hoursLabel} (${selInfo.done}/${selInfo.total} atividades concluídas)`;
+                if (cDesc) cDesc.textContent = `Confirmo que concluí todas as atividades referentes a ${selInfo.tier.descModulos} e desejo realizar o pagamento para liberar meu Certificado de ${selInfo.tier.hoursLabel}.`;
             }
             if (confirmChk) confirmChk.required = true;
             if (submitBtn) {
@@ -883,16 +938,34 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Seleção visual dos cards de carga horária (20h, 40h, 75h)
+        // Seleção visual dos cards de carga horária (20h, 40h, 75h) — sempre visíveis no topo
         root.querySelectorAll('.cert-option-card').forEach(card => {
             card.addEventListener('click', () => {
-                root.querySelectorAll('.cert-option-card').forEach(c => c.classList.remove('active'));
-                card.classList.add('active');
-                const radio = card.querySelector('input[type="radio"]');
-                if (radio) {
-                    radio.checked = true;
-                    selectedTierId = radio.value;
-                    renderTiersAndGateUI();
+                const targetTier = card.getAttribute('data-option') || 'CERT_20H';
+                stopPixPolling();
+                syncSelectedCardVisual(targetTier);
+                renderTiersAndGateUI();
+
+                // Se já está pago e com estudo concluído para esta faixa, mostra direto a tela de solicitação liberada!
+                const tInfo = getTierProgressInfo(targetTier);
+                if (paidTiersMap[targetTier] && tInfo.isStudyComplete) {
+                    showPaidScreen({
+                        ...paidTiersMap[targetTier],
+                        opcao_id: targetTier,
+                        titulo: tInfo.tier.titulo,
+                        valor: paidTiersMap[targetTier].valor || tInfo.tier.valor,
+                        nome: (loggedStudent && loggedStudent.nome) || document.getElementById('cert-nome')?.value || 'Aluno',
+                        cpf: (loggedStudent && loggedStudent.cpf) || document.getElementById('cert-cpf')?.value || '',
+                        email: (loggedStudent && loggedStudent.email) || document.getElementById('cert-email')?.value || '',
+                        telefone: (loggedStudent && loggedStudent.telefone) || document.getElementById('cert-telefone')?.value || ''
+                    });
+                } else if (pendingOrdersByTier[targetTier] && !paidTiersMap[targetTier]) {
+                    showPixScreen(pendingOrdersByTier[targetTier]);
+                    checkOrderStatus(pendingOrdersByTier[targetTier], false);
+                } else {
+                    pixStep.style.display = 'none';
+                    paidStep.style.display = 'none';
+                    formStep.style.display = 'block';
                 }
             });
         });
@@ -952,14 +1025,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const tierId = orderData.opcao_id || selectedTierId || 'CERT_20H';
             const tierProgress = getTierProgressInfo(tierId);
             paidTiersMap[tierId] = orderData;
+            syncSelectedCardVisual(tierId);
+            renderTiersAndGateUI();
 
-            // Só exibe a tela final de Certificado Liberado se o aluno TAMBÉM já tiver concluído as atividades daquela carga horária!
+            // Só exibe a tela final de Solicitar Certificado se o aluno TAMBÉM já tiver concluído as atividades daquela carga horária!
             if (!tierProgress.isStudyComplete) {
                 pixStep.style.display = 'none';
                 paidStep.style.display = 'none';
                 formStep.style.display = 'block';
-                selectedTierId = tierId;
-                renderTiersAndGateUI();
                 return;
             }
 
@@ -967,15 +1040,92 @@ document.addEventListener('DOMContentLoaded', () => {
             pixStep.style.display = 'none';
             paidStep.style.display = 'block';
 
-            document.getElementById('paid-order-id').textContent = `#${orderData.pedido_id}`;
-            document.getElementById('paid-cert-title').textContent = orderData.titulo || orderData.carga_horaria || tierProgress.tier.titulo;
-            document.getElementById('paid-student-name').textContent = orderData.nome || '-';
-            document.getElementById('paid-validation-code').textContent = orderData.codigo_validacao || 'CONFIRMADO';
+            const stName = orderData.nome || (loggedStudent && loggedStudent.nome) || document.getElementById('cert-nome')?.value || 'Aluno';
+            const stCpf = orderData.cpf || (loggedStudent && loggedStudent.cpf) || document.getElementById('cert-cpf')?.value || '-';
+            const stEmail = orderData.email || (loggedStudent && loggedStudent.email) || document.getElementById('cert-email')?.value || '-';
+            const stTel = orderData.telefone || (loggedStudent && loggedStudent.telefone) || document.getElementById('cert-telefone')?.value || '-';
+            const certTitle = orderData.titulo || orderData.carga_horaria || tierProgress.tier.titulo;
+            const valPago = Number(orderData.valor || tierProgress.tier.valor || 0);
+            const valFmt = formatCurrencyBRL(valPago);
+            const codVal = orderData.codigo_validacao || `TAGS-${orderData.pedido_id || 'OK'}`;
+            const progTxt = `${tierProgress.done}/${tierProgress.total} atividades concluídas (${tierProgress.tier.descModulos})`;
 
-            const wppText = `Olá! Concluí 100% das atividades de ${tierProgress.tier.hoursLabel} (${tierProgress.done}/${tierProgress.total} atividades) e meu pagamento foi confirmado no Mercado Pago.\n\n✅ *Pedido Loja:* #${orderData.pedido_id}\n👤 *Aluno:* ${orderData.nome}\n🎓 *Certificado:* ${orderData.titulo || tierProgress.tier.titulo}\n📊 *Progresso Cumprido:* ${tierProgress.done}/${tierProgress.total} atividades (${tierProgress.tier.descModulos})\n🔐 *Código Validação:* ${orderData.codigo_validacao || '-'}\n\nGostaria de receber a emissão do meu PDF!`;
+            document.getElementById('paid-order-id').textContent = `#${orderData.pedido_id}`;
+            document.getElementById('paid-cert-title').textContent = `${certTitle} (${valFmt})`;
+            document.getElementById('paid-student-name').textContent = `${stName} (CPF: ${stCpf})`;
+            document.getElementById('paid-validation-code').textContent = codVal;
+            const progEl = document.getElementById('paid-progress-info');
+            if (progEl) progEl.textContent = progTxt;
+
+            // Texto completo padronizado com solicitação + observação de pagamento confirmado
+            const fullMessageText = [
+                `🎓 *SOLICITAÇÃO DE CERTIFICADO + CONFIRMAÇÃO DE PAGAMENTO*`,
+                ``,
+                `✅ *Observação de Pagamento:* PAGO E CONFIRMADO (Mercado Pago)`,
+                `🧾 *Número do Pedido na Loja:* #${orderData.pedido_id}`,
+                `💰 *Valor Confirmado:* ${valFmt}`,
+                `📜 *Certificado Solicitado:* ${certTitle} (${tierProgress.tier.hoursLabel})`,
+                `📊 *Progresso Cumprido:* ${progTxt}`,
+                `🔐 *Código de Validação:* ${codVal}`,
+                ``,
+                `👤 *Dados do Aluno para Emissão:*`,
+                `• *Nome:* ${stName}`,
+                `• *CPF:* ${stCpf}`,
+                `• *WhatsApp:* ${stTel}`,
+                `• *E-mail:* ${stEmail}`,
+                ``,
+                `Solicito a emissão e envio do meu Certificado Oficial!`
+            ].join('\n');
+
+            // 1. Link WhatsApp Oficial (92 99490-1349)
             const wppBtn = document.getElementById('btn-wpp-paid');
             if (wppBtn) {
-                wppBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wppText)}`;
+                wppBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fullMessageText)}`;
+            }
+
+            // 2. Link E-mail Oficial (rmc.tec.cia@gmail.com) + Disparo Automático
+            const emailBtn = document.getElementById('btn-email-paid');
+            const mailSubject = `SOLICITAÇÃO DE CERTIFICADO PAGO (${tierProgress.tier.hoursLabel}) - Pedido #${orderData.pedido_id} - ${stName}`;
+            const mailBody = fullMessageText.replace(/\*/g, '');
+            if (emailBtn) {
+                emailBtn.href = `mailto:${ADMIN_EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(mailBody)}`;
+            }
+
+            // 3. Dispara automaticamente para você (Supabase + Google Apps Script rmc.tec.cia@gmail.com) uma vez por pedido liberado
+            const autoSentKey = `tagsinfor_auto_notified_${orderData.pedido_id}_${tierId}`;
+            const payloadNotify = {
+                pedido_id: orderData.pedido_id,
+                payment_id: orderData.payment_id,
+                codigo_validacao: codVal,
+                titulo: certTitle,
+                hours_label: tierProgress.tier.hoursLabel,
+                valor: valPago,
+                nome: stName,
+                cpf: stCpf,
+                email: stEmail,
+                telefone: stTel,
+                progresso_texto: progTxt
+            };
+
+            if (!localStorage.getItem(autoSentKey) && window.CourseBackend && window.CourseBackend.notifyAdminCertificateRequest) {
+                localStorage.setItem(autoSentKey, 'true');
+                window.CourseBackend.notifyAdminCertificateRequest(payloadNotify).catch(() => {});
+            }
+
+            const btnResend = document.getElementById('btn-resend-auto-notify');
+            if (btnResend) {
+                btnResend.onclick = async () => {
+                    btnResend.disabled = true;
+                    btnResend.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Enviando alerta automático...`;
+                    if (window.CourseBackend && window.CourseBackend.notifyAdminCertificateRequest) {
+                        await window.CourseBackend.notifyAdminCertificateRequest(payloadNotify);
+                    }
+                    btnResend.innerHTML = `<i class="fa-solid fa-check"></i> Solicitação enviada automaticamente para rmc.tec.cia@gmail.com!`;
+                    setTimeout(() => {
+                        btnResend.disabled = false;
+                        btnResend.innerHTML = `<i class="fa-solid fa-bell"></i> Reenviar Alerta Automático ao Professor`;
+                    }, 3500);
+                };
             }
         }
 
@@ -1090,10 +1240,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnNewCert = document.getElementById('btn-new-cert-order');
         if (btnNewCert) btnNewCert.addEventListener('click', resetOrder);
 
-        // Restaura pedido em andamento ou pago caso o aluno volte do app do banco
+        // Restaura pedido em andamento APENAS se for da mesma faixa selecionada (para nunca esconder o 2º ou 3º certificado!)
         try {
             const savedOrder = JSON.parse(localStorage.getItem(STORAGE_CERT_ORDER_KEY) || 'null');
-            if (savedOrder && savedOrder.pedido_id) {
+            if (savedOrder && savedOrder.pedido_id && savedOrder.opcao_id === selectedTierId) {
                 if (savedOrder.status_pagamento === 'pago') {
                     showPaidScreen(savedOrder);
                 } else {
@@ -1123,15 +1273,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     showPaidScreen({
                         ...paidTiersMap[opcao_id],
                         opcao_id,
-                        nome: nome || (loggedStudent && loggedStudent.nome) || 'Aluno'
+                        nome: nome || (loggedStudent && loggedStudent.nome) || 'Aluno',
+                        cpf,
+                        email,
+                        telefone
                     });
                     return;
                 }
 
-                // Garante que as atividades que compõem aquela carga horária foram concluídas
-                if (!tierInfo.isStudyComplete) {
+                // Se já pagou esta faixa, mas ainda não concluiu as atividades, avisa quantas faltam
+                if (paidTiersMap[opcao_id] && !tierInfo.isStudyComplete) {
                     if (errorBox) {
-                        errorBox.textContent = `Para liberar o ${tierInfo.tier.titulo}, conclua antes as ${tierInfo.total} atividades de ${tierInfo.tier.descModulos} (faltam ${tierInfo.pendingCount}).`;
+                        errorBox.textContent = `O pagamento do ${tierInfo.tier.titulo} já está confirmado! Conclua as ${tierInfo.pendingCount} atividade(s) restante(s) para liberar a solicitação do certificado.`;
                         errorBox.style.display = 'block';
                     }
                     return;
@@ -1174,6 +1327,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         metodo
                     };
 
+                    pendingOrdersByTier[opcao_id] = orderData;
                     try {
                         localStorage.setItem(STORAGE_CERT_ORDER_KEY, JSON.stringify(orderData));
                     } catch (e) { }

@@ -1055,6 +1055,28 @@ body {
     color: var(--text-secondary);
 }
 
+.cert-auto-sent-badge {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cert-request-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
 /* Cronômetro de Estudo e Tela de Bloqueio de Progresso do Certificado */
 .study-timer-btn {
     border-color: rgba(245, 158, 11, 0.4) !important;

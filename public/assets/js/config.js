@@ -8,8 +8,9 @@ window.APP_CONFIG = {
     // Fallback legado
     SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwICJpxYs6JVOO5Htck3L4zEylMj01CyDnzOQxvBZP6UJXSi4CHU74sG9TjauAfqdzt/exec",
 
-    // Dados de contato
+    // Dados de contato e recebimento de solicitações de certificado
     WHATSAPP_NUMBER: "5592994901349",
+    ADMIN_EMAIL: "rmc.tec.cia@gmail.com",
     PIX_KEY: "(92) 99490-1349",
 
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
@@ -567,6 +568,63 @@ window.CourseBackend = {
             p_pedido_id: Number(pedido_id),
             p_payment_id: payment_id ? String(payment_id) : null
         });
+    },
+
+    // Dispara automaticamente a solicitação e confirmação de pagamento para o Admin
+    // (1. Atualiza status em curso_certificados / chamados_suporte no Supabase,
+    //  2. Envia notificação automática via Google Apps Script vinculado ao e-mail rmc.tec.cia@gmail.com)
+    async notifyAdminCertificateRequest(certData) {
+        const resumo = [
+            `SOLICITAÇÃO DE CERTIFICADO PAGO - TAGSINFOR`,
+            `Pedido Loja: #${certData.pedido_id || "-"}`,
+            `Status do Pagamento: PAGO E CONFIRMADO (Mercado Pago)`,
+            `ID Pagamento MP: ${certData.payment_id || "Confirmado na Loja"}`,
+            `Código de Validação: ${certData.codigo_validacao || "-"}`,
+            `Certificado: ${certData.titulo || certData.carga_horaria || "-"}`,
+            `Valor Pago: R$ ${Number(certData.valor || 0).toFixed(2).replace(".", ",")}`,
+            `Aluno(a): ${certData.nome || "-"}`,
+            `CPF: ${certData.cpf || "-"}`,
+            `WhatsApp do Aluno: ${certData.telefone || "-"}`,
+            `E-mail do Aluno: ${certData.email || "-"}`,
+            `Progresso Concluído: ${certData.progresso_texto || "100% concluído"}`
+        ].join("\n");
+
+        // 1. Registra um chamado/aviso automático na tabela chamados_suporte da Loja para aparecer no Admin da Loja
+        if (this.isSupabaseConfigured()) {
+            this.supabaseInsert("chamados_suporte", {
+                pedido_id: certData.pedido_id ? Number(certData.pedido_id) : null,
+                cliente_nome: certData.nome || "Aluno Curso",
+                cliente_whatsapp: certData.telefone || "",
+                cliente_email: certData.email || "",
+                assunto: `🎓 EMITIR CERTIFICADO PAGO (${certData.hours_label || certData.titulo}) - Pedido #${certData.pedido_id || ""}`,
+                mensagem: resumo,
+                status: "aberto"
+            }).catch(() => {});
+        }
+
+        // 2. Dispara automaticamente em background para o Google Apps Script (vinculado a rmc.tec.cia@gmail.com)
+        try {
+            const params = new URLSearchParams();
+            params.set("tipo", "certificado");
+            params.set("Assunto", `CERTIFICADO PAGO #${certData.pedido_id || ""} - ${certData.nome || ""} (${certData.titulo || ""})`);
+            params.set("nome", certData.nome || "");
+            params.set("cpf", certData.cpf || "");
+            params.set("email", certData.email || "");
+            params.set("telefone", certData.telefone || "");
+            params.set("carga_horaria", `${certData.titulo || ""} [PAGO - Pedido #${certData.pedido_id || ""} | Cód: ${certData.codigo_validacao || ""}]`);
+            params.set("nome_pagador", `PAGO MERCADO PAGO (Pedido #${certData.pedido_id || ""} - R$ ${Number(certData.valor || 0).toFixed(2)})`);
+            params.set("detalhes", resumo);
+
+            await fetch(window.APP_CONFIG.SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: params.toString()
+            });
+        } catch (e) {
+            console.warn("Aviso ao disparar notificação automática:", e);
+        }
+
+        return true;
     },
 
     // Carrega Avisos, Depoimentos aprovados e FAQs respondidos
