@@ -78,11 +78,379 @@ window.CourseBackend = {
         if (!response.ok) {
             const errText = await response.text().catch(() => "");
             if (errText.includes("PGRST202")) {
-                throw new Error("A função do PIX ainda não foi criada no Supabase. Rode a versão atualizada do arquivo supabase_curso.sql no SQL Editor do Supabase e tente novamente.");
+                throw new Error("A função ainda não foi atualizada no Supabase. Rode a versão atualizada do arquivo supabase_curso.sql no SQL Editor do Supabase e tente novamente.");
             }
             throw new Error(`Erro RPC ${fnName} (${response.status}): ${errText}`);
         }
         return response.json();
+    },
+
+    // =========================================================================
+    // AUTENTICAÇÃO HÍBRIDA UNIFICADA (CURSO <-> LOJA TAGSINFOR)
+    // Compatível 100% com app.py da Loja:
+    // - Hash SHA-256 no formato "sha256$<hex>" (com upgrade automático de senha legada)
+    // - Valida public.clientes + Supabase Auth
+    // - Grava novos alunos em public.clientes com tabela_preco = "Tabela Aluno / Cursos VIP"
+    // - Funciona tanto via RPC quanto via REST direto em public.clientes e public.pedidos
+    // =========================================================================
+    SESSION_KEY: "tagsinfor_aluno_sessao",
+
+    async gerarHashSenha(senhaPlana) {
+        const s = (senhaPlana || "").trim();
+        if (!s) return "";
+        if (s.startsWith("sha256$")) return s;
+        const msgBuffer = new TextEncoder().encode(s);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+        return `sha256$${hashHex}`;
+    },
+
+    async verificarSenhaCliente(senhaDigitada, senhaSalva) {
+        if (!senhaDigitada || !senhaSalva) return false;
+        const sDig = senhaDigitada.trim();
+        const sSalva = String(senhaSalva).trim();
+        if (sSalva.startsWith("sha256$")) {
+            const hashDig = await this.gerarHashSenha(sDig);
+            return hashDig === sSalva;
+        }
+        return sDig === sSalva;
+    },
+
+    getCurrentStudent() {
+        try {
+            const raw = localStorage.getItem(this.SESSION_KEY);
+            return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            return null;
+        }
+    },
+
+    saveStudentSession(studentObj) {
+        try {
+            localStorage.setItem(this.SESSION_KEY, JSON.stringify(studentObj));
+            localStorage.setItem("aluno_cadastrado", "true");
+        } catch (e) {}
+    },
+
+    logoutStudent() {
+        try {
+            localStorage.removeItem(this.SESSION_KEY);
+            localStorage.removeItem("aluno_cadastrado");
+        } catch (e) {}
+    },
+
+    async supabasePatch(table, queryParams, payload) {
+        const baseUrl = this.getBaseUrl();
+        const url = `${baseUrl}/rest/v1/${table}?${queryParams}`;
+        const response = await fetch(url, {
+            method: "PATCH",
+            headers: this.getHeaders(true),
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) return null;
+        return response.json().catch(() => null);
+    },
+
+    // Registra o aluno no Supabase Auth (auth.users) E em public.clientes (Loja) + public.curso_alunos
+    async registerStudent({ nome, cpf, email, telefone, senha }) {
+        const baseUrl = this.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        const cleanNome = (nome || "").trim();
+        const cleanEmail = (email || "").trim().toLowerCase();
+        const cleanCpf = (cpf || "").replace(/\D/g, "");
+        const cleanTel = (telefone || "").trim();
+        const cleanSenha = (senha || "").trim();
+
+        if (cleanNome.length < 3) throw new Error("Informe seu nome completo.");
+        if (cleanCpf.length !== 11) throw new Error("Informe um CPF válido com 11 números.");
+        if (!cleanEmail.includes("@")) throw new Error("Informe um e-mail válido.");
+        if (cleanSenha.length < 6) throw new Error("A senha deve ter pelo menos 6 caracteres.");
+
+        let authUid = null;
+
+        // 1. Registra no Supabase Auth (auth.users) com os mesmos metadados da Loja
+        try {
+            const authResp = await fetch(`${baseUrl}/auth/v1/signup`, {
+                method: "POST",
+                headers: {
+                    "apikey": key,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: cleanEmail,
+                    password: cleanSenha,
+                    data: {
+                        nome: cleanNome,
+                        cpf_cnpj: cleanCpf,
+                        whatsapp: cleanTel,
+                        cep: "",
+                        endereco_completo: "Não informado",
+                        role: "cliente"
+                    }
+                })
+            });
+            if (authResp.ok) {
+                const authData = await authResp.json();
+                authUid = (authData.user && authData.user.id) || authData.id || null;
+            }
+        } catch (e) {
+            console.warn("Aviso Supabase Auth signup:", e);
+        }
+
+        const senhaHash = await this.gerarHashSenha(cleanSenha);
+
+        // 2. Tenta via RPC ou grava diretamente em public.clientes (compatível com a Loja mesmo sem rodar SQL novo)
+        try {
+            const res = await this.supabaseRpc("curso_registrar_aluno", {
+                p_nome: cleanNome,
+                p_cpf: cleanCpf,
+                p_email: cleanEmail,
+                p_telefone: cleanTel,
+                p_senha: cleanSenha,
+                p_auth_uid: authUid
+            });
+            if (res && res.ok && res.aluno) {
+                this.saveStudentSession(res.aluno);
+                return res.aluno;
+            }
+        } catch (e) {
+            // Fallback REST direto na tabela public.clientes da Loja
+        }
+
+        // 3. Grava/atualiza diretamente em public.clientes (mesma lógica das linhas 8868-8928 do app.py da Loja)
+        let clienteId = null;
+        const existentes = await this.supabaseSelect(
+            "clientes",
+            `select=id,cpf_cnpj,email,tabela_preco&or=(email.eq.${encodeURIComponent(cleanEmail)},cpf_cnpj.eq.${encodeURIComponent(cleanCpf)},cpf_cnpj.eq.${encodeURIComponent(cpf.trim())})&limit=1`
+        ).catch(() => []);
+
+        if (existentes && existentes.length > 0) {
+            clienteId = existentes[0].id;
+            await this.supabasePatch("clientes", `id=eq.${clienteId}`, {
+                auth_uid: authUid || undefined,
+                nome: cleanNome,
+                cpf_cnpj: cleanCpf,
+                email: cleanEmail,
+                whatsapp: cleanTel,
+                senha: senhaHash
+            });
+        } else {
+            const insertResp = await fetch(`${baseUrl}/rest/v1/clientes`, {
+                method: "POST",
+                headers: this.getHeaders(true),
+                body: JSON.stringify({
+                    auth_uid: authUid,
+                    nome: cleanNome,
+                    cpf_cnpj: cleanCpf,
+                    email: cleanEmail,
+                    whatsapp: cleanTel,
+                    senha: senhaHash,
+                    cep: "",
+                    endereco_completo: "Não informado",
+                    tabela_preco: "Tabela Aluno / Cursos VIP",
+                    carrinho: []
+                })
+            });
+            if (insertResp.ok) {
+                const inserted = await insertResp.json().catch(() => []);
+                if (inserted && inserted[0]) clienteId = inserted[0].id;
+            }
+        }
+
+        // Registra também em curso_alunos (se a tabela existir)
+        this.supabaseInsert("curso_alunos", {
+            tipo: "cadastro",
+            nome: cleanNome,
+            email: cleanEmail,
+            telefone: cleanTel
+        }).catch(() => {});
+
+        const alunoObj = {
+            cliente_id: clienteId,
+            nome: cleanNome,
+            cpf: cleanCpf,
+            email: cleanEmail,
+            telefone: cleanTel,
+            tabela_preco: "Tabela Aluno / Cursos VIP"
+        };
+        this.saveStudentSession(alunoObj);
+        return alunoObj;
+    },
+
+    // Autentica aluno ou cliente já cadastrado na Loja (por E-mail ou CPF/CNPJ + Senha)
+    async loginStudent({ identificador, senha }) {
+        const rawId = (identificador || "").trim();
+        const cleanEmail = rawId.toLowerCase();
+        const cleanCpf = rawId.replace(/\D/g, "");
+        const cleanSenha = (senha || "").trim();
+
+        if (!rawId || !cleanSenha) {
+            throw new Error("Informe seu E-mail ou CPF e sua senha.");
+        }
+
+        // 1. Prioridade 1: Busca em public.clientes da Loja (para respeitar senhas redefinidas pelo Admin da Loja)
+        let clientes = [];
+        try {
+            if (rawId.includes("@")) {
+                clientes = await this.supabaseSelect(
+                    "clientes",
+                    `select=id,nome,cpf_cnpj,email,whatsapp,senha,tabela_preco&email=ilike.${encodeURIComponent(cleanEmail)}&order=id.desc&limit=5`
+                );
+            } else if (cleanCpf.length >= 11) {
+                const todos = await this.supabaseSelect(
+                    "clientes",
+                    `select=id,nome,cpf_cnpj,email,whatsapp,senha,tabela_preco&order=id.desc&limit=500`
+                );
+                clientes = (todos || []).filter(c => String(c.cpf_cnpj || "").replace(/\D/g, "") === cleanCpf);
+            }
+        } catch (e) {
+            console.warn("Erro ao consultar public.clientes:", e);
+        }
+
+        const cli = clientes && clientes.length > 0 ? clientes[0] : null;
+        const senhaHash = await this.gerarHashSenha(cleanSenha);
+
+        if (cli) {
+            const senhaSalva = String(cli.senha || "").trim();
+            let senhaValida = false;
+
+            if (senhaSalva) {
+                senhaValida = await this.verificarSenhaCliente(cleanSenha, senhaSalva);
+                // Se a senha no banco era texto puro legado e bateu, atualiza automaticamente para sha256$
+                if (senhaValida && !senhaSalva.startsWith("sha256$")) {
+                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => {});
+                }
+            }
+
+            // Se não bateu no hash local (ou não tinha senha em public.clientes), testa no Supabase Auth
+            if (!senhaValida && cli.email) {
+                const baseUrl = this.getBaseUrl();
+                const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+                const authResp = await fetch(`${baseUrl}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: { "apikey": key, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: cli.email.trim().toLowerCase(), password: cleanSenha })
+                }).catch(() => null);
+
+                if (authResp && authResp.ok) {
+                    senhaValida = true;
+                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => {});
+                }
+            } else if (senhaValida && cli.email) {
+                // Sincroniza sessão no Supabase Auth em background
+                const baseUrl = this.getBaseUrl();
+                const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+                fetch(`${baseUrl}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: { "apikey": key, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: cli.email.trim().toLowerCase(), password: cleanSenha })
+                }).catch(() => {});
+            }
+
+            if (!senhaValida) {
+                throw new Error("Senha incorreta. Verifique sua senha ou recupere na Loja.");
+            }
+
+            const alunoObj = {
+                cliente_id: cli.id,
+                nome: cli.nome,
+                cpf: String(cli.cpf_cnpj || "").replace(/\D/g, ""),
+                email: cli.email || "",
+                telefone: cli.whatsapp || "",
+                tabela_preco: cli.tabela_preco || "Varejo"
+            };
+            this.saveStudentSession(alunoObj);
+            return alunoObj;
+        }
+
+        // 2. Caso o usuário exista apenas no Supabase Auth (auth.users) e ainda não esteja em public.clientes
+        if (rawId.includes("@")) {
+            const baseUrl = this.getBaseUrl();
+            const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+            const authResp = await fetch(`${baseUrl}/auth/v1/token?grant_type=password`, {
+                method: "POST",
+                headers: { "apikey": key, "Content-Type": "application/json" },
+                body: JSON.stringify({ email: cleanEmail, password: cleanSenha })
+            }).catch(() => null);
+
+            if (authResp && authResp.ok) {
+                const authData = await authResp.json();
+                const meta = (authData.user && authData.user.user_metadata) || {};
+                const alunoObj = {
+                    cliente_id: null,
+                    nome: meta.nome || cleanEmail.split("@")[0],
+                    cpf: String(meta.cpf_cnpj || "").replace(/\D/g, ""),
+                    email: cleanEmail,
+                    telefone: meta.whatsapp || ""
+                };
+                this.saveStudentSession(alunoObj);
+                return alunoObj;
+            }
+        }
+
+        throw new Error("Conta não encontrada com este E-mail/CPF. Clique na aba 'Criar Conta Grátis' ao lado!");
+    },
+
+    // Verifica em public.pedidos se o cliente/aluno possui pedido com status_pagamento = 'pago' para curso/certificado
+    async checkCourseAccess() {
+        const student = this.getCurrentStudent();
+        if (!student) return { logado: false, curso_pago: false, acesso_avancado: false, pedidos_pagos: [] };
+
+        const cleanCpf = String(student.cpf || "").replace(/\D/g, "");
+        const cleanEmail = String(student.email || "").trim().toLowerCase();
+
+        try {
+            // Consulta public.pedidos onde status_pagamento = 'pago'
+            const pedidosPagos = await this.supabaseSelect(
+                "pedidos",
+                `select=id,cliente_id,cliente_cpf,cliente_email,status_pagamento,itens,valor_total,created_at&status_pagamento=eq.pago&order=id.desc&limit=200`
+            );
+
+            const meusPedidos = (pedidosPagos || []).filter(p => {
+                const pCpf = String(p.cliente_cpf || "").replace(/\D/g, "");
+                const pEmail = String(p.cliente_email || "").trim().toLowerCase();
+                return (
+                    (student.cliente_id && Number(p.cliente_id) === Number(student.cliente_id)) ||
+                    (cleanCpf.length === 11 && pCpf === cleanCpf) ||
+                    (cleanEmail && pEmail === cleanEmail)
+                );
+            });
+
+            let cursoPago = false;
+            let acessoAvancado = false;
+
+            meusPedidos.forEach(p => {
+                const itens = Array.isArray(p.itens) ? p.itens : [];
+                itens.forEach(it => {
+                    const idStr = String((it && it.id) || "").toUpperCase();
+                    const titStr = String((it && it.titulo) || "").toLowerCase();
+                    if (idStr.startsWith("CERT_") || titStr.includes("curso") || titStr.includes("certificado") || titStr.includes("mentoria")) {
+                        cursoPago = true;
+                    }
+                    if (titStr.includes("avan") || titStr.includes("mentoria") || titStr.includes("75") || idStr === "CERT_75H") {
+                        acessoAvancado = true;
+                    }
+                });
+            });
+
+            return {
+                logado: true,
+                aluno: student,
+                curso_pago: cursoPago,
+                acesso_avancado: acessoAvancado,
+                pedidos_pagos: meusPedidos
+            };
+        } catch (e) {
+            console.warn("Aviso ao verificar pedidos pagos:", e);
+            return {
+                logado: true,
+                aluno: student,
+                curso_pago: Boolean(student.curso_pago),
+                acesso_avancado: Boolean(student.curso_pago),
+                pedidos_pagos: []
+            };
+        }
     },
 
     // Gera o pedido em public.pedidos, QR Code PIX e Link de Cartão até 2x (sem boleto) no Mercado Pago

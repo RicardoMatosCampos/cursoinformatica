@@ -10,6 +10,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
     }
 
+    // Verifica sessão autenticada do aluno (unificada com a Loja TagsInfor)
+    const currentStudent = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
+    if (!currentStudent && localStorage.getItem('aluno_cadastrado') !== 'true') {
+        window.location.href = 'index.html?login=1';
+        return;
+    }
+
+    const topbarName = document.getElementById('student-topbar-name');
+    if (topbarName && currentStudent && currentStudent.nome) {
+        topbarName.innerHTML = `<i class="fa-solid fa-circle-user"></i> ${currentStudent.nome.split(' ')[0]}`;
+    }
+
+    const btnLogout = document.getElementById('btn-logout-student');
+    if (btnLogout) {
+        btnLogout.addEventListener('click', () => {
+            if (window.CourseBackend) window.CourseBackend.logoutStudent();
+            window.location.href = 'index.html';
+        });
+    }
+
     const SCRIPT_URL = (window.APP_CONFIG && window.APP_CONFIG.SCRIPT_URL) ||
         "https://script.google.com/macros/s/AKfycbwICJpxYs6JVOO5Htck3L4zEylMj01CyDnzOQxvBZP6UJXSi4CHU74sG9TjauAfqdzt/exec";
     const WHATSAPP_NUMBER = (window.APP_CONFIG && window.APP_CONFIG.WHATSAPP_NUMBER) || "5592994901349";
@@ -402,6 +422,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
                 e.target.value = v;
             });
+        }
+
+        // Preenche automaticamente os dados do aluno autenticado (Conta Única Loja/Curso)
+        const loggedStudent = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
+        if (loggedStudent) {
+            const nomeIn = document.getElementById('cert-nome');
+            const telIn = document.getElementById('cert-telefone');
+            const emailIn = document.getElementById('cert-email');
+            if (nomeIn && !nomeIn.value && loggedStudent.nome) nomeIn.value = loggedStudent.nome;
+            if (cpfInput && !cpfInput.value && loggedStudent.cpf) {
+                cpfInput.value = loggedStudent.cpf;
+                cpfInput.dispatchEvent(new Event('input'));
+            }
+            if (telIn && !telIn.value && loggedStudent.telefone) telIn.value = loggedStudent.telefone;
+            if (emailIn && !emailIn.value && loggedStudent.email) emailIn.value = loggedStudent.email;
         }
 
         function showPaidScreen(orderData) {

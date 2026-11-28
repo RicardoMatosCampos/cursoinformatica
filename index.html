@@ -36,6 +36,11 @@
                 <i class="fa-solid fa-laptop-code" aria-hidden="true"></i>
                 TagsInfor
             </a>
+            <div id="nav-auth-area" class="nav-auth-area">
+                <button type="button" onclick="openAuthModal('login')" class="btn-nav-auth">
+                    <i class="fa-solid fa-right-to-bracket"></i> Entrar / Minha Conta
+                </button>
+            </div>
         </nav>
     </header>
 
@@ -228,28 +233,66 @@
         </div>
     </footer>
 
-    <!-- Modal Cadastro Gratuito -->
+    <!-- Modal Login e Cadastro Unificado (Curso + Loja TagsInfor) -->
     <div id="modal-cadastro" class="modal-overlay">
         <div class="modal-content form-container">
             <button class="close-modal" onclick="closeModal('modal-cadastro')"><i class="fa-solid fa-xmark"></i></button>
-            <h3 style="margin-bottom: 10px;">Cadastro Gratuito</h3>
-            <p style="margin-bottom: 20px; color: var(--text-muted);">Preencha para acessar o conteúdo completo do curso básico gratuitamente.</p>
-            <form name="cadastro" method="POST" class="custom-form">
-                <input type="hidden" name="tipo" value="cadastro">
-                <input type="hidden" name="Assunto" value="NOVO ALUNO GRATUITO - Site">
+            <h3 style="margin-bottom: 6px;">Conta Única TagsInfor</h3>
+            <p style="margin-bottom: 16px; color: var(--text-muted); font-size: 0.9rem;">
+                Use a mesma conta da <strong>Loja TagsInfor</strong> ou crie seu acesso gratuito abaixo.
+            </p>
+
+            <div class="auth-tabs">
+                <button type="button" id="tab-btn-login" class="auth-tab-btn active" onclick="switchAuthTab('login')">
+                    <i class="fa-solid fa-key"></i> Já tenho Conta
+                </button>
+                <button type="button" id="tab-btn-register" class="auth-tab-btn" onclick="switchAuthTab('register')">
+                    <i class="fa-solid fa-user-plus"></i> Criar Conta Grátis
+                </button>
+            </div>
+
+            <!-- ABA 1: LOGIN (MESMA CONTA DA LOJA OU DO CURSO) -->
+            <form id="form-auth-login" class="auth-form">
                 <div class="form-group">
-                    <label>Nome Completo</label>
-                    <input type="text" name="nome" required placeholder="Seu nome">
+                    <label>E-mail ou CPF (da Loja ou do Curso)</label>
+                    <input type="text" name="identificador" required placeholder="seu@email.com ou 000.000.000-00">
                 </div>
                 <div class="form-group">
-                    <label>E-mail</label>
-                    <input type="email" name="email" required placeholder="Seu e-mail principal">
+                    <label>Sua Senha</label>
+                    <input type="password" name="senha" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-right-to-bracket"></i> Entrar e Acessar Aulas
+                </button>
+            </form>
+
+            <!-- ABA 2: CADASTRO UNIFICADO (VALE PARA O CURSO E PARA A LOJA) -->
+            <form id="form-auth-register" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input type="text" name="nome" required placeholder="Seu nome completo">
+                </div>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label>CPF *</label>
+                        <input type="text" id="reg-cpf-input" name="cpf" required maxlength="14" placeholder="000.000.000-00">
+                    </div>
+                    <div class="form-group">
+                        <label>WhatsApp *</label>
+                        <input type="tel" name="telefone" required placeholder="(92) 99999-9999">
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label>Telefone (WhatsApp)</label>
-                    <input type="tel" name="telefone" required placeholder="(00) 00000-0000">
+                    <label>E-mail Principal *</label>
+                    <input type="email" name="email" required placeholder="seu@email.com">
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Acessar as Aulas Agora</button>
+                <div class="form-group">
+                    <label>Criar Senha (mín. 6 caracteres) *</label>
+                    <input type="password" name="senha" required minlength="6" placeholder="Crie uma senha de acesso">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-graduation-cap"></i> Criar Conta e Acessar Curso
+                </button>
             </form>
         </div>
     </div>
@@ -309,12 +352,62 @@
         };
 
         const acessarCurso = () => {
-            // Verifica se o aluno já fez o cadastro gratuito nesse navegador
-            if (localStorage.getItem('aluno_cadastrado') === 'true') {
+            const student = window.CourseBackend.getCurrentStudent();
+            if (student && student.nome) {
                 window.location.href = 'curso-basico.html';
             } else {
-                openModal('modal-cadastro');
+                openAuthModal('register');
             }
+        };
+
+        const switchAuthTab = (tab) => {
+            const btnLogin = document.getElementById('tab-btn-login');
+            const btnRegister = document.getElementById('tab-btn-register');
+            const formLogin = document.getElementById('form-auth-login');
+            const formRegister = document.getElementById('form-auth-register');
+
+            if (tab === 'login') {
+                btnLogin.classList.add('active');
+                btnRegister.classList.remove('active');
+                formLogin.style.display = 'block';
+                formRegister.style.display = 'none';
+            } else {
+                btnRegister.classList.add('active');
+                btnLogin.classList.remove('active');
+                formRegister.style.display = 'block';
+                formLogin.style.display = 'none';
+            }
+        };
+
+        const openAuthModal = (defaultTab = 'login') => {
+            switchAuthTab(defaultTab);
+            openModal('modal-cadastro');
+        };
+
+        const renderNavAuth = () => {
+            const navArea = document.getElementById('nav-auth-area');
+            if (!navArea) return;
+            const student = window.CourseBackend.getCurrentStudent();
+            if (student && student.nome) {
+                const firstName = student.nome.split(' ')[0];
+                navArea.innerHTML = `
+                    <span class="user-logged-pill"><i class="fa-solid fa-circle-user"></i> Olá, ${escapeHTML(firstName)}</span>
+                    <a href="curso-basico.html" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
+                    <button type="button" onclick="handleLogoutLanding()" class="btn-nav-auth"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+                `;
+            } else {
+                navArea.innerHTML = `
+                    <button type="button" onclick="openAuthModal('login')" class="btn-nav-auth">
+                        <i class="fa-solid fa-right-to-bracket"></i> Entrar / Minha Conta
+                    </button>
+                `;
+            }
+        };
+
+        const handleLogoutLanding = () => {
+            window.CourseBackend.logoutStudent();
+            renderNavAuth();
+            showToast("Você saiu da sua conta.");
         };
 
         // Função para carregar dados dinâmicos (Supabase com fallback automático)
@@ -460,7 +553,85 @@
             form.addEventListener('submit', handleSubmit);
         });
 
-        document.addEventListener('DOMContentLoaded', loadDynamicData);
+        // Máscara de CPF no cadastro
+        const regCpfInput = document.getElementById('reg-cpf-input');
+        if (regCpfInput) {
+            regCpfInput.addEventListener('input', (e) => {
+                let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+                if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+                else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+                else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+                e.target.value = v;
+            });
+        }
+
+        // Login unificado (Loja + Curso)
+        const formAuthLogin = document.getElementById('form-auth-login');
+        if (formAuthLogin) {
+            formAuthLogin.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = formAuthLogin.querySelector('button[type="submit"]');
+                const orig = btn.innerHTML;
+                const fd = new FormData(formAuthLogin);
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
+                try {
+                    const aluno = await window.CourseBackend.loginStudent({
+                        identificador: fd.get('identificador'),
+                        senha: fd.get('senha')
+                    });
+                    showToast(`Bem-vindo(a) de volta, ${aluno.nome.split(' ')[0]}!`);
+                    closeModal('modal-cadastro');
+                    renderNavAuth();
+                    setTimeout(() => { window.location.href = 'curso-basico.html'; }, 1000);
+                } catch (err) {
+                    showToast(err.message || 'Erro ao fazer login.', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            });
+        }
+
+        // Cadastro unificado (cria conta no Curso e em public.clientes da Loja)
+        const formAuthRegister = document.getElementById('form-auth-register');
+        if (formAuthRegister) {
+            formAuthRegister.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = formAuthRegister.querySelector('button[type="submit"]');
+                const orig = btn.innerHTML;
+                const fd = new FormData(formAuthRegister);
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando sua conta...';
+                try {
+                    const aluno = await window.CourseBackend.registerStudent({
+                        nome: fd.get('nome'),
+                        cpf: fd.get('cpf'),
+                        telefone: fd.get('telefone'),
+                        email: fd.get('email'),
+                        senha: fd.get('senha')
+                    });
+                    showToast(`Conta criada com sucesso! Redirecionando...`);
+                    closeModal('modal-cadastro');
+                    renderNavAuth();
+                    setTimeout(() => { window.location.href = 'curso-basico.html'; }, 1200);
+                } catch (err) {
+                    showToast(err.message || 'Erro ao criar conta.', true);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavAuth();
+            loadDynamicData();
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('login') === '1') {
+                openAuthModal('login');
+            }
+        });
     </script>
 </body>
 
