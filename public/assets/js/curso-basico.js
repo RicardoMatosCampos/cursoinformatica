@@ -416,31 +416,12 @@ const basicCourseData = {
 <hr style="border-color: var(--border-color); margin: 32px 0;">
 <h3>Revisão em Vídeo</h3>
 <p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 1 e tirar suas dúvidas antes de responder:</p>
-<style>
-.video-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-hover); }
-.video-grid::-webkit-scrollbar { height: 8px; }
-.video-grid::-webkit-scrollbar-track { background: var(--bg-hover); border-radius: 4px; }
-.video-grid::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
-.video-thumb { cursor: pointer; width: 160px; height: 90px; border-radius: 8px; border: 2px solid transparent; object-fit: cover; transition: 0.2s; flex-shrink: 0; }
-.video-thumb:hover { border-color: var(--accent-color); transform: scale(1.05); }
-.video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; }
-.video-modal.active { display: flex; }
-.video-modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; position: relative; }
-.video-modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; cursor: pointer; }
-.video-modal iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
-</style>
 <div class="video-grid">
     <img src="https://img.youtube.com/vi/PMjH2tb2oqs/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/PMjH2tb2oqs?autoplay=1')">
     <img src="https://img.youtube.com/vi/XVJTGhz4o-Y/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/XVJTGhz4o-Y?autoplay=1')">
     <img src="https://img.youtube.com/vi/z4MeP18LUnI/mqdefault.jpg" class="video-thumb" title="Aula 3" onclick="window.openVideoModal('https://www.youtube.com/embed/z4MeP18LUnI?autoplay=1')">
     <img src="https://img.youtube.com/vi/pDsQwqYrtos/mqdefault.jpg" class="video-thumb" title="Aula 4" onclick="window.openVideoModal('https://www.youtube.com/embed/pDsQwqYrtos?autoplay=1')">
     <img src="https://img.youtube.com/vi/J3ICWsc_hcU/mqdefault.jpg" class="video-thumb" title="Aula 5" onclick="window.openVideoModal('https://www.youtube.com/embed/J3ICWsc_hcU?autoplay=1')">
-</div>
-<div class="video-modal" id="videoModal">
-    <div class="video-modal-content">
-        <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
-        <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
-    </div>
 </div>`
                 }
             ]
@@ -1285,19 +1266,6 @@ const basicCourseData = {
 <hr style="border-color: var(--border-color); margin: 32px 0;">
 <h3>Revisão em Vídeo</h3>
 <p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 2 e tirar suas dúvidas antes de responder:</p>
-<style>
-.video-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-hover); }
-.video-grid::-webkit-scrollbar { height: 8px; }
-.video-grid::-webkit-scrollbar-track { background: var(--bg-hover); border-radius: 4px; }
-.video-grid::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
-.video-thumb { cursor: pointer; width: 160px; height: 90px; border-radius: 8px; border: 2px solid transparent; object-fit: cover; transition: 0.2s; flex-shrink: 0; }
-.video-thumb:hover { border-color: var(--accent-color); transform: scale(1.05); }
-.video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; }
-.video-modal.active { display: flex; }
-.video-modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; position: relative; }
-.video-modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; cursor: pointer; }
-.video-modal iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
-</style>
 <div class="video-grid">
     <img src="https://img.youtube.com/vi/RchK_zW1ZNc/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/RchK_zW1ZNc?autoplay=1')">
     <img src="https://img.youtube.com/vi/kTg9zJrnnOw/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/kTg9zJrnnOw?autoplay=1')">
@@ -1309,12 +1277,6 @@ const basicCourseData = {
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 8" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 9" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 10" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
-</div>
-<div class="video-modal" id="videoModal">
-    <div class="video-modal-content">
-        <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
-        <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
-    </div>
 </div>`
                 }
             ]
@@ -2373,19 +2335,6 @@ Em uma rede pública, seus dados estão voando pelo ar para qualquer computador 
 <hr style="border-color: var(--border-color); margin: 32px 0;">
 <h3>Revisão em Vídeo</h3>
 <p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 3 e tirar suas dúvidas antes de responder:</p>
-<style>
-.video-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-hover); }
-.video-grid::-webkit-scrollbar { height: 8px; }
-.video-grid::-webkit-scrollbar-track { background: var(--bg-hover); border-radius: 4px; }
-.video-grid::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
-.video-thumb { cursor: pointer; width: 160px; height: 90px; border-radius: 8px; border: 2px solid transparent; object-fit: cover; transition: 0.2s; flex-shrink: 0; }
-.video-thumb:hover { border-color: var(--accent-color); transform: scale(1.05); }
-.video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; }
-.video-modal.active { display: flex; }
-.video-modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; position: relative; }
-.video-modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; cursor: pointer; }
-.video-modal iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
-</style>
 <div class="video-grid">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
@@ -2396,12 +2345,6 @@ Em uma rede pública, seus dados estão voando pelo ar para qualquer computador 
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 7" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 8" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 9" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
-</div>
-<div class="video-modal" id="videoModal">
-    <div class="video-modal-content">
-        <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
-        <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
-    </div>
 </div>`
                 }
             ]
@@ -2820,19 +2763,6 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
 <hr style="border-color: var(--border-color); margin: 32px 0;">
 <h3>Revisão em Vídeo</h3>
 <p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 4 e tirar suas dúvidas antes de responder:</p>
-<style>
-.video-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-hover); }
-.video-grid::-webkit-scrollbar { height: 8px; }
-.video-grid::-webkit-scrollbar-track { background: var(--bg-hover); border-radius: 4px; }
-.video-grid::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
-.video-thumb { cursor: pointer; width: 160px; height: 90px; border-radius: 8px; border: 2px solid transparent; object-fit: cover; transition: 0.2s; flex-shrink: 0; }
-.video-thumb:hover { border-color: var(--accent-color); transform: scale(1.05); }
-.video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; }
-.video-modal.active { display: flex; }
-.video-modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; position: relative; }
-.video-modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; cursor: pointer; }
-.video-modal iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
-</style>
 <div class="video-grid">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
@@ -2844,12 +2774,6 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 8" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 9" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 10" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
-</div>
-<div class="video-modal" id="videoModal">
-    <div class="video-modal-content">
-        <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
-        <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
-    </div>
 </div>`
                 }
             ]
@@ -3080,19 +3004,6 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
 <hr style="border-color: var(--border-color); margin: 32px 0;">
 <h3>Revisão em Vídeo</h3>
 <p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 5 e tirar suas dúvidas antes de responder:</p>
-<style>
-.video-grid { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 20px; scrollbar-width: thin; scrollbar-color: var(--accent-color) var(--bg-hover); }
-.video-grid::-webkit-scrollbar { height: 8px; }
-.video-grid::-webkit-scrollbar-track { background: var(--bg-hover); border-radius: 4px; }
-.video-grid::-webkit-scrollbar-thumb { background: var(--accent-color); border-radius: 4px; }
-.video-thumb { cursor: pointer; width: 160px; height: 90px; border-radius: 8px; border: 2px solid transparent; object-fit: cover; transition: 0.2s; flex-shrink: 0; }
-.video-thumb:hover { border-color: var(--accent-color); transform: scale(1.05); }
-.video-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; }
-.video-modal.active { display: flex; }
-.video-modal-content { width: 90%; max-width: 900px; aspect-ratio: 16/9; position: relative; }
-.video-modal-close { position: absolute; top: -40px; right: 0; color: white; font-size: 35px; cursor: pointer; }
-.video-modal iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
-</style>
 <div class="video-grid">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
@@ -3101,101 +3012,214 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 5" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 6" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
     <img src="https://img.youtube.com/vi/o1FiPSv60aY/mqdefault.jpg" class="video-thumb" title="Aula 7" onclick="window.openVideoModal('https://www.youtube.com/embed/o1FiPSv60aY?autoplay=1')">
-</div>
-<div class="video-modal" id="videoModal">
-    <div class="video-modal-content">
-        <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
-        <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
-    </div>
 </div>`
                 }
             ]
         },
         {
+            id: 6,
             title: "Módulo 6: Emissão do Certificado",
             lessons: [
                 {
                     id: "6-1",
                     title: "Solicite o seu Certificado Oficial",
-                    duration: "Leitura (5 min)",
+                    duration: "Checkout Automático PIX",
                     videoUrl: "",
                     content: `
 <h2>🎓 Emissão do Certificado de Conclusão</h2>
 <p>Parabéns por chegar ao final do Curso Básico de Informática da <strong>TagsInfor</strong>!</p>
-<p>Como explicamos, o acesso a todas as aulas é <strong>100% gratuito</strong>. No entanto, se você deseja comprovar seus conhecimentos para o mercado de trabalho, faculdade ou horas complementares, você pode solicitar a emissão do nosso certificado oficial.</p>
+<p>O acesso a todas as aulas é <strong>100% gratuito</strong>. Caso você deseje comprovar seus conhecimentos para o mercado de trabalho, currículo, faculdade ou horas complementares, escolha abaixo a carga horária desejada e gere seu <strong>PIX automático via Mercado Pago</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>Como funciona e Valores:</h3>
-<p>Oferecemos três opções de certificados. Você escolhe qual carga horária é melhor para a sua necessidade atual:</p>
-<ul style="margin-bottom: 24px;">
-    <li><i class="fa-solid fa-clock text-accent"></i> <strong>Opção 1:</strong> Certificado Promocional de 20 Horas &mdash; <strong>R$ 10,00</strong></li>
-    <li><i class="fa-solid fa-clock text-accent"></i> <strong>Opção 2:</strong> Certificado Básico de 40 Horas &mdash; <strong>R$ 29,90</strong></li>
-    <li><i class="fa-solid fa-clock text-accent"></i> <strong>Opção 3:</strong> Certificado Completo de 75 Horas &mdash; <strong>R$ 49,90</strong></li>
-</ul>
+<div id="cert-checkout-root" class="cert-checkout-wrapper">
+    <!-- ETAPA 1: FORMULÁRIO E ESCOLHA DA CARGA HORÁRIA -->
+    <div id="cert-checkout-form-step">
+        <h3>1. Escolha a Carga Horária do Certificado</h3>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Selecione uma das opções abaixo:</p>
 
-<div style="background-color: var(--bg-hover); padding: 20px; border-radius: 8px; border-left: 4px solid #10b981; margin: 24px 0;">
-    <h4 style="margin-top: 0; color: #10b981;"><i class="fa-solid fa-credit-card"></i> Como realizar o pagamento (Cartão ou PIX)</h4>
-    <p>Para emitir o seu certificado, basta clicar em um dos botões seguros abaixo, correspondente à carga horária que você deseja:</p>
-    
-    <div style="display: flex; flex-direction: column; gap: 15px; margin: 25px 0; align-items: center;">
-        <a href="https://payment-link-v3.ton.com.br/pl_wnzdO3QgN5kX5kudOfwDYo6emEq7VLM0" target="_blank" style="display: inline-block; width: 100%; max-width: 400px; padding: 15px 20px; background: #10b981; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 1.1rem; text-align: center; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);"><i class="fa-solid fa-cart-shopping"></i> Pagar R$ 10,00 (Certificado 20h)</a>
-        
-        <a href="https://payment-link-v3.ton.com.br/pl_72xgkMpWaERyw7Hv7U8ny0j6n8vbl34D" target="_blank" style="display: inline-block; width: 100%; max-width: 400px; padding: 15px 20px; background: #3b82f6; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 1.1rem; text-align: center; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);"><i class="fa-solid fa-cart-shopping"></i> Pagar R$ 29,90 (Certificado 40h)</a>
-        
-        <a href="https://payment-link-v3.ton.com.br/pl_4B7RK0k26Eevwl0SghRwpOrjVlPnJDXG" target="_blank" style="display: inline-block; width: 100%; max-width: 400px; padding: 15px 20px; background: #8b5cf6; color: white; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 1.1rem; text-align: center; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(139, 92, 246, 0.2);"><i class="fa-solid fa-cart-shopping"></i> Pagar R$ 49,90 (Certificado 75h)</a>
+        <form id="form-pix-certificado" class="cert-checkout-form">
+            <div class="cert-options-grid">
+                <label class="cert-option-card active" data-option="CERT_20H">
+                    <input type="radio" name="opcao_id" value="CERT_20H" checked>
+                    <div class="cert-option-badge">Promocional</div>
+                    <div class="cert-option-hours">20 Horas</div>
+                    <div class="cert-option-price">R$ 10,00</div>
+                    <div class="cert-option-desc">Ideal para horas complementares rápidas</div>
+                </label>
+
+                <label class="cert-option-card" data-option="CERT_40H">
+                    <input type="radio" name="opcao_id" value="CERT_40H">
+                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Mais Escolhido</div>
+                    <div class="cert-option-hours">40 Horas</div>
+                    <div class="cert-option-price">R$ 29,90</div>
+                    <div class="cert-option-desc">Excelente para currículo e processos seletivos</div>
+                </label>
+
+                <label class="cert-option-card" data-option="CERT_75H">
+                    <input type="radio" name="opcao_id" value="CERT_75H">
+                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Completo</div>
+                    <div class="cert-option-hours">75 Horas</div>
+                    <div class="cert-option-price">R$ 49,90</div>
+                    <div class="cert-option-desc">Carga horária completa e detalhada</div>
+                </label>
+            </div>
+
+            <h3 style="margin-top: 28px;">2. Forma de Pagamento (Mercado Pago)</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Escolha entre PIX imediato ou Cartão de Crédito em até 2x (sem opção de boleto):</p>
+
+            <div class="cert-pay-methods-grid">
+                <label class="cert-method-card active" data-method="pix">
+                    <input type="radio" name="metodo_pag" value="pix" checked>
+                    <i class="fa-brands fa-pix" style="color: #10b981; font-size: 22px;"></i>
+                    <div>
+                        <strong>PIX Instantâneo</strong>
+                        <span>QR Code e Copia e Cola na tela</span>
+                    </div>
+                </label>
+
+                <label class="cert-method-card" data-method="cartao">
+                    <input type="radio" name="metodo_pag" value="cartao">
+                    <i class="fa-solid fa-credit-card" style="color: #3b82f6; font-size: 22px;"></i>
+                    <div>
+                        <strong>Cartão de Crédito (Até 2x)</strong>
+                        <span>Checkout seguro Mercado Pago</span>
+                    </div>
+                </label>
+            </div>
+
+            <h3 style="margin-top: 28px;">3. Dados para o Certificado</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Preencha com atenção — o seu certificado será emitido com estes dados e o pagamento é confirmado automaticamente na mesma hora.</p>
+
+            <div class="cert-form-grid">
+                <div class="cert-field cert-field-full">
+                    <label for="cert-nome">Nome Completo (Como sairá no Certificado) *</label>
+                    <input type="text" id="cert-nome" name="nome" required placeholder="Ex: João da Silva Santos">
+                </div>
+
+                <div class="cert-field">
+                    <label for="cert-cpf">CPF (Apenas números ou com pontuação) *</label>
+                    <input type="text" id="cert-cpf" name="cpf" required maxlength="14" placeholder="000.000.000-00">
+                </div>
+
+                <div class="cert-field">
+                    <label for="cert-telefone">Telefone / WhatsApp com DDD *</label>
+                    <input type="tel" id="cert-telefone" name="telefone" required placeholder="(92) 99999-9999">
+                </div>
+
+                <div class="cert-field cert-field-full">
+                    <label for="cert-email">Seu Melhor E-mail *</label>
+                    <input type="email" id="cert-email" name="email" required placeholder="seuemail@exemplo.com">
+                </div>
+            </div>
+
+            <div id="cert-checkout-error" class="cert-alert-error" style="display: none;"></div>
+
+            <button type="submit" id="btn-gerar-pix" class="btn btn-primary w-100 cert-submit-btn">
+                <i class="fa-solid fa-lock"></i> Continuar para o Pagamento (Confirmação Automática)
+            </button>
+        </form>
     </div>
 
-    <p style="font-size: 0.95em; color: var(--text-muted); text-align: center;"><strong>Prefere transferência direta via chave PIX?</strong><br>
-    Chave PIX (Celular): <strong>(92) 99999-9999</strong> | Nome: TagsInfor</p>
-    
-    <p style="margin-bottom: 0; font-size: 0.9em; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--border-color);"><em>Após finalizar o pagamento em qualquer um dos links, <strong>preencha o formulário abaixo</strong> informando a carga horária escolhida para que nossa equipe libere o seu certificado!</em></p>
+    <!-- ETAPA 2: TELA DO PAGAMENTO (PIX + CARTÃO ATÉ 2X) E MONITORAMENTO EM TEMPO REAL -->
+    <div id="cert-pix-step" class="cert-pix-box" style="display: none;">
+        <div class="cert-pix-header">
+            <span class="cert-order-tag" id="cert-pix-order-tag">Pedido #000</span>
+            <div class="cert-status-Waiting">
+                <i class="fa-solid fa-spinner fa-spin"></i> Aguardando confirmação do pagamento...
+            </div>
+        </div>
+
+        <h3 id="cert-pix-title" style="text-align: center; margin-bottom: 6px;">Certificado Curso Básico</h3>
+        <div id="cert-pix-amount" class="cert-pix-price">R$ 0,00</div>
+
+        <!-- Bloco de Cartão de Crédito até 2x (Mercado Pago) -->
+        <div id="cert-card-checkout-box" class="cert-card-mp-box" style="display: none;">
+            <p style="font-size: 14px; color: var(--text-primary); margin-bottom: 12px; text-align: center;">
+                <i class="fa-solid fa-credit-card" style="color: #3b82f6;"></i>
+                <strong>Pagamento via Cartão de Crédito (em até 2x)</strong>
+            </p>
+            <a id="btn-pay-card-mp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary w-100" style="background: #009ee3; padding: 14px 20px; font-size: 15px;">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Pagar com Cartão em até 2x no Mercado Pago
+            </a>
+            <span style="display: block; text-align: center; font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+                Após concluir o pagamento no cartão na aba do Mercado Pago, esta página confirmará automaticamente!
+            </span>
+        </div>
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 14px; margin: 16px 0;">
+            Ou pague agora via <strong>PIX Instantâneo</strong> escaneando o QR Code ou copiando o código abaixo:
+        </p>
+
+        <div class="cert-qr-wrapper">
+            <img id="cert-pix-qr-img" src="" alt="QR Code PIX Mercado Pago">
+        </div>
+
+        <div class="cert-copia-cola-box">
+            <label>Código PIX Copia e Cola:</label>
+            <div class="cert-copia-row">
+                <input type="text" id="cert-pix-code-input" readonly>
+                <button type="button" id="btn-copy-pix" class="btn btn-primary">
+                    <i class="fa-regular fa-copy"></i> Copiar PIX
+                </button>
+            </div>
+        </div>
+
+        <div id="cert-pix-check-msg" style="text-align: center; font-size: 13px; color: var(--text-secondary); margin-top: 12px;"></div>
+
+        <div class="cert-pix-actions">
+            <button type="button" id="btn-check-pix-now" class="btn btn-success">
+                <i class="fa-solid fa-rotate"></i> Já Paguei! Verificar Agora
+            </button>
+            <button type="button" id="btn-reset-pix" class="btn btn-secondary">
+                <i class="fa-solid fa-pen"></i> Trocar Opção / Alterar Dados
+            </button>
+        </div>
+    </div>
+
+    <!-- ETAPA 3: PAGAMENTO CONFIRMADO AUTOMATICAMENTE -->
+    <div id="cert-paid-step" class="cert-paid-box" style="display: none;">
+        <div class="cert-paid-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>🎉 Pagamento Confirmado Automaticamente!</h3>
+        <p style="color: var(--text-secondary); max-width: 520px; margin: 8px auto 20px;">
+            O Mercado Pago confirmou o seu pagamento e o seu pedido já consta como <strong>PAGO</strong> no sistema da <strong>TagsInfor</strong>!
+        </p>
+
+        <div class="cert-receipt-card">
+            <div class="cert-receipt-row">
+                <span>Número do Pedido:</span>
+                <strong id="paid-order-id">#000</strong>
+            </div>
+            <div class="cert-receipt-row">
+                <span>Status na Loja:</span>
+                <strong style="color: #10b981;"><i class="fa-solid fa-check"></i> PAGO E CONFIRMADO</strong>
+            </div>
+            <div class="cert-receipt-row">
+                <span>Certificado Escolhido:</span>
+                <strong id="paid-cert-title">-</strong>
+            </div>
+            <div class="cert-receipt-row">
+                <span>Aluno(a):</span>
+                <strong id="paid-student-name">-</strong>
+            </div>
+            <div class="cert-receipt-row">
+                <span>Código de Validação:</span>
+                <strong id="paid-validation-code" style="color: var(--accent-color);">-</strong>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center;">
+            <a id="btn-wpp-paid" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success w-100" style="max-width: 420px; padding: 14px 20px; font-size: 1rem;">
+                <i class="fa-brands fa-whatsapp"></i> Receber Certificado no WhatsApp
+            </a>
+            <button type="button" id="btn-new-cert-order" class="btn btn-secondary" style="font-size: 12px; padding: 8px 14px;">
+                Fazer nova solicitação
+            </button>
+        </div>
+    </div>
 </div>
-
-<h3>Formulário de Solicitação</h3>
-<form name="certificado" method="POST" class="custom-form" style="max-width: 600px; background: var(--bg-main); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); margin-top: 20px;">
-    <!-- Campos Ocultos para o Google Script -->
-    <input type="hidden" name="tipo" value="certificado">
-    <input type="hidden" name="Assunto" value="NOVA SOLICITAÇÃO CERTIFICADO - Final do Curso">
-    
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Nome Completo (Para sair no certificado):</label>
-        <input type="text" name="nome" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">E-mail para envio:</label>
-        <input type="email" name="email" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-    </div>
-    
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Telefone / WhatsApp com DDD:</label>
-        <input type="tel" name="telefone" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-    </div>
-
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">CPF (Obrigatório para o verso do certificado):</label>
-        <input type="text" name="cpf" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-    </div>
-
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Nome de quem pagou (Titular do Cartão / Conta PIX):</label>
-        <p style="font-size: 0.85em; color: var(--text-muted); margin-top: 0; margin-bottom: 5px;">*Se você usou a conta ou cartão de terceiros (mãe, amigo, etc), digite o nome dessa pessoa para podermos localizar o seu pagamento.*</p>
-        <input type="text" name="nome_pagador" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-    </div>
-
-    <div style="margin-bottom: 25px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: 500;">Qual opção de certificado você pagou?</label>
-        <select name="carga_horaria" required style="width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-hover); color: var(--text-main);">
-            <option value="">Selecione uma opção...</option>
-            <option value="20 Horas - R$ 10,00">Certificado Promocional 20 Horas (R$ 10,00)</option>
-            <option value="40 Horas - R$ 29,90">Certificado Básico 40 Horas (R$ 29,90)</option>
-            <option value="75 Horas - R$ 49,90">Certificado Completo 75 Horas (R$ 49,90)</option>
-        </select>
-    </div>
-
-    <button type="submit" style="width: 100%; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 1rem;">Confirmar Solicitação de Certificado</button>
-</form>
                     `
                 }
             ]

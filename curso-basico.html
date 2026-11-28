@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informática Pro - Informática Básica</title>
+    <title>TagsInfor - Curso de Informática Básica</title>
     <link rel="icon" type="image/png" href="public/favicon.png">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="public/assets/css/style.css">
@@ -28,6 +27,17 @@
                         <span>ÁREA DE MEMBROS</span>
                     </div>
                 </div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-header">
+                    <span>SEU PROGRESSO</span>
+                    <span id="course-progress-percent">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="course-progress-bar"></div>
+                </div>
+                <div class="progress-text" id="course-progress-text">0 de 0 aulas concluídas</div>
             </div>
 
             <nav class="sidebar-nav">
@@ -114,13 +124,22 @@
                 </div>
                 <!-- Footer do Aluno -->
                 <footer class="student-footer course-footer">
-                    <p>&copy; 2026 Informática Pro - Ensino de Qualidade.</p>
+                    <p>&copy; 2026 TagsInfor - Ensino de Qualidade.</p>
                 </footer>
             </div>
         </main>
     </div>
+
+    <!-- Modal de Revisão em Vídeo -->
+    <div class="video-modal" id="videoModal">
+        <div class="video-modal-content">
+            <span class="video-modal-close" onclick="window.closeVideoModal()">&times;</span>
+            <iframe id="videoModalFrame" src="" allowfullscreen></iframe>
+        </div>
+    </div>
     
     <!-- Scripts -->
+    <script src="public/assets/js/config.js"></script>
     <script src="public/assets/js/curso-basico.js"></script>
     <script src="public/assets/js/app-basico.js"></script>
     <script>

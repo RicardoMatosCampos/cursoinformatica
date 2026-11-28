@@ -3,17 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Informática Pro - Informática Avançada</title>
+    <title>TagsInfor - Curso de Informática Avançada</title>
     <link rel="icon" type="image/png" href="public/favicon.png">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="public/assets/css/style.css">
     <!-- Styles from style.css are used instead of inline embedded styles -->
 </head>
 <body>
+    <!-- Overlay para fechar o menu mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
     <div class="app-container">
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar">
@@ -77,6 +79,10 @@
             <!-- Navbar top -->
             <header class="topbar">
                 <div class="d-flex align-center gap-15">
+                    <!-- Botão hamburguer (visivel apenas no mobile) -->
+                    <button class="mobile-toggle" id="mobile-toggle" aria-label="Abrir menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
                     <div class="breadcrumb fw-600 text-primary">
                         Informática Avançada / Módulo 1 / Aula 1
                     </div>
@@ -109,10 +115,30 @@
                 </div>
                 <!-- Footer do Aluno -->
                 <footer class="student-footer course-footer">
-                    <p>&copy; 2026 Informática Pro - Ensino de Qualidade.</p>
+                    <p>&copy; 2026 TagsInfor - Ensino de Qualidade.</p>
                 </footer>
             </div>
         </main>
     </div>
+
+    <script>
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+        }
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+        });
+        overlay.addEventListener('click', closeSidebar);
+    </script>
 </body>
 </html>
