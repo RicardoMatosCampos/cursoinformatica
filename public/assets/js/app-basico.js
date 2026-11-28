@@ -53,33 +53,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const answeredQuizzesInCurrentLesson = new Set();
 
     // Regras de composição de cada Certificado por Módulos / Atividades:
-    // - 20 Horas: Módulo 1 (10h) + Módulo 2 (20h) = 17 atividades
-    // - 40 Horas: Módulo 1 (10h) + Módulo 2 (20h) + Módulo 3 (15h) = 27 atividades
-    // - 75 Horas: Todos os 5 Módulos (10h + 20h + 15h + 20h + 10h) = 46 atividades (100% do curso)
+    // - 20 Horas: Módulo 1 (10h) + até a Aula 6 do Módulo 2 (+10h) = 12 atividades
+    // - 40 Horas: Módulo 1 (10h) + Módulo 2 (20h) + até a Aula 5 do Módulo 3 (+10h) = 22 atividades (40h exatas!)
+    // - 75 Horas: Fim do Curso — Todos os 5 Módulos (10h + 20h + 15h + 20h + 10h) = 46 atividades (100% do curso)
     const CERTIFICATE_TIERS = {
         CERT_20H: {
             id: 'CERT_20H',
             hoursLabel: '20 Horas',
             titulo: 'Certificado Curso Básico 20h',
             valor: 10.00,
-            requiredModuleIds: [1, 2],
-            descModulos: 'Módulos 1 e 2 (17 atividades)'
+            maxLessonId: '2-6',
+            descModulos: 'até a Aula 6 do Módulo 2 (12 atividades)'
         },
         CERT_40H: {
             id: 'CERT_40H',
             hoursLabel: '40 Horas',
             titulo: 'Certificado Curso Básico 40h',
             valor: 29.90,
-            requiredModuleIds: [1, 2, 3],
-            descModulos: 'Módulos 1, 2 e 3 (27 atividades)'
+            maxLessonId: '3-5',
+            descModulos: 'até a Aula 5 do Módulo 3 (22 atividades)'
         },
         CERT_75H: {
             id: 'CERT_75H',
             hoursLabel: '75 Horas',
             titulo: 'Certificado Curso Básico 75h',
             valor: 49.90,
-            requiredModuleIds: [1, 2, 3, 4, 5],
-            descModulos: 'Todos os 5 Módulos (46 atividades)'
+            maxLessonId: 'fix-5',
+            descModulos: 'até o Fim do Curso — Módulo 5 (todas as 46 atividades)'
         }
     };
 
@@ -167,17 +167,15 @@ document.addEventListener('DOMContentLoaded', () => {
     function getTierProgressInfo(tierId) {
         const tier = CERTIFICATE_TIERS[tierId] || CERTIFICATE_TIERS.CERT_20H;
         const completed = getCompletedLessons();
+        const trackable = getTrackableLessons();
         const requiredLessons = [];
 
-        basicCourseData.modules.forEach(mod => {
-            if (tier.requiredModuleIds.includes(mod.id)) {
-                (mod.lessons || []).forEach(lesson => {
-                    if (lesson.id !== '6-1') {
-                        requiredLessons.push({ mod, lesson });
-                    }
-                });
+        for (let i = 0; i < trackable.length; i++) {
+            requiredLessons.push(trackable[i]);
+            if (trackable[i].lesson.id === tier.maxLessonId) {
+                break;
             }
-        });
+        }
 
         const doneLessons = requiredLessons.filter(item => completed.includes(item.lesson.id));
         const pendingLessons = requiredLessons.filter(item => !completed.includes(item.lesson.id));
@@ -259,14 +257,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (progressText) progressText.textContent = `${doneCount} de ${total} aulas concluídas`;
     }
 
+    function isAnyCertificateTierStudyCompleted() {
+        return getTierProgressInfo('CERT_20H').isStudyComplete;
+    }
+
     function updateSidebarCompletionIcons() {
         const completed = getCompletedLessons();
-        const allDone = isAllCourseCompleted();
+        const certUnlocked = isAnyCertificateTierStudyCompleted();
         document.querySelectorAll('.lesson-item[data-lesson-id]').forEach(elem => {
             const id = elem.getAttribute('data-lesson-id');
             const icon = elem.querySelector('i');
             if (id === '6-1') {
-                if (allDone) {
+                if (certUnlocked) {
                     elem.classList.add('completed');
                     if (icon) icon.className = 'fa-solid fa-award';
                 } else {
@@ -344,15 +346,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             mod.lessons.forEach(lesson => {
                 const isCertLesson = lesson.id === '6-1';
-                const allDone = isAllCourseCompleted();
-                const isCompleted = isCertLesson ? allDone : completed.includes(lesson.id);
+                const certUnlocked = isAnyCertificateTierStudyCompleted();
+                const isCompleted = isCertLesson ? certUnlocked : completed.includes(lesson.id);
                 const lessonDiv = document.createElement('div');
                 lessonDiv.className = `lesson-item ${isCompleted ? 'completed' : ''}`;
                 lessonDiv.setAttribute('data-lesson-id', lesson.id);
 
                 let iconClass = 'fa-regular fa-circle-play';
                 if (isCertLesson) {
-                    iconClass = allDone ? 'fa-solid fa-award' : 'fa-solid fa-lock';
+                    iconClass = certUnlocked ? 'fa-solid fa-award' : 'fa-solid fa-lock';
                 } else if (isCompleted) {
                     iconClass = 'fa-solid fa-circle-check';
                 }

@@ -3047,28 +3047,28 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
             <div class="cert-options-grid">
                 <label class="cert-option-card active" data-option="CERT_20H">
                     <input type="radio" name="opcao_id" value="CERT_20H" checked>
-                    <div class="cert-option-badge">Módulo 1 + Módulo 2</div>
+                    <div class="cert-option-badge">Módulo 2 • Aula 6</div>
                     <div class="cert-option-hours">20 Horas</div>
                     <div class="cert-option-price">R$ 10,00</div>
-                    <div class="cert-option-desc">Requer conclusão das 17 atividades (Módulos 1 e 2)</div>
+                    <div class="cert-option-desc">Liberado ao concluir até a Aula 6 do Módulo 2 (12 atividades)</div>
                     <div class="cert-option-status" id="tier-status-CERT_20H">Verificando...</div>
                 </label>
 
                 <label class="cert-option-card" data-option="CERT_40H">
                     <input type="radio" name="opcao_id" value="CERT_40H">
-                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Módulos 1, 2 e 3</div>
+                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Módulo 3 • Aula 5</div>
                     <div class="cert-option-hours">40 Horas</div>
                     <div class="cert-option-price">R$ 29,90</div>
-                    <div class="cert-option-desc">Requer conclusão das 27 atividades (Módulos 1 a 3)</div>
+                    <div class="cert-option-desc">Liberado ao concluir até a Aula 5 do Módulo 3 (22 atividades)</div>
                     <div class="cert-option-status" id="tier-status-CERT_40H">Verificando...</div>
                 </label>
 
                 <label class="cert-option-card" data-option="CERT_75H">
                     <input type="radio" name="opcao_id" value="CERT_75H">
-                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Todos os 5 Módulos</div>
+                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Fim do Curso (Módulo 5)</div>
                     <div class="cert-option-hours">75 Horas</div>
                     <div class="cert-option-price">R$ 49,90</div>
-                    <div class="cert-option-desc">Requer 100% do curso (todas as 46 atividades concluídas)</div>
+                    <div class="cert-option-desc">Liberado somente ao concluir todo o curso (46 atividades)</div>
                     <div class="cert-option-status" id="tier-status-CERT_75H">Verificando...</div>
                 </label>
             </div>
