@@ -10,7 +10,10 @@ window.APP_CONFIG = {
 
     // Dados de contato
     WHATSAPP_NUMBER: "5592994901349",
-    PIX_KEY: "(92) 99490-1349"
+    PIX_KEY: "(92) 99490-1349",
+
+    // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
+    MIN_LESSON_SECONDS: 60
 };
 
 // Cliente leve para o Supabase via REST API e RPC (integrado com a Loja e Mercado Pago)
@@ -130,14 +133,83 @@ window.CourseBackend = {
         try {
             localStorage.setItem(this.SESSION_KEY, JSON.stringify(studentObj));
             localStorage.setItem("aluno_cadastrado", "true");
-        } catch (e) {}
+        } catch (e) { }
     },
 
     logoutStudent() {
         try {
             localStorage.removeItem(this.SESSION_KEY);
             localStorage.removeItem("aluno_cadastrado");
-        } catch (e) {}
+        } catch (e) { }
+    },
+
+    // =========================================================================
+    // SINCRONIZAÇÃO DE PROGRESSO E CRONÔMETRO NA NUVEM (MULTI-NAVEGADOR / CELULAR)
+    // Salva e carrega do Supabase (em public.config_loja com chave exclusiva do
+    // aluno 'curso_prog_<cpf_ou_email>') funcionando imediatamente sem erro SQL.
+    // =========================================================================
+    getStudentProgressCloudKey() {
+        const st = this.getCurrentStudent();
+        if (!st) return null;
+        const cleanCpf = String(st.cpf || "").replace(/\D/g, "");
+        if (cleanCpf.length === 11) return `curso_prog_${cleanCpf}`;
+        const cleanEmail = String(st.email || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "_");
+        if (cleanEmail) return `curso_prog_${cleanEmail}`;
+        if (st.cliente_id) return `curso_prog_id_${st.cliente_id}`;
+        return null;
+    },
+
+    async loadStudentProgressFromCloud() {
+        if (!this.isSupabaseConfigured()) return null;
+        const cloudKey = this.getStudentProgressCloudKey();
+        if (!cloudKey) return null;
+
+        try {
+            const rows = await this.supabaseSelect(
+                "config_loja",
+                `select=dados,updated_at&chave=eq.${encodeURIComponent(cloudKey)}&limit=1`
+            );
+            if (rows && rows.length > 0 && rows[0].dados && typeof rows[0].dados === "object") {
+                return rows[0].dados;
+            }
+        } catch (e) {
+            console.warn("Aviso ao carregar progresso da nuvem:", e);
+        }
+        return null;
+    },
+
+    async saveStudentProgressToCloud(progressData, useKeepAlive = false) {
+        if (!this.isSupabaseConfigured()) return false;
+        const cloudKey = this.getStudentProgressCloudKey();
+        if (!cloudKey) return false;
+
+        const baseUrl = this.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        const payload = {
+            chave: cloudKey,
+            updated_at: new Date().toISOString(),
+            dados: {
+                ...progressData,
+                updated_at: new Date().toISOString()
+            }
+        };
+
+        try {
+            const response = await fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+                method: "POST",
+                keepalive: Boolean(useKeepAlive),
+                headers: {
+                    "apikey": key,
+                    "Authorization": `Bearer ${key}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "resolution=merge-duplicates,return=minimal"
+                },
+                body: JSON.stringify(payload)
+            });
+            return response.ok;
+        } catch (e) {
+            return false;
+        }
     },
 
     async supabasePatch(table, queryParams, payload) {
@@ -264,7 +336,7 @@ window.CourseBackend = {
             nome: cleanNome,
             email: cleanEmail,
             telefone: cleanTel
-        }).catch(() => {});
+        }).catch(() => { });
 
         const alunoObj = {
             cliente_id: clienteId,
@@ -319,7 +391,7 @@ window.CourseBackend = {
                 senhaValida = await this.verificarSenhaCliente(cleanSenha, senhaSalva);
                 // Se a senha no banco era texto puro legado e bateu, atualiza automaticamente para sha256$
                 if (senhaValida && !senhaSalva.startsWith("sha256$")) {
-                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => {});
+                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => { });
                 }
             }
 
@@ -335,7 +407,7 @@ window.CourseBackend = {
 
                 if (authResp && authResp.ok) {
                     senhaValida = true;
-                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => {});
+                    this.supabasePatch("clientes", `id=eq.${cli.id}`, { senha: senhaHash }).catch(() => { });
                 }
             } else if (senhaValida && cli.email) {
                 // Sincroniza sessão no Supabase Auth em background
@@ -345,7 +417,7 @@ window.CourseBackend = {
                     method: "POST",
                     headers: { "apikey": key, "Content-Type": "application/json" },
                     body: JSON.stringify({ email: cli.email.trim().toLowerCase(), password: cleanSenha })
-                }).catch(() => {});
+                }).catch(() => { });
             }
 
             if (!senhaValida) {
@@ -419,16 +491,39 @@ window.CourseBackend = {
 
             let cursoPago = false;
             let acessoAvancado = false;
+            const paidTiers = {
+                CERT_20H: null,
+                CERT_40H: null,
+                CERT_75H: null
+            };
 
             meusPedidos.forEach(p => {
                 const itens = Array.isArray(p.itens) ? p.itens : [];
                 itens.forEach(it => {
                     const idStr = String((it && it.id) || "").toUpperCase();
                     const titStr = String((it && it.titulo) || "").toLowerCase();
-                    if (idStr.startsWith("CERT_") || titStr.includes("curso") || titStr.includes("certificado") || titStr.includes("mentoria")) {
+
+                    if (idStr === "CERT_20H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("20h") || titStr.includes("20 horas")))) {
                         cursoPago = true;
+                        if (!paidTiers.CERT_20H) {
+                            paidTiers.CERT_20H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 20h", valor: it.preco_unit || p.valor_total };
+                        }
                     }
-                    if (titStr.includes("avan") || titStr.includes("mentoria") || titStr.includes("75") || idStr === "CERT_75H") {
+                    if (idStr === "CERT_40H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("40h") || titStr.includes("40 horas")))) {
+                        cursoPago = true;
+                        if (!paidTiers.CERT_40H) {
+                            paidTiers.CERT_40H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 40h", valor: it.preco_unit || p.valor_total };
+                        }
+                    }
+                    if (idStr === "CERT_75H" || ((titStr.includes("curso") || titStr.includes("certificado")) && (titStr.includes("75h") || titStr.includes("75 horas")))) {
+                        cursoPago = true;
+                        acessoAvancado = true;
+                        if (!paidTiers.CERT_75H) {
+                            paidTiers.CERT_75H = { pedido_id: p.id, titulo: it.titulo || "Certificado Curso Básico 75h", valor: it.preco_unit || p.valor_total };
+                        }
+                    }
+                    if (titStr.includes("avan") || titStr.includes("mentoria")) {
+                        cursoPago = true;
                         acessoAvancado = true;
                     }
                 });
@@ -439,6 +534,7 @@ window.CourseBackend = {
                 aluno: student,
                 curso_pago: cursoPago,
                 acesso_avancado: acessoAvancado,
+                paid_tiers: paidTiers,
                 pedidos_pagos: meusPedidos
             };
         } catch (e) {
@@ -448,6 +544,7 @@ window.CourseBackend = {
                 aluno: student,
                 curso_pago: Boolean(student.curso_pago),
                 acesso_avancado: Boolean(student.curso_pago),
+                paid_tiers: { CERT_20H: null, CERT_40H: null, CERT_75H: null },
                 pedidos_pagos: []
             };
         }

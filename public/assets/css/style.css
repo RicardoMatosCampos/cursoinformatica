@@ -726,6 +726,94 @@ body {
     line-height: 1.4;
 }
 
+.cert-option-status {
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+}
+
+.cert-option-status.unlocked {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.cert-option-status.paid-waiting {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.cert-option-status.study-done {
+    background: rgba(59, 130, 246, 0.16);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.cert-option-status.pending {
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+}
+
+.cert-gate-alert {
+    padding: 18px 20px;
+    border-radius: var(--border-radius);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.cert-gate-alert h4 {
+    margin: 0 0 6px 0 !important;
+    font-size: 15px;
+}
+
+.cert-gate-alert p {
+    margin: 0 !important;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.cert-gate-alert.locked {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.cert-gate-alert.locked h4 {
+    color: #fbbf24 !important;
+}
+
+.cert-gate-alert.paid-locked {
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+}
+
+.cert-gate-alert.paid-locked h4 {
+    color: #60a5fa !important;
+}
+
+.cert-gate-alert.ready-to-pay,
+.cert-gate-alert.unlocked {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.cert-gate-alert.ready-to-pay h4,
+.cert-gate-alert.unlocked h4 {
+    color: #34d399 !important;
+}
+
 .cert-pay-methods-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -965,6 +1053,120 @@ body {
 
 .cert-receipt-row span {
     color: var(--text-secondary);
+}
+
+/* Cronômetro de Estudo e Tela de Bloqueio de Progresso do Certificado */
+.study-timer-btn {
+    border-color: rgba(245, 158, 11, 0.4) !important;
+    color: #fbbf24 !important;
+    opacity: 0.9 !important;
+}
+
+.cert-locked-box {
+    background-color: var(--bg-main);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: var(--border-radius-lg);
+    padding: 36px 24px;
+    text-align: center;
+    max-width: 640px;
+    margin: 12px auto;
+}
+
+.cert-locked-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.cert-lock-progress-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 20px;
+    text-align: left;
+    margin-top: 16px;
+}
+
+.cert-lock-modules-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cert-lock-mod-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    background-color: var(--bg-main);
+    border: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.cert-lock-mod-row.done {
+    border-color: rgba(16, 185, 129, 0.35);
+}
+
+.cert-lock-mod-row.done i,
+.cert-lock-mod-row.done span {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.cert-lock-mod-row.pending i {
+    color: #fbbf24;
+}
+
+.cert-lock-mod-row.pending span {
+    color: var(--text-secondary);
+}
+
+.cert-self-confirm-box {
+    background-color: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: var(--border-radius);
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.cert-self-confirm-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.cert-self-confirm-label input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: #10b981;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.cert-self-confirm-label strong {
+    display: block;
+    font-size: 14px;
+    color: #34d399;
+    margin-bottom: 4px;
+}
+
+.cert-self-confirm-label span {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.45;
 }
 
 /* Footer */

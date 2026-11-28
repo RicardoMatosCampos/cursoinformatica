@@ -3033,37 +3033,48 @@ Use o botão <strong>AutoSoma (Σ)</strong> ou digite <code>=SOMA(A1:A30)</code>
 <hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <div id="cert-checkout-root" class="cert-checkout-wrapper">
+    <!-- PAINEL DE PROGRESSO POR FAIXA DE CARGA HORÁRIA (20H / 40H / 75H) -->
+    <div id="cert-tiers-progress-overview" class="cert-tiers-overview"></div>
+
     <!-- ETAPA 1: FORMULÁRIO E ESCOLHA DA CARGA HORÁRIA -->
     <div id="cert-checkout-form-step">
         <h3>1. Escolha a Carga Horária do Certificado</h3>
-        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Selecione uma das opções abaixo:</p>
+        <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+            Cada certificado exige a conclusão das atividades que compõem sua carga horária <strong>e</strong> a confirmação do respectivo pagamento:
+        </p>
 
         <form id="form-pix-certificado" class="cert-checkout-form">
             <div class="cert-options-grid">
                 <label class="cert-option-card active" data-option="CERT_20H">
                     <input type="radio" name="opcao_id" value="CERT_20H" checked>
-                    <div class="cert-option-badge">Promocional</div>
+                    <div class="cert-option-badge">Módulo 1 + Módulo 2</div>
                     <div class="cert-option-hours">20 Horas</div>
                     <div class="cert-option-price">R$ 10,00</div>
-                    <div class="cert-option-desc">Ideal para horas complementares rápidas</div>
+                    <div class="cert-option-desc">Requer conclusão das 17 atividades (Módulos 1 e 2)</div>
+                    <div class="cert-option-status" id="tier-status-CERT_20H">Verificando...</div>
                 </label>
 
                 <label class="cert-option-card" data-option="CERT_40H">
                     <input type="radio" name="opcao_id" value="CERT_40H">
-                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Mais Escolhido</div>
+                    <div class="cert-option-badge" style="background: rgba(59, 130, 246, 0.2); color: #60a5fa;">Módulos 1, 2 e 3</div>
                     <div class="cert-option-hours">40 Horas</div>
                     <div class="cert-option-price">R$ 29,90</div>
-                    <div class="cert-option-desc">Excelente para currículo e processos seletivos</div>
+                    <div class="cert-option-desc">Requer conclusão das 27 atividades (Módulos 1 a 3)</div>
+                    <div class="cert-option-status" id="tier-status-CERT_40H">Verificando...</div>
                 </label>
 
                 <label class="cert-option-card" data-option="CERT_75H">
                     <input type="radio" name="opcao_id" value="CERT_75H">
-                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Completo</div>
+                    <div class="cert-option-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">Todos os 5 Módulos</div>
                     <div class="cert-option-hours">75 Horas</div>
                     <div class="cert-option-price">R$ 49,90</div>
-                    <div class="cert-option-desc">Carga horária completa e detalhada</div>
+                    <div class="cert-option-desc">Requer 100% do curso (todas as 46 atividades concluídas)</div>
+                    <div class="cert-option-status" id="tier-status-CERT_75H">Verificando...</div>
                 </label>
             </div>
+
+            <!-- Aviso dinâmico da faixa selecionada (mostra se já pagou, se faltam atividades ou se está pronto para emitir) -->
+            <div id="cert-selected-tier-gate" class="cert-tier-gate-box"></div>
 
             <h3 style="margin-top: 28px;">2. Forma de Pagamento (Mercado Pago)</h3>
             <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">Escolha entre PIX imediato ou Cartão de Crédito em até 2x (sem opção de boleto):</p>
