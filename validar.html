@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TagsInfor - Validação Oficial de Certificado (por Código ou CPF)</title>
+    <link rel="icon" type="image/png" href="public/favicon.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --dourado: #c5a059;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px 16px;
+        }
+        .val-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(197, 160, 89, 0.35);
+            border-radius: 16px;
+            max-width: 700px;
+            width: 100%;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        .val-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .val-header img {
+            width: 56px;
+            margin-bottom: 10px;
+        }
+        .val-header h1 {
+            font-size: 22px;
+            color: var(--dourado);
+            margin-bottom: 6px;
+        }
+        .val-header p {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .mode-tab {
+            padding: 11px 14px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .mode-tab.active {
+            border-color: var(--dourado);
+            background: rgba(197, 160, 89, 0.14);
+            color: var(--dourado);
+        }
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 13px 16px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #fff;
+            font-size: 14px;
+            text-transform: uppercase;
+            outline: none;
+        }
+        .search-box input:focus {
+            border-color: var(--dourado);
+        }
+        .search-box button {
+            padding: 13px 22px;
+            border-radius: 8px;
+            border: none;
+            background: var(--dourado);
+            color: #04122d;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .cpf-summary-banner {
+            background: rgba(197, 160, 89, 0.12);
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .cpf-summary-banner h3 {
+            font-size: 16px;
+            color: #fde68a;
+            margin-bottom: 2px;
+        }
+        .cpf-summary-banner p {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+        .certs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .result-valid {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1.5px solid #10b981;
+            border-radius: 12px;
+            padding: 22px 24px;
+        }
+        .valid-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .valid-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #10b981;
+            color: #fff;
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 6px 14px;
+            border-radius: 99px;
+        }
+        .workload-pill {
+            background: rgba(197, 160, 89, 0.18);
+            border: 1px solid var(--dourado);
+            color: #fde68a;
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 5px 12px;
+            border-radius: 8px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 13.5px;
+            gap: 12px;
+        }
+        .info-row span { color: var(--text-muted); }
+        .info-row strong { text-align: right; color: #fff; }
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .btn-view-cert {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13.5px;
+            transition: 0.2s;
+        }
+        .btn-view-cert:hover { background: #1d4ed8; }
+        .btn-single-code {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 13px 14px;
+            border-radius: 8px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+        .btn-single-code:hover { border-color: var(--dourado); color: var(--dourado); }
+        .result-invalid {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 22px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        @media (max-width: 560px) {
+            .search-box, .card-actions {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="val-card">
+        <div class="val-header">
+            <img src="public/assets/images/cdn.png" alt="Logo TagsInfor">
+            <h1>Validação Oficial de Certificados</h1>
+            <p>Consulte por <strong>Código Único</strong> (para validar um certificado específico) ou pelo <strong>CPF do Aluno</strong> (para listar todos os certificados concluídos do aluno).</p>
+        </div>
+
+        <div class="mode-tabs">
+            <button type="button" id="tab-mode-code" class="mode-tab active" onclick="setSearchMode('codigo')">
+                <i class="fa-solid fa-qrcode"></i> Consultar por Código Único
+            </button>
+            <button type="button" id="tab-mode-cpf" class="mode-tab" onclick="setSearchMode('cpf')">
+                <i class="fa-solid fa-id-card"></i> Consultar por CPF do Aluno
+            </button>
+        </div>
+
+        <form id="form-validar" class="search-box">
+            <input type="text" id="input-consulta" placeholder="Digite o Código (Ex: TAGS-20H-14) ou o CPF (000.000.000-00)" required>
+            <button type="submit"><i class="fa-solid fa-magnifying-glass"></i> Consultar</button>
+        </form>
+
+        <div id="validation-result"></div>
+
+        <div style="text-align: center; margin-top: 24px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+            <a href="index.html" style="color: var(--text-muted); font-size: 13px; text-decoration: none;">
+                ← Página Inicial
+            </a>
+            <a href="aulas.html" style="color: var(--dourado); font-size: 13px; text-decoration: none;">
+                <i class="fa-solid fa-graduation-cap"></i> Área do Aluno / Aulas
+            </a>
+        </div>
+    </div>
+
+    <script src="public/assets/js/config.js"></script>
+    <script>
+        const resultBox = document.getElementById('validation-result');
+        const inputConsulta = document.getElementById('input-consulta');
+        const tabCode = document.getElementById('tab-mode-code');
+        const tabCpf = document.getElementById('tab-mode-cpf');
+        let currentMode = 'auto';
+
+        function maskCpf(cpf) {
+            const digits = String(cpf || '').replace(/\D/g, '');
+            if (digits.length !== 11) return 'Confirmado no Sistema';
+            return `***.${digits.slice(3, 6)}.${digits.slice(6, 9)}-**`;
+        }
+
+        function formatCpfInput(digits) {
+            let v = digits.slice(0, 11);
+            if (v.length > 9) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+            if (v.length > 6) return v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+            if (v.length > 3) return v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+            return v;
+        }
+
+        window.setSearchMode = function (mode) {
+            currentMode = mode;
+            if (mode === 'cpf') {
+                tabCpf.classList.add('active');
+                tabCode.classList.remove('active');
+                inputConsulta.placeholder = 'Digite os 11 números do CPF do aluno (Ex: 993.794.142-34)';
+            } else {
+                tabCode.classList.add('active');
+                tabCpf.classList.remove('active');
+                inputConsulta.placeholder = 'Digite o Código Único do Certificado (Ex: TAGS-20H-14)';
+            }
+            inputConsulta.focus();
+        };
+
+        inputConsulta.addEventListener('input', (e) => {
+            const raw = e.target.value;
+            const onlyDigits = raw.replace(/\D/g, '');
+            const hasLetters = /[a-zA-Z]/.test(raw);
+            if (!hasLetters && onlyDigits.length >= 4 && (currentMode === 'cpf' || onlyDigits.length === 11)) {
+                e.target.value = formatCpfInput(onlyDigits);
+            }
+        });
+
+        function renderCertificateCard(cert, showSingleLink = false) {
+            const codigo = cert.codigo || 'TAGS-OK';
+            const linkVisualizar = `certificado.html?id=${encodeURIComponent(codigo)}&nome=${encodeURIComponent(cert.nome || '')}&cpf=${encodeURIComponent(cert.cpf || '')}&carga=${encodeURIComponent(cert.carga_horaria || '75 HORAS')}&data=${encodeURIComponent(cert.data_emissao || '')}`;
+
+            return `
+                <div class="result-valid">
+                    <div class="valid-top">
+                        <div class="valid-badge">
+                            <i class="fa-solid fa-circle-check"></i> CERTIFICADO VÁLIDO E AUTÊNTICO
+                        </div>
+                        <span class="workload-pill"><i class="fa-solid fa-clock"></i> ${cert.carga_horaria || '75 HORAS'}</span>
+                    </div>
+                    <div class="info-row">
+                        <span>Código Único de Autenticidade:</span>
+                        <strong style="color: #c5a059;">${codigo}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Titular / Aluno(a):</span>
+                        <strong>${cert.nome || '-'}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>CPF do Titular:</span>
+                        <strong>${maskCpf(cert.cpf)}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Curso Concluído:</span>
+                        <strong>${cert.curso || 'Informática Básica'}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Carga Horária Certificada:</span>
+                        <strong style="color: #34d399;">${cert.carga_horaria || '-'}</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Instrutor Responsável:</span>
+                        <strong>${cert.instrutor || 'Ricardo Matos Campos'}</strong>
+                    </div>
+                    <div class="info-row" style="border-bottom: none;">
+                        <span>Data de Emissão (Manaus):</span>
+                        <strong>${cert.data_emissao || '-'}</strong>
+                    </div>
+
+                    <div class="card-actions">
+                        <a href="${linkVisualizar}" target="_blank" class="btn-view-cert">
+                            <i class="fa-solid fa-file-pdf"></i> Abrir / Baixar Certificado Oficial (PDF)
+                        </a>
+                        ${showSingleLink ? `
+                            <button type="button" class="btn-single-code" onclick="executarConsulta('${codigo}')">
+                                <i class="fa-solid fa-qrcode"></i> Ver Só Este Código
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        window.executarConsulta = async function (termoRaw) {
+            const termo = (termoRaw || '').trim();
+            if (!termo) return;
+            inputConsulta.value = termo;
+
+            const digitsOnly = termo.replace(/\D/g, '');
+            const hasLetters = /[a-zA-Z]/.test(termo);
+            const isCpfSearch = !hasLetters && digitsOnly.length === 11;
+
+            resultBox.innerHTML = `<div style="text-align:center; padding: 24px; color: #94a3b8;"><i class="fa-solid fa-spinner fa-spin"></i> Consultando registros oficiais no Supabase...</div>`;
+
+            // 1. CONSULTA POR CPF (Mostra TODOS os certificados emitidos/liberados daquele aluno)
+            if (isCpfSearch) {
+                tabCpf.classList.add('active');
+                tabCode.classList.remove('active');
+                inputConsulta.value = formatCpfInput(digitsOnly);
+
+                const certs = await window.CourseBackend.getOfficialCertificatesByCpf(digitsOnly);
+                if (!certs || certs.length === 0) {
+                    resultBox.innerHTML = `
+                        <div class="result-invalid">
+                            <i class="fa-solid fa-circle-xmark" style="font-size: 28px; margin-bottom: 8px; display: block;"></i>
+                            <strong>Nenhum certificado emitido foi encontrado para o CPF informado (${maskCpf(digitsOnly)})</strong>
+                            <p style="margin-top: 6px; font-size: 13px;">Verifique se o CPF foi digitado corretamente ou consulte pelo Código Único impresso abaixo do QR Code do certificado.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const titularNome = certs[0].nome || 'Aluno TagsInfor';
+                resultBox.innerHTML = `
+                    <div class="cpf-summary-banner">
+                        <div>
+                            <h3><i class="fa-solid fa-user-graduate"></i> ${titularNome}</h3>
+                            <p>CPF Validado: <strong>${maskCpf(digitsOnly)}</strong> • <strong>${certs.length} certificado(s) oficial(is)</strong> encontrado(s)</p>
+                        </div>
+                        <span class="workload-pill">${certs.length} Emitido(s)</span>
+                    </div>
+                    <div class="certs-list">
+                        ${certs.map(c => renderCertificateCard(c, certs.length > 1)).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            // 2. CONSULTA POR CÓDIGO ÚNICO (Mostra APENAS o certificado exato daquele código)
+            tabCode.classList.add('active');
+            tabCpf.classList.remove('active');
+            const codigoUpper = termo.toUpperCase();
+            inputConsulta.value = codigoUpper;
+
+            const cert = await window.CourseBackend.getOfficialCertificateByCode(codigoUpper);
+            if (!cert) {
+                resultBox.innerHTML = `
+                    <div class="result-invalid">
+                        <i class="fa-solid fa-circle-xmark" style="font-size: 28px; margin-bottom: 8px; display: block;"></i>
+                        <strong>Certificado não localizado com o código "${codigoUpper}"</strong>
+                        <p style="margin-top: 6px; font-size: 13px;">Verifique se digitou o código exatamente como consta abaixo do QR Code no verso do certificado ou consulte pelos 11 dígitos do CPF do aluno.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultBox.innerHTML = renderCertificateCard(cert, false);
+        };
+
+        document.getElementById('form-validar').addEventListener('submit', (e) => {
+            e.preventDefault();
+            window.executarConsulta(inputConsulta.value);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const queryTerm = params.get('cpf') || params.get('id') || params.get('codigo');
+            if (queryTerm) {
+                window.executarConsulta(queryTerm);
+            }
+        });
+    </script>
+</body>
+
+</html>

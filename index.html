@@ -354,7 +354,7 @@
         const acessarCurso = () => {
             const student = window.CourseBackend.getCurrentStudent();
             if (student && student.nome) {
-                window.location.href = 'curso-basico.html';
+                window.location.href = 'aulas.html';
             } else {
                 openAuthModal('register');
             }
@@ -392,11 +392,13 @@
                 const firstName = student.nome.split(' ')[0];
                 navArea.innerHTML = `
                     <span class="user-logged-pill"><i class="fa-solid fa-circle-user"></i> Olá, ${escapeHTML(firstName)}</span>
-                    <a href="curso-basico.html" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
+                    <a href="aulas.html" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
+                    <a href="validar.html" class="btn-nav-auth" title="Validar Certificado"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
                     <button type="button" onclick="handleLogoutLanding()" class="btn-nav-auth"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
                 `;
             } else {
                 navArea.innerHTML = `
+                    <a href="validar.html" class="btn-nav-auth" title="Validar Certificado por CPF ou Código"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
                     <button type="button" onclick="openAuthModal('login')" class="btn-nav-auth">
                         <i class="fa-solid fa-right-to-bracket"></i> Entrar / Minha Conta
                     </button>
@@ -527,7 +529,7 @@
                         localStorage.setItem('aluno_cadastrado', 'true');
                         closeModal('modal-cadastro');
                         setTimeout(() => {
-                            window.location.href = 'curso-basico.html';
+                            window.location.href = 'aulas.html';
                         }, 1500);
                     }
                     else showToast("Mensagem enviada com sucesso!");
@@ -583,7 +585,7 @@
                     showToast(`Bem-vindo(a) de volta, ${aluno.nome.split(' ')[0]}!`);
                     closeModal('modal-cadastro');
                     renderNavAuth();
-                    setTimeout(() => { window.location.href = 'curso-basico.html'; }, 1000);
+                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1000);
                 } catch (err) {
                     showToast(err.message || 'Erro ao fazer login.', true);
                 } finally {
@@ -614,7 +616,7 @@
                     showToast(`Conta criada com sucesso! Redirecionando...`);
                     closeModal('modal-cadastro');
                     renderNavAuth();
-                    setTimeout(() => { window.location.href = 'curso-basico.html'; }, 1200);
+                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1200);
                 } catch (err) {
                     showToast(err.message || 'Erro ao criar conta.', true);
                 } finally {
@@ -630,6 +632,22 @@
             const params = new URLSearchParams(window.location.search);
             if (params.get('login') === '1') {
                 openAuthModal('login');
+                if (params.get('motivo') === 'inatividade') {
+                    showToast('Sua sessão foi encerrada por 1 hora de inatividade. Faça login novamente.', true);
+                }
+            }
+
+            // Monitor de Inatividade do Aluno na página inicial (1 hora sem atividade)
+            if (window.CourseBackend && window.CourseBackend.startInactivityMonitor) {
+                window.CourseBackend.startInactivityMonitor({
+                    role: 'student',
+                    isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
+                    onLogoutFn: () => {
+                        window.CourseBackend.logoutStudent();
+                        renderNavAuth();
+                        showToast('Sessão encerrada automaticamente por 1 hora de inatividade.', true);
+                    }
+                });
             }
         });
     </script>

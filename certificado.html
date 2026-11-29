@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TagsInfor - Certificado Oficial de Conclusão</title>
+    <link rel="icon" type="image/png" href="public/favicon.png">
+    <link rel="stylesheet" href="public/assets/css/certificado.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="modo-aluno">
+    <!-- Barra superior exclusiva para o Aluno visualizar e baixar o certificado -->
+    <div class="barra-aluno-topo no-print">
+        <div>
+            <strong style="color: #c5a059; font-size: 16px;"><i class="fa-solid fa-award"></i> Certificado Oficial TagsInfor</strong>
+            <span id="aluno-topo-info" style="display: block; font-size: 12px; color: #cbd5e1; margin-top: 2px;">Certificado Autenticado via Supabase</span>
+        </div>
+        <div class="barra-aluno-acoes">
+            <button type="button" class="pdf btn-topo-acao" onclick="window.baixarPDF()">
+                <i class="fa-solid fa-file-pdf"></i> Baixar Certificado em PDF (Frente e Verso)
+            </button>
+            <a href="validar.html" class="btn-topo-acao" style="background: #1e293b; color: #c5a059; border: 1px solid rgba(197,160,89,0.4);">
+                <i class="fa-solid fa-qrcode"></i> Validar Certificado
+            </a>
+            <a href="aulas.html" class="btn-topo-acao" style="background: #334155; color: #fff;">
+                <i class="fa-solid fa-arrow-left"></i> Voltar às Aulas
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Campos ocultos usados pelo motor certificado.js para renderizar o certificado do aluno -->
+        <div style="display: none;">
+            <input type="text" id="in-codigo" value="TAGS-2026-001">
+            <input type="text" id="in-carga" value="75 HORAS">
+            <input type="text" id="in-nome" value="Aluno TagsInfor">
+            <input type="text" id="in-cpf-aluno" value="">
+            <input type="text" id="in-whatsapp-aluno" value="">
+            <input type="email" id="in-email-aluno" value="">
+            <input type="text" id="in-curso" value="Informática Básica">
+            <input type="text" id="in-instrutor" value="Ricardo Matos Campos">
+            <input type="text" id="in-data" value="">
+            <input type="text" id="in-titulo-verso" value="Conteúdo Programático">
+            <textarea id="in-modulos"></textarea>
+            <textarea id="in-observacoes-verso">Válido como curso livre de qualificação profissional, amparado pela Lei nº 9.394/1996 (LDB).</textarea>
+        </div>
+
+        <!-- ÁREA VISUAL DO CERTIFICADO (FRENTE E VERSO A4 PAISAGEM) -->
+        <div class="certificado-area" id="area-pdf">
+
+            <!-- PÁGINA 1: FRENTE DO CERTIFICADO -->
+            <div class="certificado pagina-pdf">
+                <img src="public/assets/images/selo.png" class="selo-dourado" alt="Selo">
+
+                <div class="borda-externa">
+                    <div class="borda-interna">
+                        <div class="topo">
+                            <img src="public/assets/images/cdn.png" class="logo-instituicao" alt="Logo TagsInfor">
+                            <h4>CERTIFICADO</h4>
+                            <div class="linha-fina"><span>DE CONCLUSÃO</span></div>
+                        </div>
+
+                        <div class="conteudo">
+                            <p>Certificamos que</p>
+                            <h2 id="out-nome" class="nome-cursivo">Aluno TagsInfor</h2>
+                            <p>concluiu com êxito o curso</p>
+                            <h3 id="out-curso">Informática Básica</h3>
+                            <p class="descricao">
+                                ministrado por <span id="out-instrutor-desc">Ricardo Matos Campos</span>, com carga
+                                horária total
+                                de <strong id="out-carga-desc">75 HORAS</strong>.<br>
+                                Demonstrando dedicação, empenho e excelência em sua jornada de aprendizado.
+                            </p>
+                        </div>
+
+                        <div class="assinaturas">
+                            <div class="bloco-ass">
+                                <div class="linha-ass"></div>
+                                <h4 id="out-instrutor">Ricardo Matos Campos</h4>
+                                <h5 id="out-instrutor-cpf">CPF: 993.794.142-34</h5>
+                                <p>INSTRUTOR</p>
+                            </div>
+
+                            <div class="bloco-ass">
+                                <div class="linha-ass"></div>
+                                <h4 id="out-nome-ass">Aluno TagsInfor</h4>
+                                <h5 id="out-aluno-cpf" style="display: none;"></h5>
+                                <p>ALUNO(A)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PÁGINA 2: VERSO DO CERTIFICADO -->
+            <div class="certificado pagina-pdf">
+                <div class="borda-externa">
+                    <div class="borda-interna verso-layout">
+
+                        <div class="verso-cabecalho">
+                            <h2 id="out-titulo-verso">Conteúdo Programático</h2>
+                            <div class="linha-dourada"></div>
+                            <p>Curso: <strong id="out-curso-verso">Informática Básica</strong></p>
+                        </div>
+
+                        <div class="verso-corpo">
+                            <div class="verso-coluna">
+                                <h3>Módulos Concluídos</h3>
+                                <ul id="out-modulos"></ul>
+                            </div>
+                        </div>
+
+                        <div class="verso-rodape">
+                            <div class="qr-code-area">
+                                <div id="qrcode-canvas"></div>
+                                <p class="qr-texto">Escaneie para validar</p>
+                                <div id="out-codigo-verso" class="qr-codigo-badge">TAGS-2026-001</div>
+                            </div>
+                            <div class="info-legal">
+                                <p><strong>Carga Horária:</strong> <span id="out-carga-verso">75 HORAS</span></p>
+                                <p><strong>Data de Emissão:</strong> <span id="out-data-verso"></span></p>
+                                <p class="legal-text" id="out-texto-verso">Válido como curso livre de qualificação
+                                    profissional, amparado pela Lei nº 9.394/1996 (LDB).</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="public/assets/js/config.js"></script>
+    <script src="public/assets/js/certificado.js"></script>
+</body>
+
+</html>

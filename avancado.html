@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TagsInfor - Curso de Informática Avançada</title>
+    <link rel="icon" type="image/png" href="public/favicon.png">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="public/assets/css/style.css">
+    <!-- Styles from style.css are used instead of inline embedded styles -->
+</head>
+<body>
+    <!-- Overlay para fechar o menu mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-laptop-code text-accent"></i>
+                    <div>
+                        <h2>Informática Avançada</h2>
+                        <span>ÁREA DE MEMBROS</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="index.html" class="nav-item nav-item-link">
+                    <i class="fa-solid fa-house"></i>
+                    Voltar ao Início
+                </a>
+            </nav>
+
+            <div class="modules-list" id="modules-sidebar-list">
+                <!-- Módulo 1 -->
+                <div class="module-item expanded">
+                    <div class="module-header">
+                        <span>Módulo 1: Produtividade</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="lessons-list lessons-list-expanded">
+                        <div class="lesson-item active">
+                            <i class="fa-regular fa-circle-play"></i>
+                            <span>Aula 1: Excel Avançado</span>
+                        </div>
+                        <div class="lesson-item">
+                            <i class="fa-regular fa-circle-play"></i>
+                            <span>Aula 2: Automação de Tarefas</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Módulo 2 -->
+                <div class="module-item">
+                    <div class="module-header">
+                        <span>Módulo 2: Manutenção</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="lessons-list lessons-list-expanded">
+                        <div class="lesson-item">
+                            <i class="fa-regular fa-circle-play"></i>
+                            <span>Aula 3: Hardware e Montagem</span>
+                        </div>
+                        <div class="lesson-item">
+                            <i class="fa-regular fa-circle-play"></i>
+                            <span>Aula 4: Formatação e Redes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Navbar top -->
+            <header class="topbar">
+                <div class="d-flex align-center gap-15">
+                    <!-- Botão hamburguer (visivel apenas no mobile) -->
+                    <button class="mobile-toggle" id="mobile-toggle" aria-label="Abrir menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div class="breadcrumb fw-600 text-primary">
+                        Informática Avançada / Módulo 1 / Aula 1
+                    </div>
+                </div>
+                <div class="d-flex align-center gap-10">
+                    <span id="adv-student-name" style="font-size: 13px; font-weight: 600; color: #34d399;"></span>
+                    <button type="button" id="btn-logout-adv" class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Sair
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-wrapper flex-column min-h-content">
+                <div class="flex-1">
+                    <!-- Bloqueio para quem tem conta na Loja/Curso mas ainda não pagou o Curso Avançado -->
+                    <div id="view-locked-course" class="lesson-details" style="display: none; text-align: center; padding: 48px 24px; max-width: 620px; margin: 40px auto;">
+                        <i class="fa-solid fa-lock" style="font-size: 48px; color: #f59e0b; margin-bottom: 16px;"></i>
+                        <h2 id="locked-welcome-title">Acesso Exclusivo para Alunos Matriculados</h2>
+                        <p style="color: var(--text-secondary); margin: 14px auto 24px; line-height: 1.6;">
+                            Identificamos sua conta da <strong>Loja / Plataforma TagsInfor</strong>, mas ainda não consta um pagamento confirmado para o <strong>Curso Avançado</strong> vinculado ao seu CPF ou E-mail.
+                        </p>
+                        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                            <a href="curso-basico.html" class="btn btn-primary">
+                                <i class="fa-solid fa-graduation-cap"></i> Ir para o Curso Básico (Gratuito)
+                            </a>
+                            <a href="index.html" class="btn btn-secondary">
+                                <i class="fa-solid fa-house"></i> Voltar à Página Inicial
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Lesson View -->
+                    <div id="view-lesson" class="view-section">
+                        <div class="video-container" id="video-container">
+                            <div class="video-wrapper">
+                                <!-- COLOQUE O CÓDIGO DE INCORPORAÇÃO (IFRAME) DO VÍDEO ABAIXO -->
+                                <!-- Exemplo: <iframe src="https://www.youtube.com/embed/VIDEO_ID" frameborder="0" allowfullscreen></iframe> -->
+                                <div class="video-placeholder">
+                                    Espaço para o Vídeo<br>
+                                    <span>Insira o iframe no código HTML</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lesson-details">
+                            <div class="lesson-header-info">
+                                <h2 id="lesson-title-display" class="lesson-title">Aula 1: Excel Avançado</h2>
+                                <p class="lesson-desc lesson-desc-visible">Domine planilhas complexas, tabelas dinâmicas e macros.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Footer do Aluno -->
+                <footer class="student-footer course-footer">
+                    <p>&copy; 2026 TagsInfor - Ensino de Qualidade.</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="public/assets/js/config.js"></script>
+    <script>
+        const mobileToggle = document.getElementById('mobile-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('show');
+        }
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('show');
+        }
+
+        mobileToggle.addEventListener('click', () => {
+            sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+        });
+        overlay.addEventListener('click', closeSidebar);
+
+        // Verifica se o cliente/aluno está logado e se pagou o Curso Avançado na Loja
+        document.addEventListener('DOMContentLoaded', async () => {
+            const student = window.CourseBackend.getCurrentStudent();
+            if (!student) {
+                window.location.href = 'index.html?login=1';
+                return;
+            }
+
+            const nameEl = document.getElementById('adv-student-name');
+            if (nameEl && student.nome) {
+                nameEl.innerHTML = `<i class="fa-solid fa-circle-user"></i> ${student.nome.split(' ')[0]}`;
+            }
+
+            const btnLogout = document.getElementById('btn-logout-adv');
+            if (btnLogout) {
+                btnLogout.addEventListener('click', () => {
+                    window.CourseBackend.logoutStudent();
+                    window.location.href = 'index.html';
+                });
+            }
+
+            const access = await window.CourseBackend.checkCourseAccess();
+            const viewLesson = document.getElementById('view-lesson');
+            const viewLocked = document.getElementById('view-locked-course');
+
+            if (access.acesso_avancado) {
+                viewLocked.style.display = 'none';
+                viewLesson.classList.add('view-section-visible');
+            } else {
+                viewLesson.classList.remove('view-section-visible');
+                viewLocked.style.display = 'block';
+                const welcomeTitle = document.getElementById('locked-welcome-title');
+                if (welcomeTitle && student.nome) {
+                    welcomeTitle.textContent = `Olá, ${student.nome.split(' ')[0]}! Acesso Exclusivo para Alunos Matriculados`;
+                }
+            }
+
+            // Monitor de Inatividade do Aluno (1 hora sem atividade de vídeo ou tela -> avisa 2 min antes)
+            if (window.CourseBackend && window.CourseBackend.startInactivityMonitor) {
+                window.CourseBackend.startInactivityMonitor({
+                    role: 'student',
+                    isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
+                    onLogoutFn: () => {
+                        window.CourseBackend.logoutStudent();
+                        window.location.href = 'index.html?login=1&motivo=inatividade';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

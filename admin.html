@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TagsInfor - Emissor & Certificado Oficial PRO</title>
+    <link rel="icon" type="image/png" href="public/favicon.png">
+    <link rel="stylesheet" href="public/assets/css/certificado.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Bloqueio de Segurança: Login Administrativo via Supabase -->
+    <div id="admin-auth-gate" class="admin-auth-gate no-print" style="display: none;">
+        <div class="admin-auth-card">
+            <img src="public/assets/images/cdn.png" alt="Logo TagsInfor">
+            <h2><i class="fa-solid fa-shield-halved"></i> Acesso Restrito Admin</h2>
+            <p>Autentique-se com sua conta de Administrador no Supabase para gerenciar e emitir certificados oficiais.</p>
+
+            <div id="admin-auth-error" class="admin-auth-error"></div>
+
+            <form id="form-admin-login">
+                <div class="campo">
+                    <label>E-mail do Administrador (Loja & Cursos)</label>
+                    <input type="email" id="admin-login-id" placeholder="ricardo.admin@tagsinfor.com.br" required>
+                </div>
+                <div class="campo">
+                    <label>Senha do Administrador (Supabase)</label>
+                    <input type="password" id="admin-login-pass" placeholder="Digite sua senha de administrador" required>
+                </div>
+                <button type="submit" id="btn-admin-login-submit" class="btn-emitir-supabase" style="margin-top: 6px;">
+                    <i class="fa-solid fa-lock-open"></i> Entrar no Painel Admin
+                </button>
+            </form>
+
+            <div style="margin-top: 18px; display: flex; justify-content: space-between; font-size: 12px;">
+                <a href="index.html" style="color: #94a3b8; text-decoration: none;">← Página Inicial</a>
+                <a href="validar.html" style="color: #c5a059; text-decoration: none;"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra exibida quando o Aluno abre o próprio certificado emitido -->
+    <div class="barra-aluno-topo no-print">
+        <div>
+            <strong style="color: #c5a059; font-size: 16px;"><i class="fa-solid fa-award"></i> Certificado Oficial TagsInfor</strong>
+            <span id="aluno-topo-info" style="display: block; font-size: 12px; color: #cbd5e1; margin-top: 2px;">Certificado Autenticado via Supabase</span>
+        </div>
+        <div class="barra-aluno-acoes">
+            <button type="button" class="pdf btn-topo-acao" onclick="window.baixarPDF()">
+                <i class="fa-solid fa-file-pdf"></i> Baixar Certificado em PDF (Frente e Verso)
+            </button>
+            <a href="validar.html" class="btn-topo-acao" style="background: #1e293b; color: #c5a059; border: 1px solid rgba(197,160,89,0.4);">
+                <i class="fa-solid fa-qrcode"></i> Validar Autenticidade
+            </a>
+            <a href="aulas.html" class="btn-topo-acao" style="background: #334155; color: #fff;">
+                <i class="fa-solid fa-arrow-left"></i> Voltar às Aulas
+            </a>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- PAINEL LATERAL DO PROFESSOR / ADMIN -->
+        <div class="painel no-print">
+            <div class="painel-header">
+                <h1><i class="fa-solid fa-award"></i> Gerador PRO</h1>
+                <a href="index.html" style="color: #94a3b8; font-size: 12px; text-decoration: none;">← Início</a>
+            </div>
+            <p class="subtitulo-painel">Emissão Oficial Conectada ao Supabase</p>
+
+            <div id="admin-logged-bar" class="admin-user-bar" style="display: none;">
+                <span><i class="fa-solid fa-user-shield"></i> <strong id="admin-logged-name">Admin</strong></span>
+                <button type="button" class="btn-logout-admin" onclick="window.sairPainelAdmin()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+            </div>
+
+            <!-- FILA DE SOLICITAÇÕES E PAGAMENTOS DO SUPABASE -->
+            <div class="supabase-queue-box">
+                <div class="supabase-queue-header">
+                    <span><i class="fa-solid fa-users"></i> Solicitações / Pagos (Supabase)</span>
+                    <button type="button" class="btn-refresh-queue" onclick="window.carregarFilaCertificados()">
+                        <i class="fa-solid fa-rotate"></i> Atualizar
+                    </button>
+                </div>
+                <div id="supabase-queue-list" class="queue-list">
+                    <div style="font-size: 12px; color: #94a3b8; text-align: center; padding: 10px;">
+                        Carregando solicitações do banco...
+                    </div>
+                </div>
+            </div>
+
+            <div class="campo-duplo">
+                <div class="campo">
+                    <label>Código Único (QR Code)</label>
+                    <input type="text" id="in-codigo" value="TAGS-2026-001">
+                </div>
+                <div class="campo">
+                    <label>Carga Horária</label>
+                    <select id="in-carga-preset" onchange="window.aplicarPresetCarga(this.value)">
+                        <option value="20 HORAS">20 HORAS (Mód. 1 e 2)</option>
+                        <option value="40 HORAS">40 HORAS (Até Mód. 3)</option>
+                        <option value="75 HORAS" selected>75 HORAS (Completo)</option>
+                        <option value="custom">Personalizado...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label>Texto da Carga Horária no Certificado</label>
+                <input type="text" id="in-carga" value="75 HORAS">
+            </div>
+
+            <div class="campo">
+                <label>Nome Completo do Aluno(a)</label>
+                <input type="text" id="in-nome" value="Derick Santana Sarah">
+            </div>
+
+            <div class="campo-duplo">
+                <div class="campo">
+                    <label>CPF do Aluno(a)</label>
+                    <input type="text" id="in-cpf-aluno" value="" placeholder="000.000.000-00">
+                </div>
+                <div class="campo">
+                    <label>WhatsApp do Aluno</label>
+                    <input type="text" id="in-whatsapp-aluno" value="" placeholder="92999999999">
+                </div>
+            </div>
+
+            <div class="campo">
+                <label>E-mail do Aluno</label>
+                <input type="email" id="in-email-aluno" value="" placeholder="aluno@email.com">
+            </div>
+
+            <div class="campo">
+                <label>Nome do Curso</label>
+                <input type="text" id="in-curso" value="Informática Básica">
+            </div>
+
+            <div class="campo-duplo">
+                <div class="campo">
+                    <label>Instrutor</label>
+                    <input type="text" id="in-instrutor" value="Ricardo Matos Campos">
+                </div>
+                <div class="campo">
+                    <label>Data de Emissão (Manaus)</label>
+                    <input type="text" id="in-data" value="">
+                </div>
+            </div>
+
+            <div class="campo">
+                <label>Título do Verso</label>
+                <input type="text" id="in-titulo-verso" value="Conteúdo Programático">
+            </div>
+
+            <div class="campo">
+                <label>Módulos Concluídos (uma linha por item)</label>
+                <textarea id="in-modulos" rows="5">Módulo 1 – Introdução à Informática (10h)
+Módulo 2 – Sistema Operacional e Windows (20h)
+Módulo 3 – Internet e Segurança Digital (15h)
+Módulo 4 – Pacote Office & Alternativas (20h)
+Módulo 5 – Organização e Manutenção (10h)</textarea>
+            </div>
+
+            <div class="campo">
+                <label>Texto Legal do Verso</label>
+                <textarea id="in-observacoes-verso"
+                    rows="2">Válido como curso livre de qualificação profissional, amparado pela Lei nº 9.394/1996 (LDB).</textarea>
+            </div>
+
+            <div id="painel-status-msg" class="status-msg-painel"></div>
+
+            <button type="button" class="btn-emitir-supabase" onclick="window.emitirELiberarNoSupabase()">
+                <i class="fa-solid fa-cloud-arrow-up"></i> 1. Emitir & Liberar na Conta do Aluno
+            </button>
+
+            <button type="button" class="pdf" onclick="window.baixarPDF()">
+                <i class="fa-solid fa-file-pdf"></i> 2. Baixar PDF (Alta Resolução A4)
+            </button>
+
+            <button type="button" class="btn-wpp-aluno" onclick="window.enviarCertificadoWhatsAppAluno()">
+                <i class="fa-brands fa-whatsapp"></i> 3. Enviar Link no WhatsApp do Aluno
+            </button>
+
+            <button type="button" class="btn-validar-link" onclick="window.abrirPaginaValidacao()">
+                <i class="fa-solid fa-qrcode"></i> Testar Página de Validação do QR Code
+            </button>
+        </div>
+
+        <!-- ÁREA VISUAL DO CERTIFICADO (FRENTE E VERSO A4 PAISAGEM) -->
+        <div class="certificado-area" id="area-pdf">
+
+            <!-- PÁGINA 1: FRENTE DO CERTIFICADO -->
+            <div class="certificado pagina-pdf">
+                <img src="public/assets/images/selo.png" class="selo-dourado" alt="Selo">
+
+                <div class="borda-externa">
+                    <div class="borda-interna">
+                        <div class="topo">
+                            <img src="public/assets/images/cdn.png" class="logo-instituicao" alt="Logo TagsInfor">
+                            <h4>CERTIFICADO</h4>
+                            <div class="linha-fina"><span>DE CONCLUSÃO</span></div>
+                        </div>
+
+                        <div class="conteudo">
+                            <p>Certificamos que</p>
+                            <h2 id="out-nome" class="nome-cursivo">Derick Santana Sarah</h2>
+                            <p>concluiu com êxito o curso</p>
+                            <h3 id="out-curso">Informática Básica</h3>
+                            <p class="descricao">
+                                ministrado por <span id="out-instrutor-desc">Ricardo Matos Campos</span>, com carga
+                                horária total
+                                de <strong id="out-carga-desc">75 HORAS</strong>.<br>
+                                Demonstrando dedicação, empenho e excelência em sua jornada de aprendizado.
+                            </p>
+                        </div>
+
+                        <div class="assinaturas">
+                            <div class="bloco-ass">
+                                <div class="linha-ass"></div>
+                                <h4 id="out-instrutor">Ricardo Matos Campos</h4>
+                                <h5 id="out-instrutor-cpf">CPF: 993.794.142-34</h5>
+                                <p>INSTRUTOR</p>
+                            </div>
+
+                            <div class="bloco-ass">
+                                <div class="linha-ass"></div>
+                                <h4 id="out-nome-ass">Derick Santana Sarah</h4>
+                                <h5 id="out-aluno-cpf" style="display: none;"></h5>
+                                <p>ALUNO(A)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PÁGINA 2: VERSO DO CERTIFICADO -->
+            <div class="certificado pagina-pdf">
+                <div class="borda-externa">
+                    <div class="borda-interna verso-layout">
+
+                        <div class="verso-cabecalho">
+                            <h2 id="out-titulo-verso">Conteúdo Programático</h2>
+                            <div class="linha-dourada"></div>
+                            <p>Curso: <strong id="out-curso-verso">Informática Básica</strong></p>
+                        </div>
+
+                        <div class="verso-corpo">
+                            <div class="verso-coluna">
+                                <h3>Módulos Concluídos</h3>
+                                <ul id="out-modulos">
+                                    <li>Módulo 1 – Introdução à Informática (10h)</li>
+                                    <li>Módulo 2 – Sistema Operacional e Windows (20h)</li>
+                                    <li>Módulo 3 – Internet e Segurança Digital (15h)</li>
+                                    <li>Módulo 4 – Pacote Office & Alternativas (20h)</li>
+                                    <li>Módulo 5 – Organização e Manutenção (10h)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="verso-rodape">
+                            <div class="qr-code-area">
+                                <div id="qrcode-canvas"></div>
+                                <p class="qr-texto">Escaneie para validar</p>
+                                <div id="out-codigo-verso" class="qr-codigo-badge">TAGS-2026-001</div>
+                            </div>
+                            <div class="info-legal">
+                                <p><strong>Carga Horária:</strong> <span id="out-carga-verso">75 HORAS</span></p>
+                                <p><strong>Data de Emissão:</strong> <span id="out-data-verso"></span></p>
+                                <p class="legal-text" id="out-texto-verso">Válido como curso livre de qualificação
+                                    profissional, amparado pela Lei nº 9.394/1996 (LDB).</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="public/assets/js/config.js"></script>
+    <script src="public/assets/js/certificado.js"></script>
+</body>
+
+</html>
