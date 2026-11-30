@@ -699,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let pixPollingInterval = null;
-    const STORAGE_CERT_ORDER_KEY = 'tagsinfor_cert_order';
+    const STORAGE_CERT_ORDER_KEY = `tagsinfor_cert_order${studentKeySuffix}`;
 
     function stopPixPolling() {
         if (pixPollingInterval) {
@@ -742,14 +742,40 @@ document.addEventListener('DOMContentLoaded', () => {
             selectedTierId = 'CERT_40H';
         }
 
+        const loggedStudent = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
+        const loggedCleanCpf = String((loggedStudent && loggedStudent.cpf) || '').replace(/\D/g, '');
+        const loggedCleanEmail = String((loggedStudent && loggedStudent.email) || '').trim().toLowerCase();
+
+        // Verifica se um pedido salvo no navegador pertence realmente ao aluno logado atual
+        function isOrderOwnedByLoggedStudent(orderObj) {
+            if (!orderObj || !orderObj.pedido_id) return false;
+            if (!loggedStudent) return true;
+            const ordCpf = String(orderObj.cpf || '').replace(/\D/g, '');
+            const ordEmail = String(orderObj.email || '').trim().toLowerCase();
+            if (loggedCleanCpf && ordCpf && loggedCleanCpf !== ordCpf) return false;
+            if (!loggedCleanCpf && loggedCleanEmail && ordEmail && loggedCleanEmail !== ordEmail) return false;
+            return true;
+        }
+
         try {
+            // Limpa eventual chave legada global sem sufixo se pertencer a outro CPF
+            const legacyRaw = localStorage.getItem('tagsinfor_cert_order');
+            if (legacyRaw) {
+                const legacyParsed = JSON.parse(legacyRaw);
+                if (!isOrderOwnedByLoggedStudent(legacyParsed)) {
+                    localStorage.removeItem('tagsinfor_cert_order');
+                }
+            }
+
             const localSaved = JSON.parse(localStorage.getItem(STORAGE_CERT_ORDER_KEY) || 'null');
-            if (localSaved && localSaved.pedido_id && localSaved.opcao_id) {
+            if (isOrderOwnedByLoggedStudent(localSaved) && localSaved.opcao_id) {
                 if (localSaved.status_pagamento === 'pago') {
                     paidTiersMap[localSaved.opcao_id] = localSaved;
                 } else {
                     pendingOrdersByTier[localSaved.opcao_id] = localSaved;
                 }
+            } else if (localSaved) {
+                localStorage.removeItem(STORAGE_CERT_ORDER_KEY);
             }
         } catch (e) {}
 
@@ -1017,6 +1043,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (access.paid_tiers[k]) paidTiersMap[k] = access.paid_tiers[k];
                     });
                     renderTiersAndGateUI();
+                    const selInfoNow = getTierProgressInfo(selectedTierId);
+                    if (paidTiersMap[selectedTierId] && selInfoNow.isStudyComplete) {
+                        showPaidScreen(paidTiersMap[selectedTierId]);
+                    }
                 }
             }).catch(() => {});
         }
@@ -1044,18 +1074,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Preenche automaticamente os dados do aluno autenticado (Conta Única Loja/Curso)
-        const loggedStudent = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
         if (loggedStudent) {
             const nomeIn = document.getElementById('cert-nome');
             const telIn = document.getElementById('cert-telefone');
             const emailIn = document.getElementById('cert-email');
-            if (nomeIn && !nomeIn.value && loggedStudent.nome) nomeIn.value = loggedStudent.nome;
-            if (cpfInput && !cpfInput.value && loggedStudent.cpf) {
+            if (nomeIn && loggedStudent.nome) nomeIn.value = loggedStudent.nome;
+            if (cpfInput && loggedStudent.cpf) {
                 cpfInput.value = loggedStudent.cpf;
                 cpfInput.dispatchEvent(new Event('input'));
             }
-            if (telIn && !telIn.value && loggedStudent.telefone) telIn.value = loggedStudent.telefone;
-            if (emailIn && !emailIn.value && loggedStudent.email) emailIn.value = loggedStudent.email;
+            if (telIn && loggedStudent.telefone) telIn.value = loggedStudent.telefone;
+            if (emailIn && loggedStudent.email) emailIn.value = loggedStudent.email;
         }
 
         function showPaidScreen(orderData) {
@@ -1078,14 +1107,18 @@ document.addEventListener('DOMContentLoaded', () => {
             pixStep.style.display = 'none';
             paidStep.style.display = 'block';
 
-            const stName = orderData.nome || (loggedStudent && loggedStudent.nome) || document.getElementById('cert-nome')?.value || 'Aluno';
-            const stCpf = orderData.cpf || (loggedStudent && loggedStudent.cpf) || document.getElementById('cert-cpf')?.value || '-';
-            const stEmail = orderData.email || (loggedStudent && loggedStudent.email) || document.getElementById('cert-email')?.value || '-';
-            const stTel = orderData.telefone || (loggedStudent && loggedStudent.telefone) || document.getElementById('cert-telefone')?.value || '-';
+            // O titular do certificado é SEMPRE o aluno logado na conta (independentemente de quem foi o titular do cartão no Mercado Pago)
+            const stName = (loggedStudent && loggedStudent.nome) || orderData.nome || document.getElementById('cert-nome')?.value || 'Aluno';
+            const stCpf = (loggedStudent && loggedStudent.cpf) || orderData.cpf || document.getElementById('cert-cpf')?.value || '-';
+            const stEmail = (loggedStudent && loggedStudent.email) || orderData.email || document.getElementById('cert-email')?.value || '-';
+            const stTel = (loggedStudent && loggedStudent.telefone) || orderData.telefone || document.getElementById('cert-telefone')?.value || '-';
             const certTitle = orderData.titulo || orderData.carga_horaria || tierProgress.tier.titulo;
             const valPago = Number(orderData.valor || tierProgress.tier.valor || 0);
             const valFmt = formatCurrencyBRL(valPago);
-            const codVal = orderData.codigo_validacao || `TAGS-${orderData.pedido_id || 'OK'}`;
+            const tagHorasCode = tierId === 'CERT_20H' ? '20H' : tierId === 'CERT_40H' ? '40H' : '75H';
+            const codVal = orderData.pedido_id
+                ? `TAGS-${tagHorasCode}-${orderData.pedido_id}`
+                : (orderData.codigo_validacao || 'TAGS-OK');
             const progTxt = `${tierProgress.done}/${tierProgress.total} atividades concluídas (${tierProgress.tier.descModulos})`;
 
             document.getElementById('paid-order-id').textContent = `#${orderData.pedido_id}`;
@@ -1324,10 +1357,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnNewCert = document.getElementById('btn-new-cert-order');
         if (btnNewCert) btnNewCert.addEventListener('click', resetOrder);
 
-        // Restaura pedido em andamento APENAS se for da mesma faixa selecionada (para nunca esconder o 2º ou 3º certificado!)
+        // Restaura pedido em andamento APENAS se for da mesma faixa selecionada E pertencer ao aluno logado atual!
         try {
             const savedOrder = JSON.parse(localStorage.getItem(STORAGE_CERT_ORDER_KEY) || 'null');
-            if (savedOrder && savedOrder.pedido_id && savedOrder.opcao_id === selectedTierId) {
+            if (isOrderOwnedByLoggedStudent(savedOrder) && savedOrder.opcao_id === selectedTierId) {
                 if (savedOrder.status_pagamento === 'pago') {
                     showPaidScreen(savedOrder);
                 } else {

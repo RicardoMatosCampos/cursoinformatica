@@ -104,6 +104,25 @@ window.CourseBackend = {
     // =========================================================================
     SESSION_KEY: "tagsinfor_aluno_sessao",
 
+    // Padroniza nomes para Title Case Elegante ("RONALDO MATOS CAMPOS" -> "Ronaldo Matos Campos")
+    // em todo o ecossistema (Loja, Curso, Certificado e Validador)
+    formatProperName(rawName) {
+        const limpo = String(rawName || "").trim().replace(/\s+/g, " ");
+        if (!limpo) return "";
+        const prep = new Set(["de", "da", "do", "das", "dos", "e"]);
+        return limpo
+            .toLowerCase()
+            .split(" ")
+            .map((w, idx) => (idx > 0 && prep.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+            .join(" ");
+    },
+
+    formatCpfMask(rawCpf) {
+        const d = String(rawCpf || "").replace(/\D/g, "");
+        if (d.length !== 11) return String(rawCpf || "").trim();
+        return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
+    },
+
     async gerarHashSenha(senhaPlana) {
         const s = (senhaPlana || "").trim();
         if (!s) return "";
@@ -146,6 +165,7 @@ window.CourseBackend = {
         try {
             localStorage.removeItem(this.SESSION_KEY);
             localStorage.removeItem("aluno_cadastrado");
+            localStorage.removeItem("tagsinfor_cert_order");
         } catch (e) { }
     },
 
@@ -234,7 +254,7 @@ window.CourseBackend = {
     async registerStudent({ nome, cpf, email, telefone, senha }) {
         const baseUrl = this.getBaseUrl();
         const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
-        const cleanNome = (nome || "").trim();
+        const cleanNome = this.formatProperName(nome);
         const cleanEmail = (email || "").trim().toLowerCase();
         const cleanCpf = (cpf || "").replace(/\D/g, "");
         const cleanTel = (telefone || "").trim();
@@ -430,9 +450,14 @@ window.CourseBackend = {
                 throw new Error("Senha incorreta. Verifique sua senha ou recupere na Loja.");
             }
 
+            const nomePadronizado = this.formatProperName(cli.nome);
+            if (nomePadronizado && nomePadronizado !== cli.nome) {
+                this.supabasePatch("clientes", `id=eq.${cli.id}`, { nome: nomePadronizado }).catch(() => { });
+            }
+
             const alunoObj = {
                 cliente_id: cli.id,
-                nome: cli.nome,
+                nome: nomePadronizado || cli.nome,
                 cpf: String(cli.cpf_cnpj || "").replace(/\D/g, ""),
                 email: cli.email || "",
                 telefone: cli.whatsapp || "",
@@ -479,10 +504,10 @@ window.CourseBackend = {
         const cleanEmail = String(student.email || "").trim().toLowerCase();
 
         try {
-            // Consulta public.pedidos onde status_pagamento = 'pago' (incluindo codigo_rastreio caso o Admin cole um link de PDF lá)
+            // Consulta public.pedidos onde status_pagamento = 'pago' (incluindo dados do cliente titular e codigo_rastreio)
             const pedidosPagos = await this.supabaseSelect(
                 "pedidos",
-                `select=id,cliente_id,cliente_cpf,cliente_email,status_pagamento,codigo_rastreio,itens,valor_total,created_at&status_pagamento=eq.pago&order=id.desc&limit=200`
+                `select=id,cliente_id,cliente_nome,cliente_cpf,cliente_email,cliente_whatsapp,status_pagamento,codigo_rastreio,itens,valor_total,created_at&status_pagamento=eq.pago&order=id.desc&limit=200`
             );
 
             const meusPedidos = (pedidosPagos || []).filter(p => {
@@ -505,6 +530,12 @@ window.CourseBackend = {
 
             meusPedidos.forEach(p => {
                 const itens = Array.isArray(p.itens) ? p.itens : [];
+                const orderStudentProps = {
+                    nome: student.nome || p.cliente_nome || "Aluno",
+                    cpf: cleanCpf || String(p.cliente_cpf || "").replace(/\D/g, ""),
+                    email: cleanEmail || p.cliente_email || "",
+                    telefone: student.telefone || p.cliente_whatsapp || ""
+                };
                 itens.forEach(it => {
                     const idStr = String((it && it.id) || "").toUpperCase();
                     const titStr = String((it && it.titulo) || "").toLowerCase();
@@ -514,6 +545,8 @@ window.CourseBackend = {
                         if (!paidTiers.CERT_20H) {
                             paidTiers.CERT_20H = {
                                 pedido_id: p.id,
+                                opcao_id: "CERT_20H",
+                                ...orderStudentProps,
                                 titulo: it.titulo || "Certificado Curso Básico 20h",
                                 valor: it.preco_unit || p.valor_total,
                                 data_compra: p.created_at,
@@ -527,6 +560,8 @@ window.CourseBackend = {
                         if (!paidTiers.CERT_40H) {
                             paidTiers.CERT_40H = {
                                 pedido_id: p.id,
+                                opcao_id: "CERT_40H",
+                                ...orderStudentProps,
                                 titulo: it.titulo || "Certificado Curso Básico 40h",
                                 valor: it.preco_unit || p.valor_total,
                                 data_compra: p.created_at,
@@ -541,6 +576,8 @@ window.CourseBackend = {
                         if (!paidTiers.CERT_75H) {
                             paidTiers.CERT_75H = {
                                 pedido_id: p.id,
+                                opcao_id: "CERT_75H",
+                                ...orderStudentProps,
                                 titulo: it.titulo || "Certificado Curso Básico 75h",
                                 valor: it.preco_unit || p.valor_total,
                                 data_compra: p.created_at,
@@ -670,13 +707,13 @@ window.CourseBackend = {
             codigo: codigo,
             pedido_id: certPayload.pedido_id || null,
             tier_id: certPayload.tier_id || "",
-            nome: (certPayload.nome || "").trim(),
+            nome: this.formatProperName(certPayload.nome || ""),
             cpf: cleanCpf,
             email: (certPayload.email || "").trim().toLowerCase(),
             telefone: (certPayload.telefone || "").trim(),
             curso: (certPayload.curso || "Informática Básica").trim(),
             carga_horaria: (certPayload.carga_horaria || "75 HORAS").trim(),
-            instrutor: (certPayload.instrutor || "Ricardo Matos Campos").trim(),
+            instrutor: this.formatProperName(certPayload.instrutor || "Ricardo Matos Campos"),
             data_emissao: (certPayload.data_emissao || "").trim(),
             titulo_verso: (certPayload.titulo_verso || "Conteúdo Programático").trim(),
             modulos: Array.isArray(certPayload.modulos) ? certPayload.modulos : [],
@@ -701,7 +738,7 @@ window.CourseBackend = {
             })
         });
 
-        // 2. Se tiver CPF ou Pedido, vincula também para aparecer automaticamente na conta do aluno
+        // 2. Se tiver CPF ou Pedido, vincula também para aparecer automaticamente na conta do aluno e sincroniza o titular do pedido em public.pedidos
         if (cleanCpf.length === 11) {
             const tierKey = recordData.carga_horaria.includes("20")
                 ? "CERT_20H"
@@ -723,6 +760,15 @@ window.CourseBackend = {
                     dados: recordData
                 })
             }).catch(() => { });
+
+            if (recordData.pedido_id && recordData.nome) {
+                this.supabasePatch("pedidos", `id=eq.${Number(recordData.pedido_id)}`, {
+                    cliente_nome: recordData.nome,
+                    cliente_cpf: cleanCpf,
+                    cliente_email: recordData.email || undefined,
+                    cliente_whatsapp: recordData.telefone || undefined
+                }).catch(() => { });
+            }
         }
 
         return respCode.ok;

@@ -18,6 +18,29 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
     };
 
+    // Formata nomes em CAIXA ALTA ("RONALDO MATOS CAMPOS") para Title Case ("Ronaldo Matos Campos")
+    // pois a fonte cursiva Great Vibes foi desenhada para iniciais maiúsculas e restante minúsculas!
+    function formatarNomeCursivoElegante(nomeRaw) {
+        const limpo = String(nomeRaw || '').trim().replace(/\s+/g, ' ');
+        if (!limpo) return '';
+        const preposicoes = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
+        return limpo
+            .toLowerCase()
+            .split(' ')
+            .map((palavra, idx) => {
+                if (idx > 0 && preposicoes.has(palavra)) return palavra;
+                return palavra.charAt(0).toUpperCase() + palavra.slice(1);
+            })
+            .join(' ');
+    }
+
+    // Formata CPF para 000.000.000-00
+    function formatarCpf(cpfRaw) {
+        const d = String(cpfRaw || '').replace(/\D/g, '');
+        if (d.length !== 11) return String(cpfRaw || '').trim();
+        return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
+    }
+
     // Formata a data atual sempre no fuso de Manaus (America/Manaus, UTC-4)
     function obterDataManausFormatada(dateObj = new Date()) {
         return dateObj.toLocaleDateString('pt-BR', {
@@ -92,11 +115,11 @@ document.addEventListener('DOMContentLoaded', () => {
         inData.value = obterDataManausFormatada();
     }
 
-    espelharCampo('in-nome', ['out-nome', 'out-nome-ass']);
-    espelharCampo('in-cpf-aluno', ['out-aluno-cpf'], (v) => v.trim() ? `CPF: ${v.trim()}` : '');
+    espelharCampo('in-nome', ['out-nome', 'out-nome-ass'], formatarNomeCursivoElegante);
+    espelharCampo('in-cpf-aluno', ['out-aluno-cpf'], (v) => v.trim() ? `CPF: ${formatarCpf(v)}` : '');
     espelharCampo('in-curso', ['out-curso', 'out-curso-verso']);
     espelharCampo('in-carga', ['out-carga-desc', 'out-carga-verso']);
-    espelharCampo('in-instrutor', ['out-instrutor', 'out-instrutor-desc']);
+    espelharCampo('in-instrutor', ['out-instrutor', 'out-instrutor-desc'], formatarNomeCursivoElegante);
     espelharCampo('in-data', ['out-data-verso']);
     espelharCampo('in-titulo-verso', ['out-titulo-verso']);
     espelharCampo('in-observacoes-verso', ['out-texto-verso']);

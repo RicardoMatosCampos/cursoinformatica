@@ -98,7 +98,7 @@ button.pdf {
     border: 2px solid var(--dourado);
     width: 100%;
     height: 100%;
-    padding: 20px 40px;
+    padding: 18px 36px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -151,27 +151,27 @@ button.pdf {
 
 .conteudo {
     text-align: center;
-    max-width: 650px;
+    max-width: 780px;
     margin: 0 auto;
 }
 
 .conteudo p {
     color: var(--texto-claro);
-    margin: 8px 0;
+    margin: 6px 0;
     font-size: 0.95rem;
 }
 
 .nome-cursivo {
     font-family: 'Great Vibes', cursive;
-    font-size: 4rem;
+    font-size: 3.5rem;
     color: var(--azul-marinho);
-    margin: 5px 0;
+    margin: 4px 0;
     font-weight: normal;
-    line-height: 1.05;
+    line-height: 1.12;
 }
 
 .conteudo h3 {
-    font-size: 1.6rem;
+    font-size: 1.55rem;
     color: var(--azul-marinho);
     font-weight: 900;
     letter-spacing: 2px;
@@ -179,8 +179,8 @@ button.pdf {
 
 .descricao {
     max-width: 620px;
-    margin: 15px auto;
-    line-height: 1.6;
+    margin: 10px auto;
+    line-height: 1.55;
     font-size: 0.95rem;
     text-align: center;
 }
@@ -188,31 +188,36 @@ button.pdf {
 /* ASSINATURAS */
 .assinaturas {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: 180px;
-    margin-top: 10px;
+    gap: 140px;
+    margin-top: 4px;
+    margin-bottom: 4px;
 }
 
 .bloco-ass {
     text-align: center;
     width: 340px;
     position: relative;
-    padding-top: 40px;
+    padding-top: 10px;
 }
 
 .linha-ass {
     border-top: 1px solid var(--azul-marinho);
-    margin: 30px auto 4px;
+    margin: 12px auto 4px;
     width: 100%;
 }
 
 .bloco-ass h4 {
     font-family: 'Great Vibes', cursive;
-    font-size: 2rem;
+    font-size: 1.85rem;
     color: var(--azul-marinho);
     font-weight: normal;
     margin-bottom: 2px;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .bloco-ass h5 {
