@@ -13,19 +13,12 @@ window.APP_CONFIG = {
     ADMIN_EMAIL: "rmc.tec.cia@gmail.com",
     PIX_KEY: "(92) 99490-1349",
 
-    // Contas autorizadas de Administrador para o Painel Emissor de Certificados (admin.html)
-    // E-mail oficial de Admin usado na Loja: ricardo.admin@tagsinfor.com.br
-    ADMIN_CPFS: [],
-    ADMIN_EMAILS: ["ricardo.admin@tagsinfor.com.br"],
-
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
     MIN_LESSON_SECONDS: 60,
 
-    // Limites de Inatividade e Segurança de Sessão:
-    // - Aluno: 1 hora (3600s) sem atividade de tela ou vídeo -> avisa 2 minutos antes (120s) se quer continuar logado
-    // - Admin: 30 minutos (1800s) sem atividade -> avisa 2 minutos antes (120s) e desloga automaticamente
+    // Limite de Inatividade e Segurança de Sessão do Aluno:
+    // - 1 hora (3600s) sem atividade de tela ou vídeo -> avisa 2 minutos antes (120s) se quer continuar logado
     STUDENT_IDLE_TIMEOUT_SECONDS: 3600,
-    ADMIN_IDLE_TIMEOUT_SECONDS: 1800,
     IDLE_WARNING_SECONDS: 120
 };
 
@@ -477,100 +470,6 @@ window.CourseBackend = {
         throw new Error("Conta não encontrada com este E-mail/CPF. Clique na aba 'Criar Conta Grátis' ao lado!");
     },
 
-    // =========================================================================
-    // AUTENTICAÇÃO E SEGURANÇA DE ADMINISTRADOR (SUPABASE)
-    // Protege as páginas administrativas (admin.html / admin-certificados.html)
-    // =========================================================================
-    ADMIN_SESSION_KEY: "tagsinfor_admin_sessao",
-
-    isAuthorizedAdminAccount(userObj) {
-        if (!userObj) return false;
-        const cleanCpf = String(userObj.cpf || "").replace(/\D/g, "");
-        const cleanEmail = String(userObj.email || "").trim().toLowerCase();
-        const tabPreco = String(userObj.tabela_preco || "").trim().toLowerCase();
-        const role = String(userObj.role || "").trim().toLowerCase();
-
-        const allowedCpfs = (window.APP_CONFIG && window.APP_CONFIG.ADMIN_CPFS) || [];
-        const allowedEmails = ((window.APP_CONFIG && window.APP_CONFIG.ADMIN_EMAILS) || ["ricardo.admin@tagsinfor.com.br"])
-            .map(e => e.toLowerCase());
-
-        return (
-            (cleanCpf && allowedCpfs.includes(cleanCpf)) ||
-            (cleanEmail && allowedEmails.includes(cleanEmail)) ||
-            tabPreco === "admin" ||
-            tabPreco === "administrador" ||
-            role === "admin"
-        );
-    },
-
-    getCurrentAdmin() {
-        try {
-            const rawAdmin = localStorage.getItem(this.ADMIN_SESSION_KEY);
-            if (rawAdmin) {
-                const parsed = JSON.parse(rawAdmin);
-                if (this.isAuthorizedAdminAccount(parsed)) return parsed;
-            }
-            // Se você já estiver logado na plataforma com o e-mail admin (ricardo.admin@tagsinfor.com.br), reconhece automaticamente
-            const currentSt = this.getCurrentStudent();
-            if (currentSt && this.isAuthorizedAdminAccount(currentSt)) {
-                localStorage.setItem(this.ADMIN_SESSION_KEY, JSON.stringify(currentSt));
-                return currentSt;
-            }
-        } catch (e) { }
-        return null;
-    },
-
-    async loginAdmin({ identificador, senha }) {
-        const cleanId = (identificador || "").trim().toLowerCase();
-        const cleanPass = (senha || "").trim();
-        if (!cleanId || !cleanPass) {
-            throw new Error("Informe o e-mail de Administrador (ricardo.admin@tagsinfor.com.br) e a senha.");
-        }
-
-        // 1. Verifica também se há senha administrativa configurada em public.config_loja (chave = 'principal')
-        try {
-            const cfgRows = await this.supabaseSelect("config_loja", "select=dados&chave=eq.principal&limit=1");
-            if (cfgRows && cfgRows.length > 0 && cfgRows[0].dados) {
-                const d = cfgRows[0].dados;
-                const adminSenhaCfg = d.senha_admin || (d.admin_config && d.admin_config.senha_admin);
-                if (adminSenhaCfg && cleanPass === String(adminSenhaCfg).trim()) {
-                    const adminProbe = {
-                        nome: "Ricardo (Admin)",
-                        cpf: "",
-                        email: cleanId,
-                        role: "admin",
-                        tabela_preco: "Admin"
-                    };
-                    if (this.isAuthorizedAdminAccount(adminProbe)) {
-                        localStorage.setItem(this.ADMIN_SESSION_KEY, JSON.stringify(adminProbe));
-                        return adminProbe;
-                    }
-                }
-            }
-        } catch (e) { }
-
-        // 2. Autentica via Supabase Auth / public.clientes com hash SHA-256
-        const loggedUser = await this.loginStudent({ identificador: cleanId, senha: cleanPass });
-        if (!this.isAuthorizedAdminAccount(loggedUser)) {
-            throw new Error("Acesso negado: use o e-mail oficial de Administrador (ricardo.admin@tagsinfor.com.br).");
-        }
-
-        const adminObj = { ...loggedUser, role: "admin" };
-        localStorage.setItem(this.ADMIN_SESSION_KEY, JSON.stringify(adminObj));
-        return adminObj;
-    },
-
-    logoutAdmin() {
-        try {
-            localStorage.removeItem(this.ADMIN_SESSION_KEY);
-            // Se a sessão de aluno também for a conta admin, limpa para exigir senha novamente
-            const st = this.getCurrentStudent();
-            if (st && this.isAuthorizedAdminAccount(st)) {
-                localStorage.removeItem(this.SESSION_KEY);
-            }
-        } catch (e) { }
-    },
-
     // Verifica em public.pedidos se o cliente/aluno possui pedido com status_pagamento = 'pago' para curso/certificado
     async checkCourseAccess() {
         const student = this.getCurrentStudent();
@@ -996,84 +895,41 @@ window.CourseBackend = {
         });
     },
 
-    async listCertificateQueue() {
-        if (!this.isSupabaseConfigured()) return [];
-        const queue = [];
-
-        try {
-            const [pedidos, emitidosRows] = await Promise.all([
-                this.supabaseSelect(
-                    "pedidos",
-                    `select=id,cliente_nome,cliente_cpf,cliente_email,cliente_whatsapp,status_pagamento,itens,valor_total,created_at&order=id.desc&limit=150`
-                ).catch(() => []),
-                this.supabaseSelect(
-                    "config_loja",
-                    `select=chave,dados&chave=like.cert_oficial_%25&order=updated_at.desc&limit=150`
-                ).catch(() => [])
-            ]);
-
-            const emitidosPorCodigo = {};
-            (emitidosRows || []).forEach(r => {
-                if (r.dados && r.dados.codigo) {
-                    emitidosPorCodigo[String(r.dados.codigo).toUpperCase()] = r.dados;
-                }
-            });
-
-            (pedidos || []).forEach(p => {
-                const itens = Array.isArray(p.itens) ? p.itens : [];
-                itens.forEach(it => {
-                    const idStr = String((it && it.id) || "").toUpperCase();
-                    const titStr = String((it && it.titulo) || "").toLowerCase();
-                    if (idStr.startsWith("CERT_") || titStr.includes("certificado") || titStr.includes("curso")) {
-                        const carga = (idStr === "CERT_20H" || titStr.includes("20"))
-                            ? "20 HORAS"
-                            : (idStr === "CERT_40H" || titStr.includes("40"))
-                                ? "40 HORAS"
-                                : "75 HORAS";
-                        const tagHoras = carga.split(" ")[0] + "H";
-                        const codigoPadrao = `TAGS-${tagHoras}-${p.id}`;
-                        const jaEmitido = emitidosPorCodigo[codigoPadrao];
-
-                        queue.push({
-                            pedido_id: p.id,
-                            codigo: (jaEmitido && jaEmitido.codigo) || codigoPadrao,
-                            nome: p.cliente_nome || "Aluno",
-                            cpf: p.cliente_cpf || "",
-                            email: p.cliente_email || "",
-                            telefone: p.cliente_whatsapp || "",
-                            carga_horaria: carga,
-                            status_pagamento: p.status_pagamento || "pendente",
-                            emitido: Boolean(jaEmitido),
-                            dados_emitidos: jaEmitido || null,
-                            data_emissao: (jaEmitido && jaEmitido.data_emissao) || new Date(p.created_at).toLocaleDateString("pt-BR", {
-                                timeZone: "America/Manaus",
-                                day: "2-digit",
-                                month: "long",
-                                year: "numeric"
-                            })
-                        });
-                    }
-                });
-            });
-        } catch (e) {
-            console.warn("Erro ao carregar fila de certificados:", e);
-        }
-
-        return queue;
-    },
-
-    // Carrega Avisos, Depoimentos aprovados e FAQs respondidos
+    // Carrega Avisos, Depoimentos aprovados e FAQs respondidos (com suporte instantâneo via config_loja + tabelas curso_*)
     async loadLandingData() {
         if (this.isSupabaseConfigured()) {
             try {
-                const [avisos, depoimentos, faq] = await Promise.all([
-                    this.supabaseSelect("curso_avisos", "select=texto,link&ativo=eq.true&order=created_at.desc&limit=1"),
-                    this.supabaseSelect("curso_depoimentos", "select=nome,depoimento&aprovado=eq.true&order=created_at.desc&limit=12"),
-                    this.supabaseSelect("curso_faq", "select=pergunta,resposta&respondido=eq.true&order=ordem.asc,created_at.asc")
+                const [portalRows, avisosTbl, depTbl, faqTbl] = await Promise.all([
+                    this.supabaseSelect("config_loja", "select=chave,dados&or=(chave.eq.curso_aviso_portal,chave.like.curso_dep_*,chave.like.curso_faq_*)&order=updated_at.desc&limit=100").catch(() => []),
+                    this.supabaseSelect("curso_avisos", "select=id,texto,link,ativo&ativo=eq.true&order=created_at.desc&limit=1").catch(() => []),
+                    this.supabaseSelect("curso_depoimentos", "select=id,nome,depoimento,aprovado&aprovado=eq.true&order=created_at.desc&limit=12").catch(() => []),
+                    this.supabaseSelect("curso_faq", "select=id,pergunta,resposta,respondido&respondido=eq.true&order=ordem.asc,created_at.asc").catch(() => [])
                 ]);
-                return { avisos, depoimentos, faq };
+
+                let avisos = Array.isArray(avisosTbl) ? [...avisosTbl] : [];
+                const depoimentos = Array.isArray(depTbl) ? [...depTbl] : [];
+                const faq = Array.isArray(faqTbl) ? [...faqTbl] : [];
+
+                (portalRows || []).forEach(r => {
+                    const d = r.dados || {};
+                    if (r.chave === "curso_aviso_portal" && d.ativo && d.texto) {
+                        avisos = [{ texto: d.texto, link: d.link || "" }];
+                    } else if (r.chave.startsWith("curso_dep_") && d.aprovado && d.depoimento) {
+                        if (!depoimentos.some(x => x.depoimento === d.depoimento && x.nome === d.nome)) {
+                            depoimentos.unshift({ nome: d.nome || "Aluno", depoimento: d.depoimento });
+                        }
+                    } else if (r.chave.startsWith("curso_faq_") && d.respondido && d.pergunta && d.resposta) {
+                        if (!faq.some(x => x.pergunta === d.pergunta)) {
+                            faq.push({ pergunta: d.pergunta, resposta: d.resposta });
+                        }
+                    }
+                });
+
+                if (avisos.length > 0 || depoimentos.length > 0 || faq.length > 0) {
+                    return { avisos, depoimentos, faq };
+                }
             } catch (err) {
-                console.warn("Tabelas curso_* ainda não encontradas no Supabase; usando fallback:", err.message);
+                console.warn("Aviso ao consultar portal no Supabase:", err.message);
             }
         }
 
@@ -1081,38 +937,87 @@ window.CourseBackend = {
         return response.json();
     },
 
-    // Envia formulários da Landing Page (cadastro, lead, depoimento, faq)
+    // Envia formulários da Landing Page (cadastro, lead, depoimento, faq) para o Supabase (visível no Painel Admin)
     async submitForm(formData) {
         const tipo = formData.get("tipo");
 
         if (this.isSupabaseConfigured()) {
+            const baseUrl = this.getBaseUrl();
+            const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+            const nowIso = new Date().toISOString();
+            const itemId = Date.now();
+
+            const upsertConfig = async (chave, dadosObj) => {
+                const r = await fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+                    method: "POST",
+                    headers: {
+                        "apikey": key,
+                        "Authorization": `Bearer ${key}`,
+                        "Content-Type": "application/json",
+                        "Prefer": "resolution=merge-duplicates,return=minimal"
+                    },
+                    body: JSON.stringify({ chave, updated_at: nowIso, dados: dadosObj })
+                });
+                return r.ok;
+            };
+
             if (tipo === "cadastro" || tipo === "lead") {
-                return this.supabaseInsert("curso_alunos", {
+                const payload = {
+                    id: itemId,
                     tipo: tipo,
                     nome: formData.get("nome") || "",
                     email: formData.get("email") || "",
-                    telefone: formData.get("telefone") || null
-                });
+                    telefone: formData.get("telefone") || "",
+                    created_at: nowIso
+                };
+                this.supabaseInsert("curso_alunos", {
+                    tipo: payload.tipo,
+                    nome: payload.nome,
+                    email: payload.email,
+                    telefone: payload.telefone || null
+                }).catch(() => {});
+                return upsertConfig(`curso_lead_${itemId}`, payload);
             }
 
             if (tipo === "depoimento") {
-                return this.supabaseInsert("curso_depoimentos", {
+                const payload = {
+                    id: itemId,
                     nome: formData.get("nome") || "",
-                    email: formData.get("email") || null,
-                    telefone: formData.get("telefone") || null,
+                    email: formData.get("email") || "",
+                    telefone: formData.get("telefone") || "",
                     depoimento: formData.get("depoimento") || "",
+                    aprovado: false,
+                    created_at: nowIso
+                };
+                this.supabaseInsert("curso_depoimentos", {
+                    nome: payload.nome,
+                    email: payload.email || null,
+                    telefone: payload.telefone || null,
+                    depoimento: payload.depoimento,
                     aprovado: false
-                });
+                }).catch(() => {});
+                return upsertConfig(`curso_dep_${itemId}`, payload);
             }
 
             if (tipo === "faq") {
-                return this.supabaseInsert("curso_faq", {
-                    nome: formData.get("nome") || null,
-                    email: formData.get("email") || null,
-                    telefone: formData.get("telefone") || null,
+                const payload = {
+                    id: itemId,
+                    nome: formData.get("nome") || "Visitante / Aluno",
+                    email: formData.get("email") || "",
+                    telefone: formData.get("telefone") || "",
                     pergunta: formData.get("pergunta") || "",
+                    resposta: "",
+                    respondido: false,
+                    created_at: nowIso
+                };
+                this.supabaseInsert("curso_faq", {
+                    nome: payload.nome,
+                    email: payload.email || null,
+                    telefone: payload.telefone || null,
+                    pergunta: payload.pergunta,
                     respondido: false
-                });
+                }).catch(() => {});
+                return upsertConfig(`curso_faq_${itemId}`, payload);
             }
         }
 

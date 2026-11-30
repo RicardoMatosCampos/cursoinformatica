@@ -12,10 +12,9 @@ Plataforma oficial de ensino e certificação profissionalizante da **TagsInfor*
 | **Sala de Aula (Curso Básico)** | `aulas.html` | Ambiente de estudo com 5 módulos (46 atividades), cronômetro persistente na nuvem e checkout integrado. |
 | **Certificado do Aluno** | `certificado.html` | Visualizador oficial Frente e Verso A4 Paisagem com download em PDF de alta definição. |
 | **Validador Público (QR Code / CPF)** | `validar.html` | Consulta pública de autenticidade por **Código Único** (exibe o certificado do código) ou por **CPF** (lista todos os certificados concluídos do aluno). |
-| **Painel Admin Emissor PRO** | `admin.html` | Gerador e fila de emissão conectados ao Supabase, protegido por login exclusivo de Administrador (`ricardo.admin@tagsinfor.com.br`). |
 | **Sala de Aula (Curso Avançado)** | `avancado.html` | Ambiente do Curso de Informática Avançada com verificação automática de matrícula. |
 
-*(Os arquivos `curso-basico.html`, `curso-avancado.html` e `admin-certificados.html` são mantidos apenas como redirecionadores automáticos de 260 bytes para garantir compatibilidade com links antigos).*
+*(O Painel Administrativo de Emissão & Interação com Alunos fica em um repositório separado exclusivo do Administrador: `cursoinformatica-admin`).*
 
 ---
 
@@ -27,7 +26,6 @@ Plataforma oficial de ensino e certificação profissionalizante da **TagsInfor*
 ├── avancado.html               # Sala de Aula (Curso Avançado)
 ├── certificado.html            # Visualizador do Certificado do Aluno (PDF A4)
 ├── validar.html                # Validação Pública por Código Único (QR Code) ou CPF
-├── admin.html                  # Painel Admin do Emissor de Certificados PRO
 └── public/
     ├── favicon.png             # Ícone otimizado (4 KB)
     └── assets/
