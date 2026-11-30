@@ -149,13 +149,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const cargaNorm = String(dados.carga_horaria || '75 HORAS').toUpperCase();
+        const nomeFormatado = formatarNomeCursivoElegante(dados.nome || 'Aluno');
+        const instrutorFormatado = formatarNomeCursivoElegante(dados.instrutor || 'Ricardo Matos Campos');
 
         setField('in-codigo', dados.codigo || 'TAGS-2026');
-        setField('in-nome', dados.nome || 'Aluno');
+        setField('in-nome', nomeFormatado);
         setField('in-cpf-aluno', dados.cpf || '');
         setField('in-curso', dados.curso || 'Informática Básica');
         setField('in-carga', cargaNorm);
-        setField('in-instrutor', dados.instrutor || 'Ricardo Matos Campos');
+        setField('in-instrutor', instrutorFormatado);
         setField('in-data', dados.data_emissao || obterDataManausFormatada());
         setField('in-titulo-verso', dados.titulo_verso || 'Conteúdo Programático');
 
@@ -212,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (codigoId && window.CourseBackend) {
             const certDb = await window.CourseBackend.getOfficialCertificateByCode(codigoId);
             if (certDb) {
+                certDb.nome = formatarNomeCursivoElegante(certDb.nome);
                 window.preencherCertificadoComDados(certDb);
                 const infoTopo = document.getElementById('aluno-topo-info');
                 if (infoTopo) {
@@ -225,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const cargaParam = (params.get('carga') || '75 HORAS').toUpperCase();
             const dadosUrl = {
                 codigo: codigoId || params.get('codigo') || 'TAGS-2026',
-                nome: params.get('nome'),
+                nome: formatarNomeCursivoElegante(params.get('nome')),
                 cpf: params.get('cpf') || '',
                 carga_horaria: cargaParam,
                 data_emissao: params.get('data') || obterDataManausFormatada()
