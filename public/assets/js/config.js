@@ -13,6 +13,9 @@ window.APP_CONFIG = {
     ADMIN_EMAIL: "rmc.tec.cia@gmail.com",
     PIX_KEY: "(92) 99490-1349",
 
+    // URL pública oficial usada no QR Code do certificado para validação instantânea (URL limpa sem .html)
+    PUBLIC_VALIDATOR_URL: "https://tagsinfor.com.br/validar",
+
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
     MIN_LESSON_SECONDS: 60,
 
@@ -146,6 +149,25 @@ window.CourseBackend = {
             "\"": "&quot;",
             "'": "&#39;"
         }[ch] || ch));
+    },
+
+    // Detecta se está rodando localmente (Live Server / file://) para manter navegação funcional sem Netlify
+    isLocalStaticEnv() {
+        const proto = window.location.protocol || "";
+        const host = window.location.hostname || "";
+        return proto === "file:" || host === "localhost" || host === "127.0.0.1";
+    },
+
+    // Gera URL limpa em produção (/aulas, /validar, /certificado, /) e .html em Live Server local
+    pageUrl(pageName, queryString = "") {
+        const clean = String(pageName || "").replace(/^\/+/, "").replace(/\.html$/i, "");
+        const qs = queryString ? (queryString.startsWith("?") ? queryString : `?${queryString}`) : "";
+        if (this.isLocalStaticEnv()) {
+            const file = (!clean || clean === "index") ? "index.html" : `${clean}.html`;
+            return `${file}${qs}`;
+        }
+        const path = (!clean || clean === "index") ? "/" : `/${clean}`;
+        return `${path}${qs}`;
     },
 
     // Formata data por extenso em português no fuso oficial de Manaus (America/Manaus)
@@ -1340,7 +1362,7 @@ window.CourseBackend = {
                 onLogoutFn();
             } else {
                 this.logoutStudent();
-                window.location.href = fromTimeout ? "index.html?login=1&motivo=inatividade" : "index.html?login=1";
+                window.location.href = this.pageUrl("index", fromTimeout ? "login=1&motivo=inatividade" : "login=1");
             }
         };
 
@@ -1643,7 +1665,7 @@ window.openLegalModal = function (tipo = "lgpd") {
             <ul style="padding-left:18px; margin-bottom:12px; display:flex; flex-direction:column; gap:6px;">
                 <li>A solicitação do Certificado Oficial de Conclusão (<strong>20 horas</strong>, <strong>40 horas</strong> ou <strong>75 horas</strong>) é totalmente <strong>opcional</strong>, sujeita a uma taxa administrativa única por certificado escolhido.</li>
                 <li>Para liberação do certificado, é obrigatório cumprir as aulas e atividades de fixação correspondentes à carga horária escolhida (aproveitamento recomendado &ge; 70% nos quizzes) e ter o pagamento confirmado.</li>
-                <li>Os certificados são emitidos como <strong>Curso Livre de Qualificação Profissional</strong>, amparados pela <strong>Lei nº 9.394/1996 (LDB)</strong> e Decreto nº 5.154/2004, com código único e validação pública 24h em <a href="validar.html" style="color:#818cf8; font-weight:600;">validar.html</a>.</li>
+                <li>Os certificados são emitidos como <strong>Curso Livre de Qualificação Profissional</strong>, amparados pela <strong>Lei nº 9.394/1996 (LDB)</strong> e Decreto nº 5.154/2004, com código único e validação pública 24h em <a href="/validar" style="color:#818cf8; font-weight:600;">tagsinfor.com.br/validar</a>.</li>
             </ul>
             <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">3. Uso Adequado e Propriedade Intelectual</h4>
             <p style="margin-bottom:4px;">Os vídeos, apostilas e materiais disponibilizados na sala de aula são de uso pessoal do aluno para fins de estudo, sendo proibida a revenda ou redistribuição não autorizada.</p>
@@ -1663,7 +1685,7 @@ window.openLegalModal = function (tipo = "lgpd") {
                     <a href="javascript:void(0)" onclick="window.openLegalModal('${isLgpd ? "termos" : "lgpd"}')" style="color:#818cf8; text-decoration:none; font-weight:600;">
                         ${isLgpd ? "Ver Termos de Uso & Certificação" : "Ver Política de Privacidade (LGPD)"}
                     </a>
-                    <a href="validar.html" style="color:#34d399; text-decoration:none; font-weight:600;">Validar Certificado</a>
+                    <a href="/validar" style="color:#34d399; text-decoration:none; font-weight:600;">Validar Certificado</a>
                 </div>
                 <button type="button" onclick="window.closeLegalModal()" style="padding:9px 20px; border-radius:8px; border:none; background:#6366f1; color:#fff; font-weight:700; font-size:13px; cursor:pointer;">Entendi</button>
             </div>
@@ -1682,3 +1704,37 @@ document.addEventListener("keydown", (e) => {
         window.closeLegalModal();
     }
 });
+
+// Normalização automática de URLs limpas (remove .html na barra de endereço em produção
+// e mantém links /aulas, /validar, /certificado funcionando no Live Server local)
+(() => {
+    if (!window.CourseBackend) return;
+    if (!window.CourseBackend.isLocalStaticEnv()) {
+        try {
+            const path = window.location.pathname || "";
+            if (/\.html$/i.test(path)) {
+                const cleanPath = /\/index\.html$/i.test(path) ? "/" : path.replace(/\.html$/i, "");
+                window.history.replaceState(null, "", `${cleanPath}${window.location.search}${window.location.hash}`);
+            }
+        } catch (e) {}
+    } else {
+        document.addEventListener("click", (e) => {
+            const link = e.target.closest("a[href]");
+            if (!link) return;
+            const href = link.getAttribute("href");
+            if (!href || /^(https?:|mailto:|javascript:|#)/i.test(href)) return;
+            const m = href.match(/^\/(aulas|avancado|certificado|validar)?(\?.*|#.*)?$/i);
+            if (m) {
+                e.preventDefault();
+                const page = m[1] || "index";
+                const rest = m[2] || "";
+                const target = `${page}.html${rest}`;
+                if (link.target === "_blank") {
+                    window.open(target, "_blank", "noopener,noreferrer");
+                } else {
+                    window.location.href = target;
+                }
+            }
+        });
+    }
+})();

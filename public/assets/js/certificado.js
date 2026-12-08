@@ -72,8 +72,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function obterUrlValidacao(codigoUnico) {
-        const base = window.location.href.split('?')[0].replace(/\/[^/]*$/, '/');
-        return `${base}validar.html?id=${encodeURIComponent(codigoUnico)}`;
+        const validatorBase =
+            (window.APP_CONFIG && window.APP_CONFIG.PUBLIC_VALIDATOR_URL) ||
+            'https://tagsinfor.com.br/validar';
+        return `${validatorBase}?id=${encodeURIComponent(codigoUnico)}`;
     }
 
     function gerarQRCode() {

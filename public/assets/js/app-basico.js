@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Verifica sessão autenticada do aluno (unificada com a Loja TagsInfor)
     const currentStudent = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
     if (!currentStudent && localStorage.getItem('aluno_cadastrado') !== 'true') {
-        window.location.href = 'index.html?login=1';
+        window.location.href = window.CourseBackend ? window.CourseBackend.pageUrl('index', 'login=1') : '/?login=1';
         return;
     }
 
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
             pauseAndSaveCurrentTimer(true);
             await syncProgressToCloud(true);
             if (window.CourseBackend) window.CourseBackend.logoutStudent();
-            window.location.href = 'index.html';
+            window.location.href = window.CourseBackend ? window.CourseBackend.pageUrl('index') : '/';
         });
     }
 
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             onLogoutFn: () => {
                 window.CourseBackend.logoutStudent();
-                window.location.href = 'index.html?login=1&motivo=inatividade';
+                window.location.href = window.CourseBackend.pageUrl('index', 'login=1&motivo=inatividade');
             }
         });
     }
@@ -2111,7 +2111,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 btnOpenPdf.onclick = () => {
-                    const urlCertPro = `certificado.html?id=${encodeURIComponent(codVal)}&nome=${encodeURIComponent(stName)}&cpf=${encodeURIComponent(stCpf)}&carga=${encodeURIComponent(cargaUpper)}&data=${encodeURIComponent(dataEmissaoManaus)}`;
+                    const qs = `id=${encodeURIComponent(codVal)}&nome=${encodeURIComponent(stName)}&cpf=${encodeURIComponent(stCpf)}&carga=${encodeURIComponent(cargaUpper)}&data=${encodeURIComponent(dataEmissaoManaus)}`;
+                    const urlCertPro = window.CourseBackend && window.CourseBackend.pageUrl
+                        ? window.CourseBackend.pageUrl('certificado', qs)
+                        : `/certificado?${qs}`;
                     window.open(urlCertPro, '_blank');
                 };
             }

@@ -1,0 +1,46 @@
+# =====================================================================
+# Configuração Netlify — Plataforma TagsInfor (tagsinfor.com.br)
+# Habilita URLs limpas (sem .html) preservando compatibilidade total
+# com links e QR Codes antigos.
+# =====================================================================
+
+[build]
+  publish = "."
+
+[build.processing]
+  skip_processing = false
+
+[build.processing.html]
+  pretty_urls = true
+
+# Redirects de compatibilidade para URLs antigas
+[[redirects]]
+  from = "/curso-basico"
+  to = "/aulas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/curso-basico.html"
+  to = "/aulas"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/curso-avancado"
+  to = "/avancado"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/curso-avancado.html"
+  to = "/avancado"
+  status = 301
+  force = true
+
+# Cabeçalhos de segurança recomendados
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

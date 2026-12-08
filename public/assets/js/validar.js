@@ -57,7 +57,10 @@
         function renderCertificateCard(cert, showSingleLink = false) {
             const codigo = String(cert.codigo || 'TAGS-OK').trim();
             const carga = String(cert.carga_horaria || '75 HORAS').trim();
-            const linkVisualizar = `certificado.html?id=${encodeURIComponent(codigo)}&nome=${encodeURIComponent(cert.nome || '')}&cpf=${encodeURIComponent(cert.cpf || '')}&carga=${encodeURIComponent(carga)}&data=${encodeURIComponent(cert.data_emissao || '')}`;
+            const qs = `id=${encodeURIComponent(codigo)}&nome=${encodeURIComponent(cert.nome || '')}&cpf=${encodeURIComponent(cert.cpf || '')}&carga=${encodeURIComponent(carga)}&data=${encodeURIComponent(cert.data_emissao || '')}`;
+            const linkVisualizar = window.CourseBackend && window.CourseBackend.pageUrl
+                ? window.CourseBackend.pageUrl('certificado', qs)
+                : `/certificado?${qs}`;
 
             return `
                 <div class="result-valid">

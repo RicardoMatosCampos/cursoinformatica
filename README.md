@@ -4,20 +4,20 @@ Plataforma oficial de ensino a distância (EAD Freemium) e emissão de certifica
 
 ---
 
-## 🌐 Páginas Públicas (Compatível com GitHub Pages, Vercel, Netlify ou Subdiretórios)
+## 🌐 Páginas Públicas (URLs Limpas sem `.html` na Netlify)
 
-Todos os caminhos de estilos, scripts e imagens são **relativos**, permitindo publicar o repositório diretamente na raiz do domínio ou em qualquer subdiretório sem ajustes de rota.
+Configurado com **`netlify.toml`** (`pretty_urls = true`), permitindo URLs limpas em produção (`https://tagsinfor.com.br/aulas`, `/validar`, `/certificado`, `/avancado`) enquanto preserva 100% de compatibilidade com QR Codes e links antigos com `.html`.
 
-| Página | Arquivo | Descrição |
-| :--- | :--- | :--- |
-| **Portal Inicial** | `index.html` | Landing page, SEO `Schema.org/Course`, grade curricular progressiva, depoimentos, FAQ, LGPD e login/cadastro Conta Única TagsInfor. |
-| **Sala de Aula (Curso Básico)** | `aulas.html` | Ambiente EAD com 5 módulos (46 atividades), sincronização bidirecional com o Painel Admin, anexos embutidos, telemetria de KPIs, quizzes, CSAT e checkout integrado. |
-| **Sala de Aula (Curso Avançado)** | `avancado.html` | Ambiente do Curso de Informática Avançada com validação automática de matrícula. |
-| **Certificado Oficial (PDF A4)** | `certificado.html` | Certificado Frente e Verso A4 Paisagem com selo dourado, assinatura manuscrita via Supabase Storage, QR Code e exportação em PDF de alta definição. |
-| **Validador Público (QR Code / CPF)** | `validar.html` | Consulta pública de autenticidade por **Código Único** ou **CPF do aluno** (com proteção de privacidade e XSS). |
-| **Redirects de Compatibilidade** | `curso-basico.html`, `curso-avancado.html` | Mantêm links antigos apontando automaticamente para `aulas.html` e `avancado.html`. |
+| Página | URL Limpa | Arquivo | Descrição |
+| :--- | :--- | :--- | :--- |
+| **Portal Inicial** | `/` | `index.html` | Landing page, SEO `Schema.org/Course`, grade curricular progressiva, depoimentos, FAQ, LGPD e login/cadastro Conta Única TagsInfor. |
+| **Sala de Aula (Curso Básico)** | `/aulas` | `aulas.html` | Ambiente EAD com 5 módulos (46 atividades), sincronização bidirecional com o Painel Admin, anexos embutidos, telemetria de KPIs, quizzes, CSAT e checkout integrado. |
+| **Sala de Aula (Curso Avançado)** | `/avancado` | `avancado.html` | Ambiente do Curso de Informática Avançada com validação automática de matrícula. |
+| **Certificado Oficial (PDF A4)** | `/certificado` | `certificado.html` | Certificado Frente e Verso A4 Paisagem com selo dourado, assinatura manuscrita via Supabase Storage, QR Code e exportação em PDF de alta definição. |
+| **Validador Público (QR Code / CPF)** | `/validar` | `validar.html` | Consulta pública de autenticidade por **Código Único** (`/validar?id=...`) ou **CPF do aluno** (com proteção de privacidade e XSS). |
+| **Redirects de Compatibilidade** | `/curso-basico`, `/curso-avancado` | `netlify.toml` | Redirecionam automaticamente com HTTP 301 para `/aulas` e `/avancado`. |
 
-*(O Painel Administrativo fica em repositório separado exclusivo do administrador: `cursoinformatica-admin`.)*
+*(O Painel Administrativo fica em repositório GitHub separado, hospedado em `https://cursoinformatica-admin.netlify.app/`.)*
 
 ---
 
@@ -26,6 +26,7 @@ Todos os caminhos de estilos, scripts e imagens são **relativos**, permitindo p
 ```text
 cursoinformatica-main/
 ├── .gitignore                        # Regras de segurança e higiene para GitHub
+├── netlify.toml                      # Pretty URLs (sem .html), redirects 301 e headers na Netlify
 ├── README.md                         # Documentação do projeto
 ├── index.html                        # Portal Inicial
 ├── aulas.html                        # Sala de Aula (Curso Básico)

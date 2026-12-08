@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const student = window.CourseBackend ? window.CourseBackend.getCurrentStudent() : null;
     if (!student) {
-        window.location.href = 'index.html?login=1';
+        window.location.href = window.CourseBackend ? window.CourseBackend.pageUrl('index', 'login=1') : '/?login=1';
         return;
     }
 
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (btnLogout) {
         btnLogout.addEventListener('click', () => {
             window.CourseBackend.logoutStudent();
-            window.location.href = 'index.html';
+            window.location.href = window.CourseBackend.pageUrl('index');
         });
     }
 
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
             onLogoutFn: () => {
                 window.CourseBackend.logoutStudent();
-                window.location.href = 'index.html?login=1&motivo=inatividade';
+                window.location.href = window.CourseBackend.pageUrl('index', 'login=1&motivo=inatividade');
             }
         });
     }

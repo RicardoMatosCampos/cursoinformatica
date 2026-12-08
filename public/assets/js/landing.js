@@ -51,7 +51,7 @@
     const acessarCurso = () => {
         const student = window.CourseBackend && window.CourseBackend.getCurrentStudent();
         if (student && student.nome) {
-            window.location.href = 'aulas.html';
+            window.location.href = window.CourseBackend.pageUrl('aulas');
         } else {
             openAuthModal('register');
         }
@@ -92,13 +92,13 @@
             const firstName = student.nome.split(' ')[0];
             navArea.innerHTML = `
                 <span class="user-logged-pill"><i class="fa-solid fa-circle-user"></i> Olá, ${escapeHTML(firstName)}</span>
-                <a href="aulas.html" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
-                <a href="validar.html" class="btn-nav-auth" title="Validar Certificado"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
+                <a href="/aulas" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
+                <a href="/validar" class="btn-nav-auth" title="Validar Certificado"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
                 <button type="button" onclick="handleLogoutLanding()" class="btn-nav-auth"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
             `;
         } else {
             navArea.innerHTML = `
-                <a href="validar.html" class="btn-nav-auth" title="Validar Certificado por CPF ou Código"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
+                <a href="/validar" class="btn-nav-auth" title="Validar Certificado por CPF ou Código"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
                 <button type="button" onclick="openAuthModal('login')" class="btn-nav-auth">
                     <i class="fa-solid fa-right-to-bracket"></i> Entrar / Minha Conta
                 </button>
@@ -257,7 +257,7 @@
                     showToast(`Bem-vindo(a) de volta, ${aluno.nome.split(' ')[0]}!`);
                     closeModal('modal-cadastro');
                     renderNavAuth();
-                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1000);
+                    setTimeout(() => { window.location.href = window.CourseBackend.pageUrl('aulas'); }, 1000);
                 } catch (err) {
                     showToast(err.message || 'Erro ao fazer login.', true);
                 } finally {
@@ -287,7 +287,7 @@
                     showToast('Conta criada com sucesso! Redirecionando...');
                     closeModal('modal-cadastro');
                     renderNavAuth();
-                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1200);
+                    setTimeout(() => { window.location.href = window.CourseBackend.pageUrl('aulas'); }, 1200);
                 } catch (err) {
                     showToast(err.message || 'Erro ao criar conta.', true);
                 } finally {
