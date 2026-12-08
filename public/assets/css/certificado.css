@@ -197,14 +197,33 @@ button.pdf {
 
 .bloco-ass {
     text-align: center;
-    width: 340px;
+    width: 350px;
     position: relative;
-    padding-top: 10px;
+    padding-top: 0;
+}
+
+.assinatura-img-slot {
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    margin-bottom: -4px;
+}
+
+.assinatura-instrutor-img {
+    max-height: 52px;
+    max-width: 245px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+    user-select: none;
 }
 
 .linha-ass {
     border-top: 1px solid var(--azul-marinho);
-    margin: 12px auto 4px;
+    margin: 4px auto 10px;
     width: 100%;
 }
 
@@ -214,10 +233,22 @@ button.pdf {
     color: var(--azul-marinho);
     font-weight: normal;
     margin-bottom: 2px;
-    line-height: 1.15;
+    padding-top: 6px;
+    padding-bottom: 2px;
+    line-height: 1.4;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+}
+
+.bloco-ass h4.nome-ass-formal {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.96rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+    line-height: 1.5;
+    margin-bottom: 2px;
 }
 
 .bloco-ass h5 {

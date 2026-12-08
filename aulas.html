@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="public/assets/css/style.css">
+    <link rel="stylesheet" href="public/assets/css/style.css?v=8">
     <!-- Styles from style.css are used instead of inline embedded styles -->
 </head>
 <body>
@@ -131,6 +131,13 @@
                 <!-- Footer do Aluno -->
                 <footer class="student-footer course-footer">
                     <p>&copy; 2026 TagsInfor - Ensino de Qualidade.</p>
+                    <div class="student-footer-links">
+                        <a href="javascript:void(0)" onclick="window.openLegalModal('lgpd')">Política de Privacidade (LGPD)</a>
+                        <span>|</span>
+                        <a href="javascript:void(0)" onclick="window.openLegalModal('termos')">Termos de Uso &amp; Certificação</a>
+                        <span>|</span>
+                        <a href="validar.html">Validar Certificado</a>
+                    </div>
                 </footer>
             </div>
         </main>
@@ -145,35 +152,8 @@
     </div>
     
     <!-- Scripts -->
-    <script src="public/assets/js/config.js?v=2"></script>
-    <script src="public/assets/js/curso-basico.js?v=2"></script>
-    <script src="public/assets/js/app-basico.js?v=2"></script>
-    <script>
-        // Mobile sidebar toggle
-        const mobileToggle = document.getElementById('mobile-toggle');
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        function openSidebar() {
-            sidebar.classList.add('open');
-            overlay.classList.add('show');
-        }
-        function closeSidebar() {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('show');
-        }
-
-        mobileToggle.addEventListener('click', () => {
-            sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
-        });
-        overlay.addEventListener('click', closeSidebar);
-
-        // Fecha o menu ao clicar em uma aula no mobile
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('.lesson-item') && window.innerWidth <= 768) {
-                closeSidebar();
-            }
-        });
-    </script>
+    <script src="public/assets/js/config.js?v=8"></script>
+    <script src="public/assets/js/curso-basico.js?v=8"></script>
+    <script src="public/assets/js/app-basico.js?v=8"></script>
 </body>
 </html>

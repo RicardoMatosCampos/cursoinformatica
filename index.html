@@ -4,9 +4,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TagsInfor - Cursos Online</title>
+    <title>TagsInfor - Curso Gratuito de Informática Básica Online</title>
     <meta name="description"
-        content="Acesse a plataforma de cursos da TagsInfor. Evolua suas habilidades com nossos cursos completos.">
+        content="Curso Gratuito de Informática Básica EAD da TagsInfor com Prof. Ricardo Matos Campos. Aulas 100% gratuitas online em pt-BR, apostilas práticas e certificado opcional de até 75 horas.">
+    <!-- Dados Estruturados SEO EAD (Schema.org Course) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Course",
+      "name": "Curso Gratuito de Informática Básica — TagsInfor",
+      "description": "Curso online gratuito de Informática Básica em português do Brasil, do zero à prática profissional: fundamentos de computadores, Windows, organização de arquivos, internet segura, Pacote Office/LibreOffice e manutenção preventiva, com emissão opcional de certificado oficial de 20h, 40h ou 75h.",
+      "provider": {
+        "@type": "Organization",
+        "name": "TagsInfor",
+        "url": "https://tagsinfor.com.br/"
+      },
+      "isAccessibleForFree": true,
+      "inLanguage": "pt-BR",
+      "educationalLevel": "Iniciante",
+      "availableLanguage": "Portuguese",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "BRL",
+        "category": "Free"
+      },
+      "hasCourseInstance": {
+        "@type": "CourseInstance",
+        "courseMode": "online",
+        "courseWorkload": "PT75H",
+        "inLanguage": "pt-BR",
+        "instructor": {
+          "@type": "Person",
+          "name": "Ricardo Matos Campos"
+        }
+      }
+    }
+    </script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +48,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" type="image/png" href="public/favicon.png">
-    <link rel="stylesheet" href="public/assets/css/landing.css">
+    <link rel="stylesheet" href="public/assets/css/landing.css?v=8">
 </head>
 
 <body>
@@ -46,19 +80,19 @@
 
     <main class="hero">
         <div class="hero-content">
-            <div class="badge">Sua nova plataforma de estudos 🚀</div>
+            <div class="badge">✨ Em Atualização Contínua • Módulo 1 + Módulo 2 (Aulas 1 a 4) Já Liberados!</div>
             <h1>Transforme seu futuro com a <span>TagsInfor</span></h1>
-            <p class="subtitle">Acesse nossos cursos e comece sua jornada de aprendizado hoje. Aprenda no seu próprio
-                ritmo, do básico ao avançado, e prepare-se para o mercado de trabalho com foco totalmente prático.</p>
+            <p class="subtitle">Comece sua jornada na Informática hoje mesmo de forma 100% gratuita. Já temos o
+                <strong>Módulo 1 completo</strong> e as <strong>Aulas 01 a 04 do Módulo 2</strong> disponíveis com vídeo e apostila — e novas atualizações chegam em breve!</p>
 
             <div class="actions">
                 <a href="javascript:void(0)" onclick="acessarCurso()" class="btn btn-primary" aria-label="Acessar o Curso Básico">
                     <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                    Acessar Curso Básico
+                    Começar Agora (Grátis)
                 </a>
-                <button onclick="openModal('modal-lead')" class="btn btn-advanced" aria-label="Curso Avançado em Breve">
-                    <i class="fa-solid fa-rocket" aria-hidden="true"></i>
-                    Curso Avançado (Em breve)
+                <button onclick="openModal('modal-lead')" class="btn btn-advanced" aria-label="Receber Aviso das Próximas Atualizações">
+                    <i class="fa-solid fa-bell" aria-hidden="true"></i>
+                    Avisar-me das Novas Aulas
                 </button>
             </div>
         </div>
@@ -67,21 +101,18 @@
     <section class="features" id="cursos">
         <div class="feature-card">
             <div class="feature-icon"><i class="fa-solid fa-gift" aria-hidden="true"></i></div>
-            <h3 class="feature-title">Acesso 100% Gratuito</h3>
-            <p class="feature-desc">Todo o conteúdo das aulas é livre! Estude sem pagar nada e adquira o certificado
-                oficial apenas se desejar, após a conclusão.</p>
+            <h3 class="feature-title">Comece 100% Gratuito</h3>
+            <p class="feature-desc">Crie sua conta gratuita agora e estude imediatamente todo o conteúdo já publicado (Módulo 1 completo + Aulas 1 a 4 do Módulo 2).</p>
         </div>
         <div class="feature-card">
-            <div class="feature-icon"><i class="fa-solid fa-users" aria-hidden="true"></i></div>
-            <h3 class="feature-title">Comunidade de Alunos</h3>
-            <p class="feature-desc">Faça parte do nosso grupo exclusivo. Tire dúvidas, troque experiências e faça
-                networking com outros estudantes.</p>
+            <div class="feature-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></div>
+            <h3 class="feature-title">Novas Aulas em Breve</h3>
+            <p class="feature-desc">Estamos gravando e preparando as próximas aulas e módulos com qualidade de estúdio. Seu progresso fica salvo automaticamente na nuvem!</p>
         </div>
         <div class="feature-card">
             <div class="feature-icon"><i class="fa-solid fa-certificate" aria-hidden="true"></i></div>
-            <h3 class="feature-title">Certificado Garantido</h3>
-            <p class="feature-desc">Ao concluir as aulas e solicitar a emissão, garantimos a entrega rápida do seu
-                certificado válido após a confirmação do pagamento.</p>
+            <h3 class="feature-title">Certificados Oficiais</h3>
+            <p class="feature-desc">Conforme os módulos avançam e são liberados, você poderá emitir certificados oficiais validados por QR Code (20h, 40h e 75h).</p>
         </div>
     </section>
 
@@ -89,33 +120,57 @@
     <section class="syllabus" id="grade">
         <div class="section-header">
             <h2>O que você vai aprender?</h2>
-            <p>Conheça os módulos do nosso Curso Básico de Informática.</p>
+            <p>Confira os módulos já disponíveis para começar hoje e o que está chegando nas próximas atualizações.</p>
         </div>
+
+        <div class="update-roadmap-banner">
+            <div class="update-roadmap-icon"><i class="fa-solid fa-rocket"></i></div>
+            <div class="update-roadmap-text">
+                <strong>🚀 Plataforma em Atualização Progressiva!</strong>
+                <span>Você já pode estudar agora o <strong>Módulo 1 completo (5 aulas + atividade)</strong> e as <strong>Aulas 01 a 04 do Módulo 2</strong>. As demais aulas a partir da Aula 05 do Módulo 2 estão em produção e chegarão em breve em uma grande atualização!</span>
+            </div>
+        </div>
+
         <div class="syllabus-grid">
-            <div class="syllabus-item">
-                <div class="module-number">Módulo 1</div>
+            <div class="syllabus-item status-live">
+                <div class="syllabus-top-row">
+                    <div class="module-number">Módulo 1</div>
+                    <span class="syllabus-pill live"><i class="fa-solid fa-circle-check"></i> Disponível</span>
+                </div>
                 <h4>Introdução à Informática</h4>
-                <p>História dos computadores, hardware, periféricos e primeiros passos no sistema.</p>
+                <p><strong>100% Liberado:</strong> História dos computadores, hardware, periféricos, conexões, Windows e atividade de fixação.</p>
             </div>
-            <div class="syllabus-item">
-                <div class="module-number">Módulo 2</div>
+            <div class="syllabus-item status-partial">
+                <div class="syllabus-top-row">
+                    <div class="module-number">Módulo 2</div>
+                    <span class="syllabus-pill partial"><i class="fa-solid fa-play"></i> Aulas 1 a 4</span>
+                </div>
                 <h4>Sistema Operacional e Windows</h4>
-                <p>Organização de arquivos e pastas, atalhos, pen drives, configurações e segurança.</p>
+                <p><strong>Aulas 01 a 04 liberadas:</strong> Arquivos, subpastas, personalização do desktop e pen drives. <em>Aulas 05 a 10 chegando em breve!</em></p>
             </div>
-            <div class="syllabus-item">
-                <div class="module-number">Módulo 3</div>
+            <div class="syllabus-item status-soon">
+                <div class="syllabus-top-row">
+                    <div class="module-number">Módulo 3</div>
+                    <span class="syllabus-pill soon"><i class="fa-solid fa-rocket"></i> Em breve</span>
+                </div>
                 <h4>Internet e Segurança Digital</h4>
-                <p>Navegação segura, pesquisas, e-mails, senhas fortes e proteção contra golpes.</p>
+                <p><em>Na próxima atualização:</em> Navegação segura, pesquisas, e-mails, senhas fortes, 2FA e proteção contra golpes.</p>
             </div>
-            <div class="syllabus-item">
-                <div class="module-number">Módulo 4</div>
+            <div class="syllabus-item status-soon">
+                <div class="syllabus-top-row">
+                    <div class="module-number">Módulo 4</div>
+                    <span class="syllabus-pill soon"><i class="fa-solid fa-rocket"></i> Em breve</span>
+                </div>
                 <h4>Pacote Office e LibreOffice</h4>
-                <p>Documentos no Word, planilhas e fórmulas no Excel e apresentações no PowerPoint.</p>
+                <p><em>Na próxima atualização:</em> Documentos no Word, planilhas e fórmulas no Excel e apresentações no PowerPoint.</p>
             </div>
-            <div class="syllabus-item">
-                <div class="module-number">Módulo 5</div>
+            <div class="syllabus-item status-soon">
+                <div class="syllabus-top-row">
+                    <div class="module-number">Módulo 5</div>
+                    <span class="syllabus-pill soon"><i class="fa-solid fa-rocket"></i> Em breve</span>
+                </div>
                 <h4>Organização e Manutenção</h4>
-                <p>Método 5S digital, backup em nuvem, limpeza preventiva e diagnóstico de falhas.</p>
+                <p><em>Na próxima atualização:</em> Método 5S digital, backup em nuvem, limpeza preventiva e diagnóstico de falhas.</p>
             </div>
         </div>
     </section>
@@ -228,8 +283,12 @@
 
     <footer class="landing-footer">
         <p>&copy; 2026 TagsInfor. Todos os direitos reservados.</p>
-        <div style="margin-top: 10px;">
-            <a href="#">Termos de Uso</a> | <a href="#">Política de Privacidade</a>
+        <div style="margin-top: 10px; display: flex; justify-content: center; flex-wrap: wrap; gap: 14px;">
+            <a href="javascript:void(0)" onclick="window.openLegalModal('lgpd')">Política de Privacidade (LGPD)</a>
+            <span>|</span>
+            <a href="javascript:void(0)" onclick="window.openLegalModal('termos')">Termos de Uso &amp; Certificação</a>
+            <span>|</span>
+            <a href="validar.html">Validar Certificado</a>
         </div>
     </footer>
 
@@ -301,9 +360,8 @@
     <div id="modal-lead" class="modal-overlay">
         <div class="modal-content form-container">
             <button class="close-modal" onclick="closeModal('modal-lead')"><i class="fa-solid fa-xmark"></i></button>
-            <h3 style="margin-bottom: 10px;">Lista de Espera: Curso Avançado</h3>
-            <p style="margin-bottom: 20px; color: var(--text-muted);">Deixe seu e-mail e seja o primeiro a saber quando
-                as vagas abrirem!</p>
+            <h3 style="margin-bottom: 10px;">🚀 Lista VIP de Atualizações</h3>
+            <p style="margin-bottom: 20px; color: var(--text-muted);">Deixe seu e-mail e seja avisado(a) em primeira mão assim que as novas aulas (Módulo 2 Aula 5+, Módulos 3 a 5 e Curso Avançado) entrarem no ar!</p>
             <form name="lead" method="POST" class="custom-form">
                 <input type="hidden" name="tipo" value="lead">
                 <div class="form-group">
@@ -325,332 +383,8 @@
         <span id="toast-message">Mensagem enviada com sucesso!</span>
     </div>
 
-    <script src="public/assets/js/config.js?v=2"></script>
-    <script>
-        const SCRIPT_URL = window.APP_CONFIG.SCRIPT_URL;
-
-        // Função para escapar HTML (Prevenção de XSS)
-        const escapeHTML = (str) => {
-            if (!str) return '';
-            return str.toString().replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                "'": '&#39;',
-                '"': '&quot;'
-            }[tag] || tag));
-        };
-
-        // Funções de Modal
-        const openModal = (id) => {
-            document.getElementById(id).classList.add('active');
-            document.body.style.overflow = 'hidden';
-        };
-        const closeModal = (id) => {
-            document.getElementById(id).classList.remove('active');
-            document.body.style.overflow = 'auto';
-        };
-
-        const acessarCurso = () => {
-            const student = window.CourseBackend.getCurrentStudent();
-            if (student && student.nome) {
-                window.location.href = 'aulas.html';
-            } else {
-                openAuthModal('register');
-            }
-        };
-
-        const switchAuthTab = (tab) => {
-            const btnLogin = document.getElementById('tab-btn-login');
-            const btnRegister = document.getElementById('tab-btn-register');
-            const formLogin = document.getElementById('form-auth-login');
-            const formRegister = document.getElementById('form-auth-register');
-
-            if (tab === 'login') {
-                btnLogin.classList.add('active');
-                btnRegister.classList.remove('active');
-                formLogin.style.display = 'block';
-                formRegister.style.display = 'none';
-            } else {
-                btnRegister.classList.add('active');
-                btnLogin.classList.remove('active');
-                formRegister.style.display = 'block';
-                formLogin.style.display = 'none';
-            }
-        };
-
-        const openAuthModal = (defaultTab = 'login') => {
-            switchAuthTab(defaultTab);
-            openModal('modal-cadastro');
-        };
-
-        const renderNavAuth = () => {
-            const navArea = document.getElementById('nav-auth-area');
-            if (!navArea) return;
-            const student = window.CourseBackend.getCurrentStudent();
-            if (student && student.nome) {
-                const firstName = student.nome.split(' ')[0];
-                navArea.innerHTML = `
-                    <span class="user-logged-pill"><i class="fa-solid fa-circle-user"></i> Olá, ${escapeHTML(firstName)}</span>
-                    <a href="aulas.html" class="btn-nav-auth primary"><i class="fa-solid fa-play"></i> Minhas Aulas</a>
-                    <a href="validar.html" class="btn-nav-auth" title="Validar Certificado"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
-                    <button type="button" onclick="handleLogoutLanding()" class="btn-nav-auth"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
-                `;
-            } else {
-                navArea.innerHTML = `
-                    <a href="validar.html" class="btn-nav-auth" title="Validar Certificado por CPF ou Código"><i class="fa-solid fa-qrcode"></i> Validar Certificado</a>
-                    <button type="button" onclick="openAuthModal('login')" class="btn-nav-auth">
-                        <i class="fa-solid fa-right-to-bracket"></i> Entrar / Minha Conta
-                    </button>
-                `;
-            }
-        };
-
-        const handleLogoutLanding = () => {
-            window.CourseBackend.logoutStudent();
-            renderNavAuth();
-            showToast("Você saiu da sua conta.");
-        };
-
-        // Função para carregar dados dinâmicos (Supabase com fallback automático)
-        const loadDynamicData = async () => {
-            try {
-                const data = await window.CourseBackend.loadLandingData();
-
-                // Carrega Avisos
-                if (data.avisos && data.avisos.length > 0) {
-                    const aviso = data.avisos[0]; // Pega o primeiro aviso ativo
-                    const avisoBanner = document.getElementById('aviso-banner');
-                    document.getElementById('aviso-texto').innerText = aviso.texto;
-                    if (aviso.link) {
-                        document.getElementById('aviso-link').href = aviso.link;
-                        document.getElementById('aviso-link').style.display = 'inline-block';
-                    } else {
-                        document.getElementById('aviso-link').style.display = 'none';
-                    }
-                    avisoBanner.style.display = 'flex';
-                }
-
-                // Cupons preparados (pode usar data.cupons depois)
-
-                // Carrega Depoimentos
-                const depContainer = document.getElementById('testimonials-list');
-                if (data.depoimentos && data.depoimentos.length > 0) {
-                    depContainer.innerHTML = '';
-                    data.depoimentos.forEach(item => {
-                        const card = document.createElement('div');
-                        card.className = 'testimonial-card';
-                        card.innerHTML = `
-                            <div class="stars">
-                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
-                            </div>
-                            <p class="testimonial-text">"${escapeHTML(item.depoimento)}"</p>
-                            <div class="student-info">
-                                <div class="student-avatar"><i class="fa-solid fa-user"></i></div>
-                                <div>
-                                    <strong>${escapeHTML(item.nome)}</strong>
-                                    <span>Aluno TagsInfor</span>
-                                </div>
-                            </div>
-                        `;
-                        depContainer.appendChild(card);
-                    });
-                }
-
-                // Carrega FAQ
-                const faqContainer = document.getElementById('faq-list');
-                if (data.faq && data.faq.length > 0) {
-                    faqContainer.innerHTML = '';
-                    data.faq.forEach(item => {
-                        const faqItem = document.createElement('div');
-                        faqItem.className = 'faq-item';
-                        faqItem.innerHTML = `
-                            <h3 class="faq-question"><i class="fa-solid fa-circle-question"></i> ${escapeHTML(item.pergunta)}</h3>
-                            <p class="faq-answer">${escapeHTML(item.resposta)}</p>
-                        `;
-                        faqContainer.appendChild(faqItem);
-                    });
-                }
-            } catch (error) {
-                console.error("Erro ao carregar dados:", error);
-            }
-        };
-
-        // Função para mostrar notificação visual (Toast)
-        const showToast = (message, isError = false) => {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-message');
-            const icon = toast.querySelector('i');
-
-            toastMsg.innerText = message;
-            if (isError) {
-                toast.style.borderLeftColor = '#ef4444';
-                icon.className = 'fa-solid fa-circle-xmark';
-                icon.style.color = '#ef4444';
-            } else {
-                toast.style.borderLeftColor = '#10b981';
-                icon.className = 'fa-solid fa-circle-check';
-                icon.style.color = '#10b981';
-            }
-
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 4000);
-        };
-
-        // Envio dos formulários
-        const handleSubmit = (e) => {
-            e.preventDefault();
-            const form = e.target;
-            const formData = new FormData(form);
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const originalBtnText = submitBtn.innerText;
-
-            submitBtn.innerText = "Enviando...";
-            submitBtn.disabled = true;
-
-            // Envia para o Supabase (ou fallback automático) de acordo com o campo 'tipo'
-            window.CourseBackend.submitForm(formData)
-                .then(() => {
-                    const tipo = form.querySelector('input[name="tipo"]').value;
-                    if (tipo === "depoimento") showToast("Depoimento enviado para análise!");
-                    else if (tipo === "faq") showToast("Dúvida enviada! Em breve responderemos.");
-                    else if (tipo === "lead") {
-                        showToast("Email salvo! Te avisaremos.");
-                        closeModal('modal-lead');
-                    }
-                    else if (tipo === "certificado") {
-                        showToast("Solicitação recebida. Analisaremos o pagamento.");
-                        closeModal('modal-certificado');
-                    }
-                    else if (tipo === "cadastro") {
-                        showToast("Cadastro realizado! Redirecionando...");
-                        localStorage.setItem('aluno_cadastrado', 'true');
-                        closeModal('modal-cadastro');
-                        setTimeout(() => {
-                            window.location.href = 'aulas.html';
-                        }, 1500);
-                    }
-                    else showToast("Mensagem enviada com sucesso!");
-                    
-                    form.reset();
-                    submitBtn.innerText = "Enviado com sucesso";
-                    
-                    // Atualiza os blocos de mensagens na tela (com atraso de 3s para o Google salvar)
-                    if (tipo === "depoimento" || tipo === "faq") {
-                        setTimeout(() => {
-                            loadDynamicData();
-                        }, 3000);
-                    }
-                })
-                .catch((error) => {
-                    showToast("Ops! Houve um erro ao enviar.", true);
-                    submitBtn.innerText = originalBtnText;
-                    submitBtn.disabled = false;
-                });
-        };
-
-        document.querySelectorAll('.custom-form').forEach(form => {
-            form.addEventListener('submit', handleSubmit);
-        });
-
-        // Máscara de CPF no cadastro
-        const regCpfInput = document.getElementById('reg-cpf-input');
-        if (regCpfInput) {
-            regCpfInput.addEventListener('input', (e) => {
-                let v = e.target.value.replace(/\D/g, '').slice(0, 11);
-                if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-                else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-                else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-                e.target.value = v;
-            });
-        }
-
-        // Login unificado (Loja + Curso)
-        const formAuthLogin = document.getElementById('form-auth-login');
-        if (formAuthLogin) {
-            formAuthLogin.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const btn = formAuthLogin.querySelector('button[type="submit"]');
-                const orig = btn.innerHTML;
-                const fd = new FormData(formAuthLogin);
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Autenticando...';
-                try {
-                    const aluno = await window.CourseBackend.loginStudent({
-                        identificador: fd.get('identificador'),
-                        senha: fd.get('senha')
-                    });
-                    showToast(`Bem-vindo(a) de volta, ${aluno.nome.split(' ')[0]}!`);
-                    closeModal('modal-cadastro');
-                    renderNavAuth();
-                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1000);
-                } catch (err) {
-                    showToast(err.message || 'Erro ao fazer login.', true);
-                } finally {
-                    btn.disabled = false;
-                    btn.innerHTML = orig;
-                }
-            });
-        }
-
-        // Cadastro unificado (cria conta no Curso e em public.clientes da Loja)
-        const formAuthRegister = document.getElementById('form-auth-register');
-        if (formAuthRegister) {
-            formAuthRegister.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const btn = formAuthRegister.querySelector('button[type="submit"]');
-                const orig = btn.innerHTML;
-                const fd = new FormData(formAuthRegister);
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando sua conta...';
-                try {
-                    const aluno = await window.CourseBackend.registerStudent({
-                        nome: fd.get('nome'),
-                        cpf: fd.get('cpf'),
-                        telefone: fd.get('telefone'),
-                        email: fd.get('email'),
-                        senha: fd.get('senha')
-                    });
-                    showToast(`Conta criada com sucesso! Redirecionando...`);
-                    closeModal('modal-cadastro');
-                    renderNavAuth();
-                    setTimeout(() => { window.location.href = 'aulas.html'; }, 1200);
-                } catch (err) {
-                    showToast(err.message || 'Erro ao criar conta.', true);
-                } finally {
-                    btn.disabled = false;
-                    btn.innerHTML = orig;
-                }
-            });
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderNavAuth();
-            loadDynamicData();
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('login') === '1') {
-                openAuthModal('login');
-                if (params.get('motivo') === 'inatividade') {
-                    showToast('Sua sessão foi encerrada por 1 hora de inatividade. Faça login novamente.', true);
-                }
-            }
-
-            // Monitor de Inatividade do Aluno na página inicial (1 hora sem atividade)
-            if (window.CourseBackend && window.CourseBackend.startInactivityMonitor) {
-                window.CourseBackend.startInactivityMonitor({
-                    role: 'student',
-                    isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
-                    onLogoutFn: () => {
-                        window.CourseBackend.logoutStudent();
-                        renderNavAuth();
-                        showToast('Sessão encerrada automaticamente por 1 hora de inatividade.', true);
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="public/assets/js/config.js?v=8"></script>
+    <script src="public/assets/js/landing.js?v=8"></script>
 </body>
 
 </html>

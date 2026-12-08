@@ -16,6 +16,11 @@ window.APP_CONFIG = {
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
     MIN_LESSON_SECONDS: 60,
 
+    // Última aula liberada com conteúdo completo (vídeo + apostila atualizados).
+    // Aulas posteriores exibem automaticamente o aviso convidativo de "Em Breve / Atualização".
+    // Para liberar novas aulas no futuro, basta atualizar este ID (ex.: "2-5", "2-6", "3-1" ou null para liberar tudo).
+    LAST_AVAILABLE_LESSON_ID: "2-4",
+
     // Limite de Inatividade e Segurança de Sessão do Aluno:
     // - 1 hora (3600s) sem atividade de tela ou vídeo -> avisa 2 minutos antes (120s) se quer continuar logado
     STUDENT_IDLE_TIMEOUT_SECONDS: 3600,
@@ -123,6 +128,38 @@ window.CourseBackend = {
         return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
     },
 
+    // Máscara progressiva de CPF enquanto o aluno digita (000.000.000-00)
+    formatCpfTyping(rawValue) {
+        let v = String(rawValue || "").replace(/\D/g, "").slice(0, 11);
+        if (v.length > 9) return v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
+        if (v.length > 6) return v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
+        if (v.length > 3) return v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
+        return v;
+    },
+
+    // Escape seguro para prevenção de XSS ao injetar texto dinâmico em templates HTML
+    escapeHtml(str) {
+        return String(str == null ? "" : str).replace(/[&<>"']/g, ch => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        }[ch] || ch));
+    },
+
+    // Formata data por extenso em português no fuso oficial de Manaus (America/Manaus)
+    formatManausDate(dateInput = new Date()) {
+        const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+        if (Number.isNaN(d.getTime())) return "";
+        return d.toLocaleDateString("pt-BR", {
+            timeZone: "America/Manaus",
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+        });
+    },
+
     async gerarHashSenha(senhaPlana) {
         const s = (senhaPlana || "").trim();
         if (!s) return "";
@@ -158,6 +195,7 @@ window.CourseBackend = {
         try {
             localStorage.setItem(this.SESSION_KEY, JSON.stringify(studentObj));
             localStorage.setItem("aluno_cadastrado", "true");
+            localStorage.setItem("tagsinfor_last_act_student", String(Date.now()));
         } catch (e) { }
     },
 
@@ -166,6 +204,7 @@ window.CourseBackend = {
             localStorage.removeItem(this.SESSION_KEY);
             localStorage.removeItem("aluno_cadastrado");
             localStorage.removeItem("tagsinfor_cert_order");
+            localStorage.removeItem("tagsinfor_last_act_student");
         } catch (e) { }
     },
 
@@ -941,6 +980,98 @@ window.CourseBackend = {
         });
     },
 
+    // URL padrão (fallback) da assinatura manuscrita do instrutor no Supabase Storage
+    INSTRUCTOR_SIGNATURE_FALLBACK_URL: "https://ikqtsfpydfyygheixkru.supabase.co/storage/v1/object/public/curso-anexos/institucional/assinatura-instrutor.png",
+
+    // Carrega a URL da assinatura manuscrita do instrutor em public.config_loja (chave = 'curso_assinatura_instrutor')
+    async loadInstructorSignatureUrl() {
+        const fallback = this.INSTRUCTOR_SIGNATURE_FALLBACK_URL;
+        if (!this.isSupabaseConfigured()) return fallback;
+        try {
+            const rows = await this.supabaseSelect(
+                "config_loja",
+                "select=dados&chave=eq.curso_assinatura_instrutor&limit=1"
+            );
+            if (rows && rows.length > 0 && rows[0].dados && typeof rows[0].dados.url === "string" && rows[0].dados.url.trim()) {
+                return rows[0].dados.url.trim();
+            }
+        } catch (e) {
+            console.warn("Aviso ao carregar curso_assinatura_instrutor do Supabase:", e);
+        }
+        return fallback;
+    },
+
+    // Carrega os overrides dinâmicos de aulas, vídeos, textos e anexos salvos pelo Painel Admin
+    // (1 única consulta GET em public.config_loja -> chave = 'curso_aulas_conteudo')
+    async loadCourseLessonsConfig() {
+        if (!this.isSupabaseConfigured()) return null;
+        try {
+            const rows = await this.supabaseSelect(
+                "config_loja",
+                "select=dados,updated_at&chave=eq.curso_aulas_conteudo&limit=1"
+            );
+            if (rows && rows.length > 0 && rows[0].dados && typeof rows[0].dados === "object") {
+                return rows[0].dados;
+            }
+        } catch (e) {
+            console.warn("Aviso ao carregar curso_aulas_conteudo do Supabase:", e);
+        }
+        return null;
+    },
+
+    // Publica automaticamente o catálogo base original das 46 aulas do curso no Supabase
+    // (chave = 'curso_catalogo_base') para que o Painel Admin já exiba títulos, vídeos e textos pré-preenchidos.
+    // Usa hash em localStorage para reenviar apenas quando o catálogo padrão mudar.
+    async publishCourseBaseCatalog(aulasMap) {
+        if (!this.isSupabaseConfigured() || !aulasMap || typeof aulasMap !== "object") return false;
+
+        const HASH_KEY = "tagsinfor_base_catalog_hash";
+        const serialized = JSON.stringify(aulasMap);
+        let h = 2166136261;
+        for (let i = 0; i < serialized.length; i++) {
+            h ^= serialized.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        const catalogHash = `v1_${Object.keys(aulasMap).length}_${serialized.length}_${(h >>> 0).toString(16)}`;
+
+        try {
+            if (localStorage.getItem(HASH_KEY) === catalogHash) {
+                return true;
+            }
+        } catch (e) {}
+
+        const baseUrl = this.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        const nowIso = new Date().toISOString();
+
+        try {
+            const resp = await fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+                method: "POST",
+                headers: {
+                    "apikey": key,
+                    "Authorization": `Bearer ${key}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "resolution=merge-duplicates,return=minimal"
+                },
+                body: JSON.stringify({
+                    chave: "curso_catalogo_base",
+                    updated_at: nowIso,
+                    dados: {
+                        updated_at: nowIso,
+                        aulas: aulasMap
+                    }
+                })
+            });
+            if (resp.ok) {
+                try { localStorage.setItem(HASH_KEY, catalogHash); } catch (e) {}
+                return true;
+            }
+        } catch (e) {
+            console.warn("Aviso ao publicar curso_catalogo_base no Supabase:", e);
+        }
+        return false;
+    },
+
     // Carrega Avisos, Depoimentos aprovados e FAQs respondidos (com suporte instantâneo via config_loja + tabelas curso_*)
     async loadLandingData() {
         if (this.isSupabaseConfigured()) {
@@ -1076,14 +1207,85 @@ window.CourseBackend = {
     },
 
     // =========================================================================
-    // GERENCIADOR DE INATIVIDADE E AUTO-LOGOUT COM AVISO PRÉVIO (ALUNO 1H / ADMIN 30M)
-    // - Monitora atividade na tela (mouse, teclado, toque, rolagem) E atividade de vídeo/iframe
+    // REGISTRO DE AVALIAÇÕES EAD (NOTAS DE QUIZ E PESQUISA CSAT 1 A 5 ESTRELAS)
+    // Grava em public.curso_avaliacoes + fallback garantido em public.config_loja
+    // (chave: "curso_eval_<timestamp>") para alimentar o Painel de KPIs do Admin
+    // =========================================================================
+    async saveCourseEvaluation(evalData) {
+        if (!this.isSupabaseConfigured() || !evalData) return false;
+        const st = this.getCurrentStudent() || {};
+        const cleanCpf = String(evalData.aluno_cpf || st.cpf || "").replace(/\D/g, "");
+        const cleanEmail = String(evalData.aluno_email || st.email || "").trim().toLowerCase();
+        const alunoNome = this.formatProperName(evalData.aluno_nome || st.nome || "Aluno");
+        const nowIso = new Date().toISOString();
+
+        const record = {
+            tipo: String(evalData.tipo || "quiz").toLowerCase(),
+            modulo: Number(evalData.modulo) || 1,
+            aula_id: String(evalData.aula_id || ""),
+            nota: (evalData.nota !== undefined && evalData.nota !== null) ? Number(evalData.nota) : null,
+            quiz_nota: (evalData.quiz_nota !== undefined && evalData.quiz_nota !== null) ? Number(evalData.quiz_nota) : null,
+            comentario: evalData.comentario ? String(evalData.comentario).trim() : null,
+            aluno_cpf: cleanCpf || null,
+            aluno_email: cleanEmail || null,
+            aluno_nome: alunoNome || null,
+            created_at: nowIso
+        };
+
+        // 1. Tenta gravar diretamente na tabela dedicada public.curso_avaliacoes
+        this.supabaseInsert("curso_avaliacoes", {
+            tipo: record.tipo,
+            modulo: record.modulo,
+            aula_id: record.aula_id,
+            nota: record.nota,
+            quiz_nota: record.quiz_nota,
+            comentario: record.comentario,
+            aluno_cpf: record.aluno_cpf,
+            aluno_email: record.aluno_email,
+            aluno_nome: record.aluno_nome
+        }).catch(() => {});
+
+        // 2. Fallback garantido em public.config_loja (chave = curso_eval_<timestamp>)
+        const baseUrl = this.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        const uniqueSuffix = `${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        try {
+            const resp = await fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+                method: "POST",
+                headers: {
+                    "apikey": key,
+                    "Authorization": `Bearer ${key}`,
+                    "Content-Type": "application/json",
+                    "Prefer": "resolution=merge-duplicates,return=minimal"
+                },
+                body: JSON.stringify({
+                    chave: `curso_eval_${uniqueSuffix}`,
+                    updated_at: nowIso,
+                    dados: record
+                })
+            });
+            return resp.ok;
+        } catch (e) {
+            console.warn("Aviso ao registrar avaliação EAD:", e);
+            return false;
+        }
+    },
+
+    // =========================================================================
+    // GERENCIADOR DE INATIVIDADE E AUTO-LOGOUT COM AVISO PRÉVIO (ALUNO 1H)
+    // - Monitora atividade real na tela (clique, teclado, toque, rolagem, movimento real do mouse)
+    //   E reprodução real de vídeo (YouTube postMessage / HTML5 <video>)
+    // - Preserva o timestamp entre recarregamentos/abas fechadas (se voltou após >1h, desloga na hora!)
     // - Antes de expirar, exibe modal perguntando se o usuário deseja continuar logado
     // - Se não confirmar dentro do tempo de aviso, salva o progresso e desloga do navegador
     // =========================================================================
     _inactivityTimerId: null,
     _lastActivityTimestamp: Date.now(),
     _warningModalOpen: false,
+    _logoutInProgress: false,
+    _ytIsPlaying: false,
+    _ytLastInfoTs: 0,
+    _ytLastCurrentTime: -1,
 
     startInactivityMonitor({
         role = "student",
@@ -1100,20 +1302,68 @@ window.CourseBackend = {
         }
 
         const cfg = window.APP_CONFIG || {};
-        const maxIdleSec = timeoutSeconds || (role === "admin"
-            ? (Number(cfg.ADMIN_IDLE_TIMEOUT_SECONDS) || 1800)
-            : (Number(cfg.STUDENT_IDLE_TIMEOUT_SECONDS) || 3600));
+        const maxIdleSec = timeoutSeconds || (Number(cfg.STUDENT_IDLE_TIMEOUT_SECONDS) || 3600);
         const warnSec = Math.min(
             warningSeconds || Number(cfg.IDLE_WARNING_SECONDS) || 120,
             Math.max(15, Math.floor(maxIdleSec / 3))
         );
 
-        const storageKey = role === "admin" ? "tagsinfor_last_act_admin" : "tagsinfor_last_act_student";
-        this._lastActivityTimestamp = Date.now();
+        const storageKey = "tagsinfor_last_act_student";
         this._warningModalOpen = false;
-        try { localStorage.setItem(storageKey, String(this._lastActivityTimestamp)); } catch (e) {}
+        this._logoutInProgress = false;
+        this._ytIsPlaying = false;
+        this._ytLastInfoTs = 0;
+        this._ytLastCurrentTime = -1;
+
+        const isLoggedInNow = () => {
+            return typeof isSessionActiveFn === "function"
+                ? Boolean(isSessionActiveFn())
+                : Boolean(this.getCurrentStudent());
+        };
+
+        const executeLogout = async (fromTimeout = true) => {
+            if (this._logoutInProgress) return;
+            this._logoutInProgress = true;
+            this._hideInactivityWarningModal();
+            if (this._inactivityTimerId) {
+                clearInterval(this._inactivityTimerId);
+                this._inactivityTimerId = null;
+            }
+            try { localStorage.removeItem(storageKey); } catch (e) {}
+            try {
+                if (typeof onBeforeLogoutFn === "function") {
+                    await onBeforeLogoutFn();
+                }
+            } catch (e) {}
+
+            if (typeof onLogoutFn === "function") {
+                onLogoutFn();
+            } else {
+                this.logoutStudent();
+                window.location.href = fromTimeout ? "index.html?login=1&motivo=inatividade" : "index.html?login=1";
+            }
+        };
+
+        // 1. Ao carregar a página, verifica se a sessão salva já passou de 1 hora (ex.: aba ficou fechada ou PC dormiu)
+        let storedInitialTs = 0;
+        try { storedInitialTs = Number(localStorage.getItem(storageKey) || 0); } catch (e) {}
+
+        if (isLoggedInNow() && storedInitialTs > 0) {
+            const elapsedOnLoad = Math.floor((Date.now() - storedInitialTs) / 1000);
+            if (elapsedOnLoad >= maxIdleSec) {
+                executeLogout(true);
+                return;
+            }
+            this._lastActivityTimestamp = storedInitialTs;
+        } else {
+            this._lastActivityTimestamp = Date.now();
+            if (isLoggedInNow()) {
+                try { localStorage.setItem(storageKey, String(this._lastActivityTimestamp)); } catch (e) {}
+            }
+        }
 
         const registerUserActivity = (forceResetModal = false) => {
+            if (!isLoggedInNow() || this._logoutInProgress) return;
             // Enquanto o modal de aviso estiver aberto, só reseta se o usuário clicar em "Continuar Logado"
             if (this._warningModalOpen && !forceResetModal) return;
             this._lastActivityTimestamp = Date.now();
@@ -1123,51 +1373,74 @@ window.CourseBackend = {
             }
         };
 
-        // Eventos de interação na tela
-        const activityEvents = ["mousedown", "mousemove", "keydown", "scroll", "touchstart", "click", "wheel"];
+        // Eventos reais de interação na tela (remove falso-positivo de foco preso em iframe)
         if (!this._boundActivityHandler) {
             let lastThrottle = 0;
-            this._boundActivityHandler = () => {
+            let lastMouseX = -1;
+            let lastMouseY = -1;
+
+            this._boundActivityHandler = (evt) => {
+                if (evt && evt.type === "mousemove") {
+                    const dx = Math.abs((evt.clientX || 0) - lastMouseX);
+                    const dy = Math.abs((evt.clientY || 0) - lastMouseY);
+                    if (lastMouseX >= 0 && dx < 15 && dy < 15) return;
+                    lastMouseX = evt.clientX || 0;
+                    lastMouseY = evt.clientY || 0;
+                }
                 const now = Date.now();
                 if (now - lastThrottle > 2000) {
                     lastThrottle = now;
                     registerUserActivity(false);
                 }
             };
-            activityEvents.forEach(evt => {
-                window.addEventListener(evt, this._boundActivityHandler, { passive: true });
+
+            ["mousedown", "mousemove", "keydown", "scroll", "touchstart", "click", "wheel"].forEach(evtName => {
+                window.addEventListener(evtName, this._boundActivityHandler, { passive: true });
             });
         }
 
-        // Recebe eventos do player do YouTube (postMessage) quando o vídeo está reproduzindo
+        // Recebe eventos reais do player do YouTube (postMessage) para saber se o vídeo está REALMENTE tocando
         if (!this._boundYtMessageHandler) {
             this._boundYtMessageHandler = (event) => {
                 try {
                     if (!event.origin || (!event.origin.includes("youtube.com") && !event.origin.includes("youtu.be"))) return;
                     const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
-                    // playerState === 1 significa vídeo em reprodução ativa no YouTube
-                    if (data && data.event === "infoDelivery" && data.info && data.info.playerState === 1) {
-                        this._ytPlayingTimestamp = Date.now();
-                        registerUserActivity(false);
+                    if (!data || data.event !== "infoDelivery" || !data.info) return;
+
+                    if (typeof data.info.playerState === "number") {
+                        if (data.info.playerState === 1) {
+                            this._ytIsPlaying = true;
+                            this._ytLastInfoTs = Date.now();
+                            registerUserActivity(false);
+                        } else if (data.info.playerState === 0 || data.info.playerState === 2 || data.info.playerState === 5 || data.info.playerState === -1) {
+                            this._ytIsPlaying = false;
+                        }
+                    }
+
+                    // Quando o vídeo está reproduzindo, currentTime avança continuamente
+                    if (typeof data.info.currentTime === "number") {
+                        if (this._ytLastCurrentTime >= 0 && data.info.currentTime > this._ytLastCurrentTime + 0.15) {
+                            this._ytIsPlaying = true;
+                            this._ytLastInfoTs = Date.now();
+                            registerUserActivity(false);
+                        }
+                        this._ytLastCurrentTime = data.info.currentTime;
                     }
                 } catch (e) {}
             };
             window.addEventListener("message", this._boundYtMessageHandler);
         }
 
-        // Verifica a cada 1 segundo o tempo parado
-        this._inactivityTimerId = setInterval(async () => {
-            // 1. Verifica se o usuário continua logado
-            const loggedIn = typeof isSessionActiveFn === "function"
-                ? isSessionActiveFn()
-                : (role === "admin" ? Boolean(this.getCurrentAdmin()) : Boolean(this.getCurrentStudent()));
+        const checkInactivityTick = async () => {
+            if (this._logoutInProgress) return;
 
-            if (!loggedIn) {
+            // 1. Verifica se o usuário continua logado
+            if (!isLoggedInNow()) {
                 this._hideInactivityWarningModal();
                 return;
             }
 
-            // 2. Sincroniza atividade entre abas do mesmo navegador
+            // 2. Sincroniza atividade entre abas do mesmo navegador (sem deixar timestamp zerado sobrescrever)
             try {
                 const storedTs = Number(localStorage.getItem(storageKey) || 0);
                 if (storedTs > this._lastActivityTimestamp) {
@@ -1175,53 +1448,36 @@ window.CourseBackend = {
                     if (this._warningModalOpen) {
                         this._hideInactivityWarningModal();
                     }
+                } else if (storedTs === 0) {
+                    localStorage.setItem(storageKey, String(this._lastActivityTimestamp));
                 }
             } catch (e) {}
 
-            // 3. Verifica se há vídeo em reprodução ou foco ativo no player de vídeo
-            const activeEl = document.activeElement;
-            const isVideoFocused = Boolean(
-                activeEl &&
-                activeEl.tagName === "IFRAME" &&
+            // 3. Verifica SOMENTE reprodução real de vídeo (YouTube tocando ativamente ou <video> HTML5 tocando)
+            const isYtActivelyPlaying = Boolean(
+                this._ytIsPlaying &&
                 !document.hidden &&
-                document.hasFocus()
-            );
-            const isYtRecentlyPlaying = Boolean(
-                this._ytPlayingTimestamp && (Date.now() - this._ytPlayingTimestamp < 15000)
+                this._ytLastInfoTs > 0 &&
+                (Date.now() - this._ytLastInfoTs < 20000)
             );
             const extraActive = typeof isExtraActivityActiveFn === "function"
                 ? Boolean(isExtraActivityActiveFn())
                 : false;
 
-            if ((isVideoFocused || isYtRecentlyPlaying || extraActive) && !this._warningModalOpen) {
+            if ((isYtActivelyPlaying || extraActive) && !this._warningModalOpen) {
                 registerUserActivity(false);
             }
 
             const elapsedSeconds = Math.floor((Date.now() - this._lastActivityTimestamp) / 1000);
             const remainingSeconds = maxIdleSec - elapsedSeconds;
 
-            // 4. Se esgotou o tempo total -> executa logout automático com segurança
+            // 4. Se esgotou o tempo total (1 hora aluno / 30 min admin) -> executa logout automático com segurança
             if (remainingSeconds <= 0) {
-                this._hideInactivityWarningModal();
-                try {
-                    if (typeof onBeforeLogoutFn === "function") {
-                        await onBeforeLogoutFn();
-                    }
-                } catch (e) {}
-
-                if (typeof onLogoutFn === "function") {
-                    onLogoutFn();
-                } else if (role === "admin") {
-                    this.logoutAdmin();
-                    window.location.reload();
-                } else {
-                    this.logoutStudent();
-                    window.location.href = "index.html?login=1&motivo=inatividade";
-                }
+                await executeLogout(true);
                 return;
             }
 
-            // 5. Se entrou na janela de aviso prévio (ex.: faltam 2 minutos) -> exibe modal perguntando se quer continuar logado
+            // 5. Se entrou na janela de aviso prévio (faltam 2 minutos) -> exibe modal perguntando se quer continuar logado
             if (remainingSeconds <= warnSec) {
                 this._showInactivityWarningModal({
                     role,
@@ -1231,25 +1487,28 @@ window.CourseBackend = {
                         registerUserActivity(true);
                     },
                     onLogoutNow: async () => {
-                        this._hideInactivityWarningModal();
-                        try {
-                            if (typeof onBeforeLogoutFn === "function") {
-                                await onBeforeLogoutFn();
-                            }
-                        } catch (e) {}
-                        if (typeof onLogoutFn === "function") {
-                            onLogoutFn();
-                        } else if (role === "admin") {
-                            this.logoutAdmin();
-                            window.location.reload();
-                        } else {
-                            this.logoutStudent();
-                            window.location.href = "index.html?login=1";
-                        }
+                        await executeLogout(false);
                     }
                 });
             }
-        }, 1000);
+        };
+
+        // Reavalia imediatamente quando o aluno volta para a aba/janela (combate throttle de abas em segundo plano)
+        if (this._boundVisibilityHandler) {
+            document.removeEventListener("visibilitychange", this._boundVisibilityHandler);
+            window.removeEventListener("focus", this._boundVisibilityHandler);
+        }
+        this._boundVisibilityHandler = () => {
+            if (!document.hidden) {
+                checkInactivityTick();
+            }
+        };
+        document.addEventListener("visibilitychange", this._boundVisibilityHandler);
+        window.addEventListener("focus", this._boundVisibilityHandler);
+
+        // Executa verificação imediata e depois a cada 1 segundo
+        checkInactivityTick();
+        this._inactivityTimerId = setInterval(checkInactivityTick, 1000);
     },
 
     _showInactivityWarningModal({ role, remainingSeconds, maxIdleMinutes, onContinue, onLogoutNow }) {
@@ -1276,9 +1535,7 @@ window.CourseBackend = {
                 "font-family:'Inter','Montserrat',sans-serif"
             ].join(";");
 
-            const roleLabel = role === "admin"
-                ? `Painel Administrativo (${maxIdleMinutes} min sem atividade)`
-                : `Sala de Aula (${maxIdleMinutes} min sem atividade de vídeo ou tela)`;
+            const roleLabel = `Sala de Aula (${maxIdleMinutes} min sem atividade de vídeo ou tela)`;
 
             modalEl.innerHTML = `
                 <div style="background:#1e293b; border:1.5px solid #f59e0b; border-radius:16px; max-width:440px; width:100%; padding:28px 24px; text-align:center; color:#f8fafc; box-shadow:0 25px 60px rgba(0,0,0,0.7);">
@@ -1328,3 +1585,100 @@ window.CourseBackend = {
         }
     }
 };
+
+// =========================================================================
+// MODAIS LEGAIS PADRONIZADOS — POLÍTICA DE PRIVACIDADE (LGPD) & TERMOS DE USO
+// Disponível globalmente em index.html, aulas.html, avancado.html e validar.html
+// =========================================================================
+window.openLegalModal = function (tipo = "lgpd") {
+    let overlay = document.getElementById("tagsinfor-legal-modal");
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "tagsinfor-legal-modal";
+        overlay.style.cssText = [
+            "position:fixed",
+            "inset:0",
+            "background:rgba(2,6,23,0.85)",
+            "backdrop-filter:blur(6px)",
+            "z-index:100000",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "padding:20px",
+            "font-family:'Inter',sans-serif"
+        ].join(";");
+        overlay.addEventListener("click", (e) => {
+            if (e.target === overlay) window.closeLegalModal();
+        });
+        document.body.appendChild(overlay);
+    }
+
+    const isLgpd = tipo !== "termos";
+    const wppNum = (window.APP_CONFIG && window.APP_CONFIG.WHATSAPP_NUMBER) || "5592994901349";
+    const adminEmail = (window.APP_CONFIG && window.APP_CONFIG.ADMIN_EMAIL) || "rmc.tec.cia@gmail.com";
+
+    const titleHtml = isLgpd
+        ? '<i class="fa-solid fa-shield-halved" style="color:#34d399;"></i> Política de Privacidade (LGPD)'
+        : '<i class="fa-solid fa-file-contract" style="color:#818cf8;"></i> Termos de Uso &amp; Certificação';
+
+    const bodyHtml = isLgpd
+        ? `
+            <p style="margin-bottom:12px;">A <strong>TagsInfor</strong> respeita a sua privacidade e trata os seus dados pessoais em conformidade com a <strong>Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018)</strong>.</p>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">1. Quais dados coletamos e por quê?</h4>
+            <ul style="padding-left:18px; margin-bottom:12px; display:flex; flex-direction:column; gap:6px;">
+                <li><strong>Nome Completo e CPF:</strong> utilizados exclusivamente para identificar sua conta de aluno, emitir seu Certificado Oficial de Conclusão (amparado pela <strong>LDB — Lei nº 9.394/1996</strong>) e permitir a validação pública de autenticidade por QR Code ou CPF (com exibição mascarada para terceiros).</li>
+                <li><strong>E-mail e WhatsApp:</strong> utilizados para acesso à plataforma, sincronização da Conta Única entre a <strong>Plataforma de Cursos</strong> e a <strong>Loja TagsInfor</strong>, envio do certificado e suporte ao aluno.</li>
+                <li><strong>Progresso de Estudo e Avaliações:</strong> registramos aulas concluídas, tempo de estudo, notas em atividades de fixação e avaliações de satisfação apenas para melhorar o ensino e comprovar o cumprimento da carga horária.</li>
+            </ul>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">2. Compartilhamento e Segurança</h4>
+            <p style="margin-bottom:12px;">Seus dados <strong>nunca são vendidos</strong> a terceiros. Pagamentos opcionais de certificados são processados de forma segura diretamente pelo <strong>Mercado Pago</strong>, sem armazenarmos dados de cartão de crédito.</p>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">3. Seus Direitos e Exclusão de Dados</h4>
+            <p style="margin-bottom:4px;">Você pode solicitar a consulta, correção ou exclusão definitiva dos seus dados a qualquer momento pelo WhatsApp <a href="https://wa.me/${wppNum}" target="_blank" rel="noopener noreferrer" style="color:#34d399; font-weight:600;">(92) 99490-1349</a> ou pelo e-mail <a href="mailto:${adminEmail}" style="color:#818cf8; font-weight:600;">${adminEmail}</a>.</p>
+        `
+        : `
+            <p style="margin-bottom:12px;">Ao utilizar a plataforma de ensino <strong>TagsInfor</strong>, você concorda com os seguintes termos transparentes de acesso e certificação:</p>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">1. Acesso 100% Gratuito às Aulas</h4>
+            <p style="margin-bottom:12px;">Todo o conteúdo das videoaulas, apostilas digitais, materiais de apoio e atividades de fixação do Curso de Informática Básica é <strong>100% gratuito</strong>. O aluno pode estudar no seu próprio ritmo sem nenhuma mensalidade.</p>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">2. Emissão Opcional de Certificado Oficial</h4>
+            <ul style="padding-left:18px; margin-bottom:12px; display:flex; flex-direction:column; gap:6px;">
+                <li>A solicitação do Certificado Oficial de Conclusão (<strong>20 horas</strong>, <strong>40 horas</strong> ou <strong>75 horas</strong>) é totalmente <strong>opcional</strong>, sujeita a uma taxa administrativa única por certificado escolhido.</li>
+                <li>Para liberação do certificado, é obrigatório cumprir as aulas e atividades de fixação correspondentes à carga horária escolhida (aproveitamento recomendado &ge; 70% nos quizzes) e ter o pagamento confirmado.</li>
+                <li>Os certificados são emitidos como <strong>Curso Livre de Qualificação Profissional</strong>, amparados pela <strong>Lei nº 9.394/1996 (LDB)</strong> e Decreto nº 5.154/2004, com código único e validação pública 24h em <a href="validar.html" style="color:#818cf8; font-weight:600;">validar.html</a>.</li>
+            </ul>
+            <h4 style="color:#f8fafc; margin:14px 0 6px; font-size:14.5px;">3. Uso Adequado e Propriedade Intelectual</h4>
+            <p style="margin-bottom:4px;">Os vídeos, apostilas e materiais disponibilizados na sala de aula são de uso pessoal do aluno para fins de estudo, sendo proibida a revenda ou redistribuição não autorizada.</p>
+        `;
+
+    overlay.innerHTML = `
+        <div role="dialog" aria-modal="true" style="background:#0f172a; border:1px solid rgba(99,102,241,0.45); border-radius:16px; max-width:640px; width:100%; max-height:86vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 25px 60px rgba(0,0,0,0.75); color:#cbd5e1;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:18px 22px; background:#1e293b; border-bottom:1px solid rgba(255,255,255,0.08);">
+                <h3 style="margin:0; font-size:17px; color:#f8fafc; display:flex; align-items:center; gap:10px;">${titleHtml}</h3>
+                <button type="button" onclick="window.closeLegalModal()" aria-label="Fechar" style="width:34px; height:34px; border-radius:8px; border:1px solid rgba(255,255,255,0.14); background:rgba(15,23,42,0.8); color:#f8fafc; font-size:16px; cursor:pointer;">&times;</button>
+            </div>
+            <div style="padding:22px; overflow-y:auto; font-size:13.5px; line-height:1.65;">
+                ${bodyHtml}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:14px 22px; background:#1e293b; border-top:1px solid rgba(255,255,255,0.08);">
+                <div style="display:flex; gap:12px; font-size:12.5px;">
+                    <a href="javascript:void(0)" onclick="window.openLegalModal('${isLgpd ? "termos" : "lgpd"}')" style="color:#818cf8; text-decoration:none; font-weight:600;">
+                        ${isLgpd ? "Ver Termos de Uso & Certificação" : "Ver Política de Privacidade (LGPD)"}
+                    </a>
+                    <a href="validar.html" style="color:#34d399; text-decoration:none; font-weight:600;">Validar Certificado</a>
+                </div>
+                <button type="button" onclick="window.closeLegalModal()" style="padding:9px 20px; border-radius:8px; border:none; background:#6366f1; color:#fff; font-weight:700; font-size:13px; cursor:pointer;">Entendi</button>
+            </div>
+        </div>
+    `;
+    overlay.style.display = "flex";
+};
+
+window.closeLegalModal = function () {
+    const overlay = document.getElementById("tagsinfor-legal-modal");
+    if (overlay) overlay.remove();
+};
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        window.closeLegalModal();
+    }
+});

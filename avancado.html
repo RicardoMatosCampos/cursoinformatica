@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="public/assets/css/style.css">
+    <link rel="stylesheet" href="public/assets/css/style.css?v=8">
     <!-- Styles from style.css are used instead of inline embedded styles -->
 </head>
 <body>
@@ -105,7 +105,7 @@
                             Identificamos sua conta da <strong>Loja / Plataforma TagsInfor</strong>, mas ainda não consta um pagamento confirmado para o <strong>Curso Avançado</strong> vinculado ao seu CPF ou E-mail.
                         </p>
                         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-                            <a href="curso-basico.html" class="btn btn-primary">
+                            <a href="aulas.html" class="btn btn-primary">
                                 <i class="fa-solid fa-graduation-cap"></i> Ir para o Curso Básico (Gratuito)
                             </a>
                             <a href="index.html" class="btn btn-secondary">
@@ -138,80 +138,19 @@
                 <!-- Footer do Aluno -->
                 <footer class="student-footer course-footer">
                     <p>&copy; 2026 TagsInfor - Ensino de Qualidade.</p>
+                    <div class="student-footer-links">
+                        <a href="javascript:void(0)" onclick="window.openLegalModal('lgpd')">Política de Privacidade (LGPD)</a>
+                        <span>|</span>
+                        <a href="javascript:void(0)" onclick="window.openLegalModal('termos')">Termos de Uso &amp; Certificação</a>
+                        <span>|</span>
+                        <a href="validar.html">Validar Certificado</a>
+                    </div>
                 </footer>
             </div>
         </main>
     </div>
 
-    <script src="public/assets/js/config.js"></script>
-    <script>
-        const mobileToggle = document.getElementById('mobile-toggle');
-        const sidebar = document.getElementById('sidebar');
-        const overlay = document.getElementById('sidebar-overlay');
-
-        function openSidebar() {
-            sidebar.classList.add('open');
-            overlay.classList.add('show');
-        }
-        function closeSidebar() {
-            sidebar.classList.remove('open');
-            overlay.classList.remove('show');
-        }
-
-        mobileToggle.addEventListener('click', () => {
-            sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
-        });
-        overlay.addEventListener('click', closeSidebar);
-
-        // Verifica se o cliente/aluno está logado e se pagou o Curso Avançado na Loja
-        document.addEventListener('DOMContentLoaded', async () => {
-            const student = window.CourseBackend.getCurrentStudent();
-            if (!student) {
-                window.location.href = 'index.html?login=1';
-                return;
-            }
-
-            const nameEl = document.getElementById('adv-student-name');
-            if (nameEl && student.nome) {
-                nameEl.innerHTML = `<i class="fa-solid fa-circle-user"></i> ${student.nome.split(' ')[0]}`;
-            }
-
-            const btnLogout = document.getElementById('btn-logout-adv');
-            if (btnLogout) {
-                btnLogout.addEventListener('click', () => {
-                    window.CourseBackend.logoutStudent();
-                    window.location.href = 'index.html';
-                });
-            }
-
-            const access = await window.CourseBackend.checkCourseAccess();
-            const viewLesson = document.getElementById('view-lesson');
-            const viewLocked = document.getElementById('view-locked-course');
-
-            if (access.acesso_avancado) {
-                viewLocked.style.display = 'none';
-                viewLesson.classList.add('view-section-visible');
-            } else {
-                viewLesson.classList.remove('view-section-visible');
-                viewLocked.style.display = 'block';
-                const welcomeTitle = document.getElementById('locked-welcome-title');
-                if (welcomeTitle && student.nome) {
-                    welcomeTitle.textContent = `Olá, ${student.nome.split(' ')[0]}! Acesso Exclusivo para Alunos Matriculados`;
-                }
-            }
-
-            // Monitor de Inatividade do Aluno (1 hora sem atividade de vídeo ou tela -> avisa 2 min antes)
-            if (window.CourseBackend && window.CourseBackend.startInactivityMonitor) {
-                window.CourseBackend.startInactivityMonitor({
-                    role: 'student',
-                    isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
-                    onLogoutFn: () => {
-                        window.CourseBackend.logoutStudent();
-                        window.location.href = 'index.html?login=1&motivo=inatividade';
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="public/assets/js/config.js?v=8"></script>
+    <script src="public/assets/js/avancado.js?v=8"></script>
 </body>
 </html>

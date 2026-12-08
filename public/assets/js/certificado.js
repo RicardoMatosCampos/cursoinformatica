@@ -18,38 +18,26 @@ document.addEventListener('DOMContentLoaded', () => {
         ]
     };
 
-    // Formata nomes em CAIXA ALTA ("RONALDO MATOS CAMPOS") para Title Case ("Ronaldo Matos Campos")
-    // pois a fonte cursiva Great Vibes foi desenhada para iniciais maiúsculas e restante minúsculas!
-    function formatarNomeCursivoElegante(nomeRaw) {
-        const limpo = String(nomeRaw || '').trim().replace(/\s+/g, ' ');
-        if (!limpo) return '';
-        const preposicoes = new Set(['de', 'da', 'do', 'das', 'dos', 'e']);
-        return limpo
-            .toLowerCase()
-            .split(' ')
-            .map((palavra, idx) => {
-                if (idx > 0 && preposicoes.has(palavra)) return palavra;
-                return palavra.charAt(0).toUpperCase() + palavra.slice(1);
-            })
-            .join(' ');
-    }
+    // Helpers centralizados em config.js (CourseBackend) com fallback seguro
+    const formatarNomeCursivoElegante = (nomeRaw) =>
+        window.CourseBackend && window.CourseBackend.formatProperName
+            ? window.CourseBackend.formatProperName(nomeRaw)
+            : String(nomeRaw || '').trim();
 
-    // Formata CPF para 000.000.000-00
-    function formatarCpf(cpfRaw) {
-        const d = String(cpfRaw || '').replace(/\D/g, '');
-        if (d.length !== 11) return String(cpfRaw || '').trim();
-        return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9, 11)}`;
-    }
+    const formatarCpf = (cpfRaw) =>
+        window.CourseBackend && window.CourseBackend.formatCpfMask
+            ? window.CourseBackend.formatCpfMask(cpfRaw)
+            : String(cpfRaw || '').trim();
 
-    // Formata a data atual sempre no fuso de Manaus (America/Manaus, UTC-4)
-    function obterDataManausFormatada(dateObj = new Date()) {
-        return dateObj.toLocaleDateString('pt-BR', {
-            timeZone: 'America/Manaus',
-            day: '2-digit',
-            month: 'long',
-            year: 'numeric'
-        });
-    }
+    const obterDataManausFormatada = (dateObj = new Date()) =>
+        window.CourseBackend && window.CourseBackend.formatManausDate
+            ? window.CourseBackend.formatManausDate(dateObj)
+            : dateObj.toLocaleDateString('pt-BR', {
+                timeZone: 'America/Manaus',
+                day: '2-digit',
+                month: 'long',
+                year: 'numeric'
+            });
 
     function espelharCampo(idInput, idsAlvos, transformFn = null) {
         const input = document.getElementById(idInput);
@@ -136,6 +124,46 @@ document.addEventListener('DOMContentLoaded', () => {
         gerarQRCode();
     }
 
+    const ASSINATURA_FALLBACK_URL =
+        (window.CourseBackend && window.CourseBackend.INSTRUCTOR_SIGNATURE_FALLBACK_URL) ||
+        'https://ikqtsfpydfyygheixkru.supabase.co/storage/v1/object/public/curso-anexos/institucional/assinatura-instrutor.png';
+
+    let assinaturaEspecificaAplicada = false;
+
+    function aplicarAssinaturaInstrutor(url) {
+        const imgEl = document.getElementById('out-instrutor-ass-img');
+        if (!imgEl) return;
+        const targetUrl = String(url || '').trim() || ASSINATURA_FALLBACK_URL;
+        imgEl.crossOrigin = 'anonymous';
+        imgEl.style.display = 'block';
+        imgEl.onerror = () => {
+            if (imgEl.src !== ASSINATURA_FALLBACK_URL) {
+                imgEl.onerror = () => {
+                    imgEl.style.display = 'none';
+                };
+                imgEl.crossOrigin = 'anonymous';
+                imgEl.src = ASSINATURA_FALLBACK_URL;
+            } else {
+                imgEl.style.display = 'none';
+            }
+        };
+        if (imgEl.src !== targetUrl) {
+            imgEl.src = targetUrl;
+        }
+    }
+
+    async function carregarAssinaturaInstrutorSupabase() {
+        if (assinaturaEspecificaAplicada) return;
+        if (window.CourseBackend && typeof window.CourseBackend.loadInstructorSignatureUrl === 'function') {
+            const url = await window.CourseBackend.loadInstructorSignatureUrl();
+            if (!assinaturaEspecificaAplicada) {
+                aplicarAssinaturaInstrutor(url || ASSINATURA_FALLBACK_URL);
+            }
+        } else {
+            aplicarAssinaturaInstrutor(ASSINATURA_FALLBACK_URL);
+        }
+    }
+
     // Preenche o certificado do aluno a partir do registro autenticado no Supabase
     window.preencherCertificadoComDados = (dados) => {
         if (!dados) return;
@@ -174,6 +202,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (dados.observacoes_verso) {
             setField('in-observacoes-verso', dados.observacoes_verso);
+        }
+
+        if (typeof dados.assinatura_instrutor_url === 'string' && dados.assinatura_instrutor_url.trim()) {
+            assinaturaEspecificaAplicada = true;
+            aplicarAssinaturaInstrutor(dados.assinatura_instrutor_url.trim());
         }
 
         gerarQRCode();
@@ -220,6 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (infoTopo) {
                     infoTopo.textContent = `Aluno(a): ${certDb.nome} • Carga Horária: ${certDb.carga_horaria} • Código: ${certDb.codigo}`;
                 }
+                await carregarAssinaturaInstrutorSupabase();
                 return;
             }
         }
@@ -239,7 +273,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 infoTopo.textContent = `Aluno(a): ${dadosUrl.nome} • Carga Horária: ${dadosUrl.carga_horaria} • Código: ${dadosUrl.codigo}`;
             }
         }
+
+        await carregarAssinaturaInstrutorSupabase();
     }
 
     initStudentCertificateView();
+
+    // Monitor de Inatividade (1 hora) caso o aluno esteja logado enquanto visualiza o certificado
+    if (window.CourseBackend && window.CourseBackend.startInactivityMonitor) {
+        window.CourseBackend.startInactivityMonitor({
+            role: 'student',
+            isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent()),
+            onLogoutFn: () => {
+                window.CourseBackend.logoutStudent();
+            }
+        });
+    }
 });

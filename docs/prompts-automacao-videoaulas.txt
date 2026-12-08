@@ -1,0 +1,80 @@
+================================================================================
+PROMPTS - AUTOMACAO DE VIDEOAULAS NARRADAS (GEMINI + GAMMA APP + ELEVENLABS)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. PROMPT MESTRE - PARA CRIAR A NOVA PLATAFORMA WEB (SAAS DE VIDEOAULAS NARRADAS)
+(Copie e cole este prompt quando abrir um novo projeto/conversa para construir
+a nova plataforma)
+--------------------------------------------------------------------------------
+
+Quero criar uma Plataforma Web (SaaS) de criação automática de Videoaulas Narradas com IA, preparada tanto para uso próprio quanto para disponibilizar/vender assinaturas e créditos para outros professores e criadores de cursos.
+
+A plataforma deve oferecer DOIS MODOS de criação de vídeo:
+
+MODO 1 — Geração 100% Automática (Sem ferramentas externas):
+- O usuário cola o texto/conteúdo da aula (ou escolhe um tema), seleciona o estilo visual (paleta de cores, logo) e a voz.
+- A Gemini API gera em JSON estruturado: os slides (título, tópicos curtos, sugestão visual/imagem) e o roteiro exato de narração sincronizado slide por slide.
+- O sistema gera automaticamente as imagens dos slides em Full HD (1920x1080) com design moderno e profissional (e opção de gerar ilustrações com IA para os slides).
+- O usuário pode revisar e editar o texto dos slides e da narração antes de gerar o áudio.
+
+MODO 2 — Importação de Slides/Imagens do Gamma App:
+- O usuário faz upload das imagens dos slides (PNG/JPG) ou do PDF exportado do Gamma App (mantendo a ordem dos slides).
+- O sistema envia cada imagem de slide para a Gemini API (Visão), que lê exatamente o conteúdo visual de cada slide e cria automaticamente o roteiro de narração fluido, didático e otimizado para síntese de voz (sem símbolos, emojis ou marcações robóticas), já separado slide por slide.
+- O usuário pode revisar/ajustar o texto de narração de cada slide na tela.
+
+ETAPAS FINAIS (COMUNS AOS DOIS MODOS):
+1. Narração por Slide (ElevenLabs API): envia o roteiro de cada slide separadamente para a API da ElevenLabs (permitindo escolher voz/idioma/estabilidade), gerando um arquivo MP3 por slide para saber a duração exata de cada cena.
+2. Renderização Automática de Vídeo MP4 (substituindo o CapCut): o backend usa FFmpeg para juntar cada imagem de slide (1920x1080) com o respectivo áudio MP3, adicionando transições suaves (fade), opção de legenda sincronizada (SRT/queimada no vídeo) e trilha sonora de fundo opcional em volume baixo.
+3. Exportação: permite baixar o vídeo final em .MP4 pronto para o YouTube, baixar os áudios separados e salvar o histórico de projetos do usuário.
+
+ARQUITETURA E REGRAS DE SEGURANÇA (SAAS):
+- Frontend Web moderno e responsivo (Dashboard do criador, editor slide a slide, preview de áudio e barra de progresso da renderização).
+- Backend dedicado (Python FastAPI ou Node.js) responsável por guardar com segurança as chaves de API (Gemini e ElevenLabs em variáveis .env, nunca expostas no frontend) e executar o FFmpeg em fila assíncrona.
+- Integração com Supabase (Autenticação de usuários, tabela de projetos/aulas, sistema de planos/créditos por minutos ou slides gerados e Storage para arquivos temporários).
+
+Antes de escrever qualquer código, apresente a arquitetura recomendada, a estrutura de pastas, o modelo do banco de dados no Supabase e um plano passo a passo do MVP para minha aprovação.
+
+
+--------------------------------------------------------------------------------
+2. PROMPT PARA USAR HOJE NO GEMINI (TEXTO DA AULA -> GAMMA APP COM IMAGENS)
+(Copie, cole no Gemini e adicione o texto da sua aula no final)
+--------------------------------------------------------------------------------
+
+Atue como um Designer Instrucional especialista em videoaulas didáticas e apresentações para o Gamma App.
+
+Vou te enviar o texto de uma aula. Transforme esse conteúdo em uma estrutura de slides limpa, visual e pronta para eu colar no Gamma App.
+
+REGRAS OBRIGATÓRIAS:
+1. Divida o conteúdo em slides curtos e objetivos (máximo 3 a 4 tópicos curtos por slide, nunca blocos longos de texto).
+2. Numere cada slide claramente (Slide 1: Capa, Slide 2: ..., último slide: Resumo / Encerramento).
+3. Para cada slide, inclua:
+   - Título chamativo e curto
+   - Tópicos claros e fáceis de ler na tela
+   - Uma breve [Sugestão de Imagem/Ilustração] descrevendo a cena ideal para o Gamma App gerar a imagem daquele slide.
+4. Mantenha linguagem didática, moderna e direta em Português do Brasil.
+5. Não inclua comentários seus antes ou depois; entregue apenas o conteúdo pronto para copiar e colar no Gamma App.
+
+CONTEÚDO DA AULA:
+[COLE O TEXTO DA AULA AQUI]
+
+
+--------------------------------------------------------------------------------
+3. PROMPT PARA USAR HOJE NO GEMINI (IMAGENS/PDF DO GAMMA -> ROTEIRO ELEVENLABS)
+(Anexe no Gemini as imagens ou o PDF dos slides criados no Gamma App e cole
+este prompt)
+--------------------------------------------------------------------------------
+
+Atue como um Roteirista de Videoaulas e Diretor de Locução especialista em textos para a ElevenLabs (síntese de voz ultra-realista em Português do Brasil).
+
+Analise EXATAMENTE os slides anexados (imagens/PDF criados no Gamma App), na ordem em que aparecem, e gere o roteiro de narração pronto para eu copiar e colar na ElevenLabs.
+
+REGRAS OBRIGATÓRIAS PARA A ELEVENLABS:
+1. Separe o roteiro indicando claramente [SLIDE 1], [SLIDE 2], [SLIDE 3]... seguindo exatamente a ordem e o conteúdo de cada slide mostrado.
+2. NÃO apenas leia os tópicos de forma robótica: explique cada ponto de forma natural, fluida, envolvente e didática, como um professor conversando com o aluno, respeitando 100% as informações que estão na tela.
+3. Escreva o texto limpo para voz:
+   - NÃO use emojis, asteriscos, colchetes de ação, barras (/), bullet points ou símbolos estranhos no meio da fala.
+   - Escreva siglas ou termos em inglês da forma que soam melhor na pronúncia brasileira quando necessário (ex.: "uíndous", "cê pê u" ou mantenha os termos que a ElevenLabs já pronuncia bem em português).
+   - Use pontuação estratégica (vírgulas, pontos finais e reticências suaves) para criar pausas naturais de respiração.
+4. Crie transições naturais entre um slide e outro (ex.: "Agora vamos ver...", "Na prática, isso funciona assim...").
+5. No final, entregue também uma versão "TEXTO CORRIDO PARA ELEVENLABS" sem os títulos [SLIDE X], caso eu queira gerar o áudio de uma só vez.

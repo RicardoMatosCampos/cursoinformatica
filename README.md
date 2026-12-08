@@ -1,56 +1,82 @@
-# 🎓 TagsInfor — Plataforma de Cursos & Emissão de Certificados PRO
+# 🎓 TagsInfor — Plataforma de Cursos & Certificados PRO
 
-Plataforma oficial de ensino e certificação profissionalizante da **TagsInfor** (`https://tagsinfor.com.br/`), integrada em tempo real ao **Supabase** e ao **Mercado Pago**.
+Plataforma oficial de ensino a distância (EAD Freemium) e emissão de certificados profissionalizantes da **TagsInfor** (`https://tagsinfor.com.br/`), integrada em tempo real ao **Supabase** (banco de dados, autenticação unificada e Storage) e ao **Mercado Pago**.
 
 ---
 
-## 🌐 Estrutura de Páginas (URLs Limpas)
+## 🌐 Páginas Públicas (Compatível com GitHub Pages, Vercel, Netlify ou Subdiretórios)
 
-| Página | Arquivo Principal | Descrição |
+Todos os caminhos de estilos, scripts e imagens são **relativos**, permitindo publicar o repositório diretamente na raiz do domínio ou em qualquer subdiretório sem ajustes de rota.
+
+| Página | Arquivo | Descrição |
 | :--- | :--- | :--- |
-| **Portal Inicial** | `index.html` | Landing page, grade curricular, depoimentos, FAQ e login/cadastro Conta Única TagsInfor. |
-| **Sala de Aula (Curso Básico)** | `aulas.html` | Ambiente de estudo com 5 módulos (46 atividades), cronômetro persistente na nuvem e checkout integrado. |
-| **Certificado do Aluno** | `certificado.html` | Visualizador oficial Frente e Verso A4 Paisagem com download em PDF de alta definição. |
-| **Validador Público (QR Code / CPF)** | `validar.html` | Consulta pública de autenticidade por **Código Único** (exibe o certificado do código) ou por **CPF** (lista todos os certificados concluídos do aluno). |
-| **Sala de Aula (Curso Avançado)** | `avancado.html` | Ambiente do Curso de Informática Avançada com verificação automática de matrícula. |
+| **Portal Inicial** | `index.html` | Landing page, SEO `Schema.org/Course`, grade curricular progressiva, depoimentos, FAQ, LGPD e login/cadastro Conta Única TagsInfor. |
+| **Sala de Aula (Curso Básico)** | `aulas.html` | Ambiente EAD com 5 módulos (46 atividades), sincronização bidirecional com o Painel Admin, anexos embutidos, telemetria de KPIs, quizzes, CSAT e checkout integrado. |
+| **Sala de Aula (Curso Avançado)** | `avancado.html` | Ambiente do Curso de Informática Avançada com validação automática de matrícula. |
+| **Certificado Oficial (PDF A4)** | `certificado.html` | Certificado Frente e Verso A4 Paisagem com selo dourado, assinatura manuscrita via Supabase Storage, QR Code e exportação em PDF de alta definição. |
+| **Validador Público (QR Code / CPF)** | `validar.html` | Consulta pública de autenticidade por **Código Único** ou **CPF do aluno** (com proteção de privacidade e XSS). |
+| **Redirects de Compatibilidade** | `curso-basico.html`, `curso-avancado.html` | Mantêm links antigos apontando automaticamente para `aulas.html` e `avancado.html`. |
 
-*(O Painel Administrativo de Emissão & Interação com Alunos fica em um repositório separado exclusivo do Administrador: `cursoinformatica-admin`).*
+*(O Painel Administrativo fica em repositório separado exclusivo do administrador: `cursoinformatica-admin`.)*
 
 ---
 
-## 📂 Estrutura de Pastas
+## 📂 Estrutura do Diretório
 
 ```text
-├── index.html                  # Portal Principal
-├── aulas.html                  # Sala de Aula (Curso Básico)
-├── avancado.html               # Sala de Aula (Curso Avançado)
-├── certificado.html            # Visualizador do Certificado do Aluno (PDF A4)
-├── validar.html                # Validação Pública por Código Único (QR Code) ou CPF
+cursoinformatica-main/
+├── .gitignore                        # Regras de segurança e higiene para GitHub
+├── README.md                         # Documentação do projeto
+├── index.html                        # Portal Inicial
+├── aulas.html                        # Sala de Aula (Curso Básico)
+├── avancado.html                     # Sala de Aula (Curso Avançado)
+├── certificado.html                  # Certificado Oficial (Frente e Verso A4 PDF)
+├── validar.html                      # Validador Público por Código Único ou CPF
+├── curso-basico.html                 # Redirect de compatibilidade -> aulas.html
+├── curso-avancado.html               # Redirect de compatibilidade -> avancado.html
+├── database/                         # Scripts SQL de banco de dados (local / gitignored)
+│   └── supabase_curso.sql
+├── docs/                             # Documentos e prompts internos (gitignored)
 └── public/
-    ├── favicon.png             # Ícone otimizado (4 KB)
+    ├── favicon.png                   # Favicon otimizado
     └── assets/
         ├── css/
-        │   ├── landing.css     # Estilos do Portal Inicial
-        │   ├── style.css       # Estilos da Sala de Aula e Checkout
-        │   └── certificado.css # Estilos do Certificado A4 Paisagem e Painel Admin
+        │   ├── landing.css           # Estilos do Portal Inicial
+        │   ├── style.css             # Estilos da Sala de Aula, Anexos, CSAT e Checkout
+        │   ├── certificado.css       # Estilos do Certificado A4 Paisagem
+        │   └── validar.css           # Estilos da Página de Validação
         ├── images/
-        │   ├── Professor.png   # Foto do Instrutor otimizada (165 KB)
-        │   ├── selo.png        # Selo Dourado com fundo 100% transparente (112 KB)
-        │   └── cdn.png         # Emblema/Assinatura TagsInfor (22 KB)
+        │   ├── Professor.png         # Foto do Instrutor
+        │   ├── selo.png              # Selo Dourado (fundo transparente)
+        │   └── cdn.png               # Emblema TagsInfor
         └── js/
-            ├── config.js       # Cliente Supabase, Auth Unificada, Certificados e Monitor de Inatividade
-            ├── curso-basico.js # Conteúdo completo das 46 aulas e atividades
-            ├── app-basico.js   # Motor da Sala de Aula, Cronômetro em Nuvem e Checkout Mercado Pago
-            └── certificado.js  # Motor do Gerador PRO, QR Code e Exportação PDF
+            ├── config.js             # Núcleo Supabase, Auth Unificada, Helpers, Monitor 1h e LGPD
+            ├── landing.js            # Controlador do Portal Inicial
+            ├── curso-basico.js       # Catálogo base das 46 aulas e quizzes
+            ├── app-basico.js         # Motor da Sala de Aula, Anexos, KPIs e Checkout Mercado Pago
+            ├── avancado.js           # Controlador do Curso Avançado
+            ├── certificado.js        # Motor do Certificado PRO, Assinatura Storage e Exportação PDF
+            └── validar.js            # Motor da Validação Pública por Código / CPF
 ```
 
 ---
 
-## 🔒 Recursos de Segurança e Integração
+## 🔒 Recursos e Arquitetura
 
-* **Conta Única TagsInfor (`Supabase Auth` + `public.clientes`)**: Login compatível com a Loja TagsInfor (hash `sha256$`).
-* **Sincronização em Nuvem**: Progresso de aulas e segundo exato do cronômetro sincronizados entre PC e celular.
-* **3 Certificados Independentes (`20h`, `40h` e `75h`)**: Pagamento via PIX ou Cartão em até 2x (Mercado Pago) e liberação condicionada à conclusão das atividades de cada carga horária.
-* **Proteção de Sessão por Inatividade**:
-  * **Aluno**: Desloga após **1 hora** sem atividade de vídeo ou tela (com aviso prévio de 2 minutos perguntando se deseja continuar logado e salvamento automático do progresso).
-  * **Administrador**: Desloga após **30 minutos** sem atividade (com aviso prévio de 2 minutos).
+* **Conta Única TagsInfor (`public.clientes`)**: Autenticação unificada entre a Loja TagsInfor e a Plataforma de Cursos (hash `sha256$`).
+* **Sincronização em Nuvem & Painel Admin**:
+  * Publicação automática do catálogo base (`curso_catalogo_base`) com detecção por hash local.
+  * Leitura dinâmica de aulas liberadas, vídeos (YouTube, Google Drive `/preview` e Supabase Storage `<video>`) e materiais anexos (`curso_aulas_conteudo`).
+  * Assinatura manuscrita do instrutor carregada dinamicamente do Supabase Storage (`curso_assinatura_instrutor`).
+* **Telemetria EAD & Satisfação**: Tempo acumulado de estudo (`total_study_seconds`), último acesso (`last_activity_at`), última aula (`last_lesson_id`), notas de quizzes (`quiz_scores`) e pesquisa CSAT (1 a 5 estrelas) integrados ao Supabase.
+* **Certificados Independentes (`20h`, `40h` e `75h`)**: Checkout via PIX ou Cartão (Mercado Pago), com liberação condicionada à conclusão das atividades da carga horária escolhida.
+* **Proteção de Sessão por Inatividade**: Encerramento automático da sessão do aluno após **1 hora** sem atividade real de tela ou vídeo (com aviso prévio de 2 minutos e salvamento automático do progresso).
+* **Conformidade Legal (LGPD)**: Modais padronizados de Política de Privacidade e Termos de Uso disponíveis em todas as páginas.
+
+---
+
+## 🚀 Como Publicar no GitHub / Hospedagem Estática
+
+1. **GitHub Pages**: Envie o repositório para o GitHub e ative *Settings → Pages → Deploy from a branch (`main` / root)*.
+2. **Vercel / Netlify / Cloudflare Pages**: Importe o repositório com *Framework Preset: Other / Static* e diretório raiz `.` (sem etapa de build).
+3. **Servidor Tradicional / Local**: Basta copiar os arquivos da raiz (`*.html` e `public/`) para qualquer pasta pública (`htdocs`, `public_html` ou VS Code Live Server).

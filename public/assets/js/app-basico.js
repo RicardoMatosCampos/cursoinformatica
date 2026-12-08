@@ -19,8 +19,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const topbarName = document.getElementById('student-topbar-name');
     if (topbarName && currentStudent && currentStudent.nome) {
-        topbarName.innerHTML = `<i class="fa-solid fa-circle-user"></i> ${currentStudent.nome.split(' ')[0]}`;
+        const firstNameSafe = window.CourseBackend && window.CourseBackend.escapeHtml
+            ? window.CourseBackend.escapeHtml(currentStudent.nome.split(' ')[0])
+            : currentStudent.nome.split(' ')[0];
+        topbarName.innerHTML = `<i class="fa-solid fa-circle-user"></i> ${firstNameSafe}`;
     }
+
+    // Controle responsivo do menu lateral (mobile)
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const sidebarEl = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const openSidebar = () => {
+        if (sidebarEl) sidebarEl.classList.add('open');
+        if (sidebarOverlay) sidebarOverlay.classList.add('show');
+    };
+    const closeSidebar = () => {
+        if (sidebarEl) sidebarEl.classList.remove('open');
+        if (sidebarOverlay) sidebarOverlay.classList.remove('show');
+    };
+    if (mobileToggle && sidebarEl) {
+        mobileToggle.addEventListener('click', () => {
+            sidebarEl.classList.contains('open') ? closeSidebar() : openSidebar();
+        });
+    }
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('.lesson-item') && window.innerWidth <= 768) {
+            closeSidebar();
+        }
+    });
 
     const btnLogout = document.getElementById('btn-logout-student');
     if (btnLogout) {
@@ -39,9 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
             role: 'student',
             isSessionActiveFn: () => Boolean(window.CourseBackend.getCurrentStudent() || localStorage.getItem('aluno_cadastrado') === 'true'),
             isExtraActivityActiveFn: () => {
-                // Se o modal de vídeo de revisão estiver aberto ou um vídeo HTML5 estiver tocando
-                const vModal = document.getElementById('videoModal');
-                if (vModal && vModal.classList.contains('active')) return true;
+                // Considera ativo apenas se um vídeo HTML5 estiver realmente em reprodução (não pausado)
                 const htmlVideos = document.querySelectorAll('video');
                 for (let i = 0; i < htmlVideos.length; i++) {
                     if (!htmlVideos[i].paused && !htmlVideos[i].ended) return true;
@@ -59,8 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const SCRIPT_URL = (window.APP_CONFIG && window.APP_CONFIG.SCRIPT_URL) ||
-        "https://script.google.com/macros/s/AKfycbwICJpxYs6JVOO5Htck3L4zEylMj01CyDnzOQxvBZP6UJXSi4CHU74sG9TjauAfqdzt/exec";
     const WHATSAPP_NUMBER = (window.APP_CONFIG && window.APP_CONFIG.WHATSAPP_NUMBER) || "5592994901349";
     const ADMIN_EMAIL = (window.APP_CONFIG && window.APP_CONFIG.ADMIN_EMAIL) || "rmc.tec.cia@gmail.com";
 
@@ -70,6 +93,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const STORAGE_COMPLETED_KEY = `tagsinfor_completed_lessons${studentKeySuffix}`;
     const STORAGE_LAST_LESSON_KEY = `tagsinfor_last_lesson_id${studentKeySuffix}`;
     const STORAGE_TIMERS_KEY = `tagsinfor_lesson_timers${studentKeySuffix}`;
+    const STORAGE_STUDY_SECONDS_KEY = `tagsinfor_total_study_seconds${studentKeySuffix}`;
+    const STORAGE_QUIZ_SCORES_KEY = `tagsinfor_quiz_scores${studentKeySuffix}`;
+    const STORAGE_CSAT_DONE_KEY = `tagsinfor_csat_done${studentKeySuffix}`;
     const MIN_LESSON_SECONDS = (window.APP_CONFIG && Number(window.APP_CONFIG.MIN_LESSON_SECONDS)) || 60;
 
     let studyTimerInterval = null;
@@ -77,6 +103,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let remainingStudySeconds = 0;
     let secondsSinceLastCloudSync = 0;
     let currentLessonUnlockedToComplete = false;
+    let totalStudySecondsMem = 0;
+    let activeClassroomSecondsSinceSync = 0;
     const answeredQuizzesInCurrentLesson = new Set();
 
     // Regras de composição de cada Certificado por Módulos / Atividades:
@@ -137,11 +165,105 @@ document.addEventListener('DOMContentLoaded', () => {
         return defaultSeconds;
     }
 
+    function getTotalStudySeconds() {
+        try {
+            const stored = Number(localStorage.getItem(STORAGE_STUDY_SECONDS_KEY) || 0);
+            if (Number.isFinite(stored) && stored > totalStudySecondsMem) {
+                totalStudySecondsMem = Math.floor(stored);
+            }
+        } catch (e) {}
+        return Math.max(0, Math.floor(totalStudySecondsMem));
+    }
+
+    function setTotalStudySeconds(sec) {
+        const clean = Math.max(0, Math.floor(Number(sec) || 0));
+        totalStudySecondsMem = Math.max(totalStudySecondsMem, clean);
+        try {
+            localStorage.setItem(STORAGE_STUDY_SECONDS_KEY, String(totalStudySecondsMem));
+        } catch (e) {}
+    }
+
+    function getQuizScoresMap() {
+        try {
+            const raw = localStorage.getItem(STORAGE_QUIZ_SCORES_KEY);
+            const parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
+    function saveBestQuizScore(lessonId, scorePct) {
+        if (!lessonId) return 0;
+        const cleanScore = Math.max(0, Math.min(100, Math.round(Number(scorePct) || 0)));
+        const map = getQuizScoresMap();
+        const best = Math.max(Number(map[lessonId] || 0), cleanScore);
+        map[lessonId] = best;
+        try {
+            localStorage.setItem(STORAGE_QUIZ_SCORES_KEY, JSON.stringify(map));
+        } catch (e) {}
+        return best;
+    }
+
+    function getCsatDoneModules() {
+        try {
+            const raw = localStorage.getItem(STORAGE_CSAT_DONE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function markCsatDoneForModule(modNum) {
+        const list = getCsatDoneModules();
+        if (!list.includes(modNum)) {
+            list.push(modNum);
+            try {
+                localStorage.setItem(STORAGE_CSAT_DONE_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+    }
+
+    function getModuleNumber(mod) {
+        if (!mod) return 1;
+        let modNum = Number(mod.id);
+        if (!Number.isFinite(modNum) || modNum <= 0) {
+            const mMatch = String(mod.title || '').match(/M[oó]dulo\s*(\d+)/i);
+            modNum = mMatch ? Number(mMatch[1]) : 1;
+        }
+        return modNum;
+    }
+
+    // Acumulador contínuo de tempo ativo de estudo na sala de aula (alimenta KPI total_study_seconds)
+    setTotalStudySeconds(getTotalStudySeconds());
+    setInterval(() => {
+        if (!activeTimedLessonId || activeTimedLessonId === '6-1') return;
+        const html5Vid = document.getElementById('lesson-video-html5');
+        const isHtml5Playing = Boolean(html5Vid && !html5Vid.paused && !html5Vid.ended);
+        const isStudyingNow = !document.hidden || isHtml5Playing || Boolean(studyTimerInterval);
+        if (!isStudyingNow) return;
+
+        totalStudySecondsMem++;
+        activeClassroomSecondsSinceSync++;
+        if (totalStudySecondsMem % 5 === 0) {
+            try { localStorage.setItem(STORAGE_STUDY_SECONDS_KEY, String(totalStudySecondsMem)); } catch (e) {}
+        }
+        if (activeClassroomSecondsSinceSync >= 30 && !studyTimerInterval) {
+            activeClassroomSecondsSinceSync = 0;
+            syncProgressToCloud(false);
+        }
+    }, 1000);
+
     async function syncProgressToCloud(useKeepAlive = false) {
         if (!window.CourseBackend || !window.CourseBackend.saveStudentProgressToCloud) return;
+        const nowIso = new Date().toISOString();
         const payload = {
             completed_lessons: getCompletedLessons(),
             last_lesson_id: localStorage.getItem(STORAGE_LAST_LESSON_KEY) || activeTimedLessonId || '1-1',
+            last_activity_at: nowIso,
+            total_study_seconds: getTotalStudySeconds(),
+            quiz_scores: getQuizScoresMap(),
             lesson_timers: getSavedTimersMap()
         };
         await window.CourseBackend.saveStudentProgressToCloud(payload, useKeepAlive);
@@ -189,6 +311,231 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function getTrackableLessons() {
         return allLessons.filter(item => item.lesson.id !== '6-1');
+    }
+
+    // Controle progressivo e dinâmico de aulas liberadas (fallback em config.js + overrides em tempo real do Supabase)
+    let LAST_AVAILABLE_LESSON_ID = (window.APP_CONFIG && window.APP_CONFIG.LAST_AVAILABLE_LESSON_ID) || null;
+    let adminLessonsOverrides = {};
+    let adminAvailableLessonsCount = null;
+    let availableTrackableLessons = [];
+    let availableLessonIds = new Set();
+    let hasUpcomingUpdates = false;
+
+    // Monta o snapshot original (pristino) das 46 aulas antes de aplicar overrides do Admin
+    function buildOriginalBaseCatalogSnapshot() {
+        const aulasMap = {};
+        const trackable = getTrackableLessons();
+        const defaultLastId = (window.APP_CONFIG && window.APP_CONFIG.LAST_AVAILABLE_LESSON_ID) || null;
+        const cutIdx = defaultLastId ? trackable.findIndex(item => item.lesson.id === defaultLastId) : -1;
+
+        trackable.forEach((item, idx) => {
+            const { mod, lesson } = item;
+            let modNum = Number(mod.id);
+            if (!Number.isFinite(modNum) || modNum <= 0) {
+                const mMatch = String(mod.title || '').match(/M[oó]dulo\s*(\d+)/i);
+                modNum = mMatch ? Number(mMatch[1]) : 1;
+            }
+            const defaultLiberada = cutIdx === -1 ? true : idx <= cutIdx;
+
+            aulasMap[lesson.id] = {
+                id: lesson.id,
+                modulo: modNum,
+                titulo: lesson.title || '',
+                video_url: lesson.videoUrl || '',
+                conteudo_html: lesson.content || '',
+                liberada: defaultLiberada
+            };
+        });
+
+        return aulasMap;
+    }
+
+    function recomputeAvailableLessons() {
+        const trackable = getTrackableLessons();
+        const baseSet = new Set();
+
+        if (!LAST_AVAILABLE_LESSON_ID) {
+            trackable.forEach(item => baseSet.add(item.lesson.id));
+        } else {
+            const cutIndex = trackable.findIndex(item => item.lesson.id === LAST_AVAILABLE_LESSON_ID);
+            if (cutIndex === -1) {
+                trackable.forEach(item => baseSet.add(item.lesson.id));
+            } else {
+                for (let i = 0; i <= cutIndex; i++) {
+                    baseSet.add(trackable[i].lesson.id);
+                }
+            }
+        }
+
+        // Aplica overrides individuais salvos pelo Admin (aulas[id].liberada: true/false)
+        trackable.forEach(item => {
+            const ov = adminLessonsOverrides && adminLessonsOverrides[item.lesson.id];
+            if (ov && typeof ov.liberada === 'boolean') {
+                if (ov.liberada) baseSet.add(item.lesson.id);
+                else baseSet.delete(item.lesson.id);
+            }
+        });
+
+        availableLessonIds = baseSet;
+        availableTrackableLessons = trackable.filter(item => availableLessonIds.has(item.lesson.id));
+        hasUpcomingUpdates = availableTrackableLessons.length < trackable.length;
+    }
+
+    function applyAdminLessonsConfig(configDados) {
+        if (configDados && typeof configDados === 'object') {
+            if (Object.prototype.hasOwnProperty.call(configDados, 'last_available_lesson_id')) {
+                const rawLast = configDados.last_available_lesson_id;
+                LAST_AVAILABLE_LESSON_ID = (rawLast && String(rawLast).trim()) ? String(rawLast).trim() : null;
+            }
+
+            if (typeof configDados.available_lessons_count === 'number' && configDados.available_lessons_count > 0) {
+                adminAvailableLessonsCount = configDados.available_lessons_count;
+            }
+
+            if (configDados.aulas && typeof configDados.aulas === 'object') {
+                adminLessonsOverrides = configDados.aulas;
+
+                allLessons.forEach(({ lesson }) => {
+                    const ov = adminLessonsOverrides[lesson.id];
+                    if (!ov || typeof ov !== 'object') return;
+
+                    if (typeof ov.titulo === 'string' && ov.titulo.trim()) {
+                        lesson.title = ov.titulo.trim();
+                    }
+
+                    if (typeof ov.conteudo_html === 'string' && ov.conteudo_html.trim()) {
+                        lesson.content = ov.conteudo_html.trim();
+                    }
+
+                    const hasAdminVideo = Boolean(
+                        (typeof ov.video_embed_url === 'string' && ov.video_embed_url.trim()) ||
+                        (typeof ov.video_url === 'string' && ov.video_url.trim())
+                    );
+                    if (hasAdminVideo) {
+                        lesson.videoTipo = String(ov.video_tipo || '').trim().toLowerCase();
+                        lesson.videoUrl = String(ov.video_url || '').trim();
+                        lesson.videoEmbedUrl = String(ov.video_embed_url || '').trim();
+                    }
+
+                    if (Array.isArray(ov.anexos)) {
+                        lesson.anexos = ov.anexos;
+                    }
+                });
+            }
+        }
+        recomputeAvailableLessons();
+    }
+
+    // Inicializa com o fallback local antes da resposta assíncrona do Supabase
+    recomputeAvailableLessons();
+
+    function extractUrlFromPossibleIframe(rawStr) {
+        const txt = String(rawStr || '').trim();
+        if (!txt) return '';
+        if (txt.includes('<iframe')) {
+            const m = txt.match(/src\s*=\s*["']([^"']+)["']/i);
+            if (m && m[1]) return m[1].trim();
+        }
+        return txt;
+    }
+
+    function escapeHtmlText(str) {
+        return window.CourseBackend && window.CourseBackend.escapeHtml
+            ? window.CourseBackend.escapeHtml(str)
+            : String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch] || ch));
+    }
+
+    function isDirectVideoFileUrl(url) {
+        return /\.(mp4|webm|ogg|m4v|mov)(\?.*)?(#.*)?$/i.test(String(url || '').trim());
+    }
+
+    function normalizeYoutubeEmbedUrl(rawUrl) {
+        let url = String(rawUrl || '').trim();
+        if (!url) return '';
+        const watchMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{6,})/);
+        if (watchMatch && watchMatch[1]) {
+            url = `https://www.youtube.com/embed/${watchMatch[1]}`;
+        }
+        const sep = url.includes('?') ? '&' : '?';
+        if (!url.includes('enablejsapi=1')) {
+            url = `${url}${sep}enablejsapi=1`;
+        }
+        if (!url.includes('rel=')) {
+            url = `${url}&rel=0`;
+        }
+        return url;
+    }
+
+    function normalizeGdriveEmbedUrl(rawUrl) {
+        const url = String(rawUrl || '').trim();
+        if (!url) return '';
+        if (url.includes('/preview')) return url;
+        const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
+            || url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i)
+            || url.match(/drive\.google\.com\/uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+        if (fileMatch && fileMatch[1]) {
+            return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+        }
+        return url;
+    }
+
+    function detectLessonVideoSource(lesson) {
+        const tipo = String(lesson.videoTipo || '').trim().toLowerCase();
+        const embedUrl = extractUrlFromPossibleIframe(lesson.videoEmbedUrl || '');
+        const rawUrl = extractUrlFromPossibleIframe(lesson.videoUrl || '');
+        const candidate = embedUrl || rawUrl;
+
+        if (!candidate) return null;
+
+        if (tipo === 'supabase' || isDirectVideoFileUrl(rawUrl || embedUrl)) {
+            return {
+                provider: 'html5',
+                src: rawUrl || embedUrl
+            };
+        }
+
+        if (tipo === 'gdrive' || candidate.includes('drive.google.com')) {
+            return {
+                provider: 'gdrive',
+                src: normalizeGdriveEmbedUrl(embedUrl || rawUrl)
+            };
+        }
+
+        if (tipo === 'youtube' || candidate.includes('youtube.com') || candidate.includes('youtu.be')) {
+            return {
+                provider: 'youtube',
+                src: normalizeYoutubeEmbedUrl(embedUrl || rawUrl)
+            };
+        }
+
+        return {
+            provider: 'iframe',
+            src: candidate
+        };
+    }
+
+    function isLessonAvailable(lessonId) {
+        if (lessonId === '6-1') return true;
+        if (!hasUpcomingUpdates) return true;
+        return availableLessonIds.has(lessonId);
+    }
+
+    function isTierContentPublished(tierId) {
+        if (!hasUpcomingUpdates) return true;
+        const tier = CERTIFICATE_TIERS[tierId];
+        if (!tier) return false;
+        return availableLessonIds.has(tier.maxLessonId);
+    }
+
+    function getLastAvailableLessonItem() {
+        return availableTrackableLessons.length > 0
+            ? availableTrackableLessons[availableTrackableLessons.length - 1]
+            : allLessons[0];
+    }
+
+    function getFirstPendingAvailableLesson() {
+        const completed = getCompletedLessons();
+        return availableTrackableLessons.find(item => !completed.includes(item.lesson.id)) || getLastAvailableLessonItem();
     }
 
     function getTierProgressInfo(tierId) {
@@ -282,7 +629,152 @@ document.addEventListener('DOMContentLoaded', () => {
         updateProgressUI();
         updateSidebarCompletionIcons();
         syncProgressToCloud(false);
+
+        if (nextState && !exists) {
+            maybePromptModuleCsat(lessonId);
+        }
         return nextState;
+    }
+
+    function maybePromptModuleCsat(completedLessonId) {
+        const item = allLessons.find(x => x.lesson.id === completedLessonId);
+        if (!item || !item.mod || completedLessonId === '6-1') return;
+
+        const modNum = getModuleNumber(item.mod);
+        if (getCsatDoneModules().includes(modNum)) return;
+
+        const modLessons = item.mod.lessons || [];
+        const availModLessons = modLessons.filter(l => isLessonAvailable(l.id));
+        if (availModLessons.length === 0) return;
+
+        const completed = getCompletedLessons();
+        const lastModLesson = modLessons[modLessons.length - 1];
+        const lastAvailInMod = availModLessons[availModLessons.length - 1];
+        const allAvailInModDone = availModLessons.every(l => completed.includes(l.id));
+        const lastGlobalAvail = getLastAvailableLessonItem();
+
+        const shouldPrompt =
+            (lastModLesson && lastModLesson.id === completedLessonId) ||
+            (lastAvailInMod && lastAvailInMod.id === completedLessonId) ||
+            (lastGlobalAvail && lastGlobalAvail.lesson.id === completedLessonId) ||
+            allAvailInModDone;
+
+        if (shouldPrompt) {
+            setTimeout(() => {
+                openCsatModal(modNum, item.mod.title, completedLessonId);
+            }, 450);
+        }
+    }
+
+    function openCsatModal(modNum, modTitle, lessonId) {
+        if (document.getElementById('tagsinfor-csat-modal')) return;
+        if (getCsatDoneModules().includes(modNum)) return;
+
+        const labels = {
+            1: '1 estrela — Precisa melhorar',
+            2: '2 estrelas — Regular',
+            3: '3 estrelas — Bom',
+            4: '4 estrelas — Muito bom!',
+            5: '5 estrelas — Excelente!'
+        };
+        let selectedNota = 0;
+
+        const modal = document.createElement('div');
+        modal.id = 'tagsinfor-csat-modal';
+        modal.className = 'csat-modal-overlay';
+        modal.innerHTML = `
+            <div class="csat-modal-card" role="dialog" aria-modal="true" aria-labelledby="csat-modal-title">
+                <button type="button" class="csat-modal-close" id="btn-csat-close" aria-label="Fechar">&times;</button>
+                <div class="csat-modal-badge"><i class="fa-solid fa-star"></i> Pesquisa Rápida de Satisfação</div>
+                <h3 id="csat-modal-title">Como você avalia este módulo até agora?</h3>
+                <p class="csat-modal-sub">${escapeHtmlText(modTitle || `Módulo ${modNum}`)}</p>
+
+                <div class="csat-stars-row" id="csat-stars-row">
+                    ${[1, 2, 3, 4, 5].map(n => `
+                        <button type="button" class="csat-star-btn" data-star="${n}" aria-label="${n} estrelas">
+                            <i class="fa-solid fa-star"></i>
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="csat-star-label" class="csat-star-label">Toque em uma estrela de 1 a 5</div>
+
+                <textarea id="csat-comment-input" class="csat-comment-input" rows="3" placeholder="Quer deixar um elogio, dúvida ou sugestão? (opcional)"></textarea>
+
+                <div id="csat-feedback-msg" class="csat-feedback-msg" style="display:none;"></div>
+
+                <div class="csat-modal-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-csat-skip">Agora não</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-csat-submit" disabled>
+                        <i class="fa-solid fa-paper-plane"></i> Enviar Avaliação
+                    </button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        const starBtns = modal.querySelectorAll('.csat-star-btn');
+        const labelEl = document.getElementById('csat-star-label');
+        const submitBtn = document.getElementById('btn-csat-submit');
+        const feedbackEl = document.getElementById('csat-feedback-msg');
+
+        const paintStars = (n) => {
+            starBtns.forEach(b => {
+                const v = Number(b.getAttribute('data-star'));
+                b.classList.toggle('active', v <= n);
+            });
+            if (labelEl) {
+                labelEl.textContent = n > 0 ? labels[n] : 'Toque em uma estrela de 1 a 5';
+            }
+        };
+
+        starBtns.forEach(btn => {
+            const val = Number(btn.getAttribute('data-star'));
+            btn.addEventListener('mouseenter', () => paintStars(val));
+            btn.addEventListener('mouseleave', () => paintStars(selectedNota));
+            btn.addEventListener('click', () => {
+                selectedNota = val;
+                paintStars(selectedNota);
+                if (submitBtn) submitBtn.disabled = false;
+            });
+        });
+
+        const dismissModal = () => {
+            markCsatDoneForModule(modNum);
+            modal.remove();
+        };
+
+        modal.querySelector('#btn-csat-close').addEventListener('click', dismissModal);
+        modal.querySelector('#btn-csat-skip').addEventListener('click', dismissModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) dismissModal();
+        });
+
+        submitBtn.addEventListener('click', async () => {
+            if (selectedNota < 1 || selectedNota > 5) return;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+            const comentario = (document.getElementById('csat-comment-input')?.value || '').trim();
+
+            if (window.CourseBackend && window.CourseBackend.saveCourseEvaluation) {
+                await window.CourseBackend.saveCourseEvaluation({
+                    tipo: 'csat',
+                    nota: selectedNota,
+                    modulo: modNum,
+                    aula_id: lessonId,
+                    comentario: comentario || null
+                });
+            }
+
+            markCsatDoneForModule(modNum);
+            if (feedbackEl) {
+                feedbackEl.style.display = 'block';
+                feedbackEl.textContent = '🎉 Obrigado pela sua avaliação! Ela ajuda a melhorar ainda mais o curso.';
+            }
+            setTimeout(() => {
+                modal.remove();
+            }, 1400);
+        });
     }
 
     function updateProgressUI() {
@@ -290,16 +782,22 @@ document.addEventListener('DOMContentLoaded', () => {
         const progressPercent = document.getElementById('course-progress-percent');
         const progressText = document.getElementById('course-progress-text');
 
-        // Conta todas as aulas (exceto a página de solicitação de certificado 6-1)
-        const trackableLessons = allLessons.filter(item => item.lesson.id !== '6-1');
-        const total = trackableLessons.length;
-        const completed = getCompletedLessons().filter(id => id !== '6-1');
+        // Conta o progresso sobre as aulas atualmente liberadas para o aluno
+        const trackableLessons = hasUpcomingUpdates ? availableTrackableLessons : getTrackableLessons();
+        const total = (hasUpcomingUpdates && adminAvailableLessonsCount && availableTrackableLessons.length === 0)
+            ? adminAvailableLessonsCount
+            : trackableLessons.length;
+        const completed = getCompletedLessons().filter(id => id !== '6-1' && (!hasUpcomingUpdates || availableLessonIds.has(id)));
         const doneCount = Math.min(completed.length, total);
         const percent = total > 0 ? Math.round((doneCount / total) * 100) : 0;
 
         if (progressBar) progressBar.style.width = `${percent}%`;
         if (progressPercent) progressPercent.textContent = `${percent}%`;
-        if (progressText) progressText.textContent = `${doneCount} de ${total} aulas concluídas`;
+        if (progressText) {
+            progressText.textContent = hasUpcomingUpdates
+                ? `${doneCount} de ${total} aulas liberadas concluídas (Novas aulas em breve!)`
+                : `${doneCount} de ${total} aulas concluídas`;
+        }
     }
 
     function isAnyCertificateTierStudyCompleted() {
@@ -318,8 +816,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (icon) icon.className = 'fa-solid fa-award';
                 } else {
                     elem.classList.remove('completed');
-                    if (icon) icon.className = 'fa-solid fa-lock';
+                    if (icon) icon.className = 'fa-solid fa-award';
                 }
+                return;
+            }
+            if (!isLessonAvailable(id)) {
+                elem.classList.remove('completed');
+                elem.classList.add('coming-soon');
+                if (icon) icon.className = 'fa-solid fa-rocket';
                 return;
             }
             if (completed.includes(id)) {
@@ -364,10 +868,29 @@ document.addEventListener('DOMContentLoaded', () => {
             const moduleDiv = document.createElement('div');
             moduleDiv.className = `module-item ${index === 0 ? 'expanded' : ''}`;
 
+            const modLessons = mod.lessons || [];
+            const isCertMod = modLessons.length > 0 && modLessons[0].id === '6-1';
+            const availInMod = modLessons.filter(l => isLessonAvailable(l.id)).length;
+
+            let modStatusBadge = '';
+            if (hasUpcomingUpdates && !isCertMod) {
+                if (availInMod === modLessons.length) {
+                    modStatusBadge = `<span class="mod-status-pill live">Disponível</span>`;
+                } else if (availInMod > 0) {
+                    modStatusBadge = `<span class="mod-status-pill partial">${availInMod} aulas liberadas</span>`;
+                } else {
+                    modStatusBadge = `<span class="mod-status-pill soon">Em breve</span>`;
+                    moduleDiv.classList.add('module-coming-soon');
+                }
+            }
+
             const moduleHeader = document.createElement('div');
             moduleHeader.className = 'module-header';
             moduleHeader.innerHTML = `
-                <span>${mod.title}</span>
+                <div class="module-header-title-wrap">
+                    <span>${mod.title}</span>
+                    ${modStatusBadge}
+                </div>
                 <i class="fa-solid fa-chevron-${index === 0 ? 'up' : 'down'}"></i>
             `;
 
@@ -391,22 +914,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
             mod.lessons.forEach(lesson => {
                 const isCertLesson = lesson.id === '6-1';
+                const isAvail = isLessonAvailable(lesson.id);
                 const certUnlocked = isAnyCertificateTierStudyCompleted();
-                const isCompleted = isCertLesson ? certUnlocked : completed.includes(lesson.id);
+                const isCompleted = isCertLesson ? certUnlocked : (isAvail && completed.includes(lesson.id));
                 const lessonDiv = document.createElement('div');
-                lessonDiv.className = `lesson-item ${isCompleted ? 'completed' : ''}`;
+                lessonDiv.className = `lesson-item ${isCompleted ? 'completed' : ''} ${!isAvail ? 'coming-soon' : ''}`;
                 lessonDiv.setAttribute('data-lesson-id', lesson.id);
 
                 let iconClass = 'fa-regular fa-circle-play';
                 if (isCertLesson) {
-                    iconClass = certUnlocked ? 'fa-solid fa-award' : 'fa-solid fa-lock';
+                    iconClass = 'fa-solid fa-award';
+                } else if (!isAvail) {
+                    iconClass = 'fa-solid fa-rocket';
                 } else if (isCompleted) {
                     iconClass = 'fa-solid fa-circle-check';
                 }
 
                 lessonDiv.innerHTML = `
                     <i class="${iconClass}"></i>
-                    <span>${lesson.title}</span>
+                    <span class="lesson-item-title">${lesson.title}</span>
+                    ${!isAvail ? '<span class="lesson-soon-tag">Em breve</span>' : ''}
                 `;
 
                 lessonDiv.addEventListener('click', () => {
@@ -441,23 +968,112 @@ document.addEventListener('DOMContentLoaded', () => {
         breadcrumb.textContent = `Informática Básica / ${mod.title.split('–')[0].trim()} / ${lesson.title.split(':')[0]}`;
         lessonTitle.textContent = lesson.title;
 
-        // Vídeo da aula (com enablejsapi=1 para monitorar atividade de reprodução do vídeo)
         const videoContainer = document.getElementById('video-container');
         const videoWrapper = document.querySelector('.video-wrapper');
-        if (lesson.videoUrl) {
+
+        // Se a aula ainda está em produção/atualização (após LAST_AVAILABLE_LESSON_ID), exibe aviso convidativo sem vídeo placeholder
+        if (!isLessonAvailable(lesson.id)) {
+            activeTimedLessonId = null;
+            videoContainer.style.display = 'none';
+            videoWrapper.innerHTML = '';
+
+            const targetAvailable = getFirstPendingAvailableLesson();
+            const wppMsg = encodeURIComponent(
+                `Olá, Prof. Ricardo! Estou estudando o Curso de Informática Básica na TagsInfor e quero ser avisado(a) assim que a próxima atualização de aulas (${mod.title.split('–')[0].trim()} - ${lesson.title}) entrar no ar! 🚀`
+            );
+
+            lessonTextContent.innerHTML = `
+                <div class="coming-soon-lesson-card">
+                    <div class="coming-soon-badge">
+                        <i class="fa-solid fa-rocket"></i> ATUALIZAÇÃO EM BREVE
+                    </div>
+                    <h2>Nova Atualização de Conteúdo a Caminho!</h2>
+                    <p class="coming-soon-lead">
+                        Estamos finalizando a gravação em alta definição, a apostila completa e a atividade prática de
+                        <strong>${lesson.title}</strong> (${mod.title}).
+                    </p>
+
+                    <div class="coming-soon-roadmap">
+                        <div class="roadmap-col live">
+                            <h4><i class="fa-solid fa-circle-check"></i> Já Liberado para Você Hoje</h4>
+                            <ul>
+                                <li><strong>Módulo 1 (100% Completo):</strong> Aulas 1 a 5 + Atividade de Fixação</li>
+                                <li><strong>Módulo 2 (Aulas 01 a 04):</strong> Arquivos, Subpastas, Desktop e Pen Drives</li>
+                                <li>Progresso salvo automaticamente na sua conta (PC e Celular)</li>
+                            </ul>
+                        </div>
+                        <div class="roadmap-col next">
+                            <h4><i class="fa-solid fa-sparkles"></i> Chegando nas Próximas Atualizações</h4>
+                            <ul>
+                                <li><strong>Módulo 2 (Aulas 05 a 10 + Quiz)</strong> — Liberação do 1º Certificado (20h)</li>
+                                <li><strong>Módulo 3:</strong> Internet e Segurança Digital — Certificado 40h</li>
+                                <li><strong>Módulos 4 e 5:</strong> Pacote Office, Organização e Manutenção — Certificado 75h</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="coming-soon-actions">
+                        <button type="button" id="btn-back-to-available" class="btn btn-primary">
+                            <i class="fa-solid fa-play"></i> Continuar nas Aulas Liberadas
+                        </button>
+                        <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${wppMsg}" target="_blank" rel="noopener noreferrer" class="btn btn-success">
+                            <i class="fa-brands fa-whatsapp"></i> Receber Aviso das Novas Aulas
+                        </a>
+                    </div>
+                </div>
+            `;
+
+            const btnBackAvail = document.getElementById('btn-back-to-available');
+            if (btnBackAvail && targetAvailable) {
+                btnBackAvail.addEventListener('click', () => loadLesson(targetAvailable.mod, targetAvailable.lesson));
+            }
+
+            if (contentWrapper) contentWrapper.scrollTo(0, 0);
+            window.scrollTo(0, 0);
+            return;
+        }
+
+        // Vídeo da aula multi-origem (YouTube, Google Drive embutido com proteção de popout, Supabase Storage / HTML5 MP4)
+        const videoSource = detectLessonVideoSource(lesson);
+        if (videoSource && videoSource.src) {
             videoContainer.style.display = 'block';
-            const sep = lesson.videoUrl.includes('?') ? '&' : '?';
-            const ytApiUrl = lesson.videoUrl.includes('enablejsapi=1')
-                ? lesson.videoUrl
-                : `${lesson.videoUrl}${sep}enablejsapi=1`;
-            videoWrapper.innerHTML = `<iframe id="lesson-video-iframe" src="${ytApiUrl}" title="${lesson.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-            const iframeEl = document.getElementById('lesson-video-iframe');
-            if (iframeEl) {
-                iframeEl.addEventListener('load', () => {
-                    try {
-                        iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
-                    } catch (e) {}
-                });
+            if (videoSource.provider === 'html5') {
+                videoWrapper.innerHTML = `
+                    <video id="lesson-video-html5" class="lesson-html5-video" src="${escapeHtmlText(videoSource.src)}" controls controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;" playsinline preload="metadata"></video>
+                `;
+                const html5Video = document.getElementById('lesson-video-html5');
+                if (html5Video) {
+                    const markVideoPlayingActivity = () => {
+                        try { localStorage.setItem('tagsinfor_last_act_student', String(Date.now())); } catch (e) {}
+                    };
+                    html5Video.addEventListener('play', markVideoPlayingActivity);
+                    html5Video.addEventListener('timeupdate', () => {
+                        if (!html5Video.paused && !html5Video.ended) {
+                            markVideoPlayingActivity();
+                        }
+                    });
+                }
+            } else if (videoSource.provider === 'gdrive') {
+                videoWrapper.innerHTML = `
+                    <iframe id="lesson-video-iframe" src="${escapeHtmlText(videoSource.src)}" title="${escapeHtmlText(lesson.title)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                    <div class="gdrive-popout-shield" title="Vídeo integrado à sala de aula" oncontextmenu="return false;"></div>
+                `;
+            } else if (videoSource.provider === 'youtube') {
+                videoWrapper.innerHTML = `
+                    <iframe id="lesson-video-iframe" src="${escapeHtmlText(videoSource.src)}" title="${escapeHtmlText(lesson.title)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                `;
+                const iframeEl = document.getElementById('lesson-video-iframe');
+                if (iframeEl) {
+                    iframeEl.addEventListener('load', () => {
+                        try {
+                            iframeEl.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*');
+                        } catch (e) {}
+                    });
+                }
+            } else {
+                videoWrapper.innerHTML = `
+                    <iframe id="lesson-video-iframe" src="${escapeHtmlText(videoSource.src)}" title="${escapeHtmlText(lesson.title)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+                `;
             }
         } else {
             videoContainer.style.display = 'none';
@@ -466,8 +1082,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let contentHtml = '';
 
-        // Botão para material complementar (attachmentUrl), quando existir
-        if (lesson.attachmentUrl) {
+        // Botão legado para material complementar (attachmentUrl), quando existir e não houver anexos gerenciados pelo Admin
+        const anexosAula = Array.isArray(lesson.anexos) ? lesson.anexos.filter(a => a && (a.embed_url || a.url || a.download_url)) : [];
+        if (lesson.attachmentUrl && anexosAula.length === 0) {
             contentHtml += `
                 <div class="lesson-attachment-bar">
                     <div class="lesson-attachment-info">
@@ -477,7 +1094,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <div style="font-size: 12px; color: var(--text-secondary);">Arquivos de apoio e apostila para download</div>
                         </div>
                     </div>
-                    <a href="${lesson.attachmentUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    <a href="${escapeHtmlText(lesson.attachmentUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
                         <i class="fa-solid fa-download"></i> Acessar Material
                     </a>
                 </div>
@@ -486,10 +1103,82 @@ document.addEventListener('DOMContentLoaded', () => {
 
         contentHtml += lesson.content || '';
 
-        // Quiz / Atividade de Fixação
+        // Seção nativa "Materiais & Anexos da Aula" (gerenciada pelo Admin no Supabase, sem expor URLs do Drive/Supabase)
+        if (anexosAula.length > 0) {
+            const getAnexoMeta = (tipoRaw) => {
+                const t = String(tipoRaw || 'outro').toLowerCase();
+                if (t === 'pdf') return { icon: 'fa-solid fa-file-pdf', badge: 'PDF', cls: 'pdf' };
+                if (t === 'imagem') return { icon: 'fa-solid fa-image', badge: 'Imagem', cls: 'imagem' };
+                if (t === 'video') return { icon: 'fa-solid fa-film', badge: 'Vídeo', cls: 'video' };
+                if (t === 'documento') return { icon: 'fa-solid fa-file-lines', badge: 'Documento', cls: 'documento' };
+                return { icon: 'fa-solid fa-paperclip', badge: 'Material', cls: 'outro' };
+            };
+
+            const cardsHtml = anexosAula.map((anx, idx) => {
+                const meta = getAnexoMeta(anx.tipo);
+                const tituloLimpo = escapeHtmlText(anx.titulo || `Material ${idx + 1}`);
+                const allowDownload = anx.permitir_download === true;
+                const dlUrl = allowDownload ? (anx.download_url || anx.url || '') : '';
+                const subtexto = allowDownload
+                    ? 'Disponível para visualização na aula e download'
+                    : 'Visualização integrada exclusiva nesta aula';
+
+                return `
+                    <div class="lesson-material-card">
+                        <div class="lesson-material-left">
+                            <div class="lesson-material-icon ${meta.cls}">
+                                <i class="${meta.icon}"></i>
+                            </div>
+                            <div class="lesson-material-info">
+                                <div class="lesson-material-title-row">
+                                    <strong>${tituloLimpo}</strong>
+                                    <span class="lesson-material-type-pill ${meta.cls}">${meta.badge}</span>
+                                </div>
+                                <span class="lesson-material-sub">${subtexto}</span>
+                            </div>
+                        </div>
+                        <div class="lesson-material-actions">
+                            <button type="button" class="btn btn-primary btn-sm btn-view-anexo" data-anexo-idx="${idx}">
+                                <i class="fa-solid fa-eye"></i> Visualizar na Aula
+                            </button>
+                            ${allowDownload && dlUrl ? `
+                                <a href="${escapeHtmlText(dlUrl)}" download target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-download"></i> Baixar Material
+                                </a>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            contentHtml += `
+                <section class="lesson-materials-section">
+                    <div class="lesson-materials-header">
+                        <div class="lesson-materials-header-icon">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <h3>Materiais &amp; Anexos da Aula</h3>
+                            <p>Acesse os arquivos de apoio diretamente dentro da sala de aula.</p>
+                        </div>
+                    </div>
+                    <div class="lesson-materials-grid">
+                        ${cardsHtml}
+                    </div>
+                </section>
+            `;
+        }
+
+        // Quiz / Atividade de Fixação (com cálculo de nota % >= 70% e registro no Supabase)
+        const savedBestQuizScore = getQuizScoresMap()[lesson.id];
         if (lesson.quiz && lesson.quiz.length > 0) {
-            contentHtml += `<div class="quiz-container">`;
-            contentHtml += `<div class="quiz-header"><h3><i class="fa-solid fa-clipboard-question"></i> Atividade de Fixação</h3></div>`;
+            contentHtml += `<div class="quiz-container" id="lesson-quiz-container">`;
+            contentHtml += `
+                <div class="quiz-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <h3><i class="fa-solid fa-clipboard-question"></i> Atividade de Fixação</h3>
+                    ${typeof savedBestQuizScore === 'number' ? `<span class="quiz-best-score-pill ${savedBestQuizScore >= 70 ? 'passed' : 'retry'}"><i class="fa-solid fa-trophy"></i> Sua melhor nota: ${savedBestQuizScore}%</span>` : ''}
+                </div>
+            `;
 
             lesson.quiz.forEach((q, qIndex) => {
                 contentHtml += `<div class="quiz-question">
@@ -506,10 +1195,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 contentHtml += `</div>
-                    <button class="btn btn-primary btn-sm mt-10 check-answer-btn" data-qindex="${qIndex}" style="margin-top: 16px;">Verificar Resposta</button>
+                    <button type="button" class="btn btn-primary btn-sm mt-10 check-answer-btn" data-qindex="${qIndex}" style="margin-top: 16px;">Verificar Resposta</button>
                     <div class="quiz-feedback" id="feedback-${qIndex}"></div>
                 </div>`;
             });
+
+            contentHtml += `
+                <div class="quiz-summary-footer">
+                    <button type="button" id="btn-finish-quiz" class="btn btn-success">
+                        <i class="fa-solid fa-award"></i> Finalizar Atividade e Calcular Nota (%)
+                    </button>
+                    <div id="quiz-result-banner" class="quiz-result-banner" style="display: none;"></div>
+                </div>
+            `;
             contentHtml += `</div>`;
         }
 
@@ -519,6 +1217,33 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextItem = currentIndex >= 0 && currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
         const isCompleted = getCompletedLessons().includes(lesson.id);
         const isFixacaoLesson = String(lesson.id || '').startsWith('fix-');
+
+        // Aviso convidativo ao final da última aula liberada atualmente
+        const lastAvailObj = getLastAvailableLessonItem();
+        if (hasUpcomingUpdates && lastAvailObj && lesson.id === lastAvailObj.lesson.id) {
+            const modShort = lastAvailObj.mod.title.split('–')[0].trim();
+            const lesShort = lastAvailObj.lesson.title.split(':')[0].trim();
+            const wppUpdateMsg = encodeURIComponent(
+                `Olá, Prof. Ricardo! Cheguei até ${lesShort} (${modShort}) no Curso de Informática Básica da TagsInfor e quero saber quando a próxima atualização de aulas entrar no ar! 🚀`
+            );
+            contentHtml += `
+                <div class="latest-lesson-update-banner">
+                    <div class="latest-lesson-update-icon">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div class="latest-lesson-update-body">
+                        <h4>🎉 Você chegou à aula mais recente liberada!</h4>
+                        <p>
+                            Parabéns por acompanhar o curso até <strong>${escapeHtmlText(lesShort)} (${escapeHtmlText(modShort)})</strong>!
+                            As próximas aulas estão sendo preparadas com todo cuidado e chegarão em breve em uma nova atualização.
+                        </p>
+                    </div>
+                    <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${wppUpdateMsg}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">
+                        <i class="fa-brands fa-whatsapp"></i> Avisar-me da Atualização
+                    </a>
+                </div>
+            `;
+        }
 
         contentHtml += `
             <div class="lesson-nav-footer">
@@ -543,6 +1268,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lessonTextContent.innerHTML = contentHtml;
 
+        // Eventos dos botões "Visualizar na Aula" para os anexos da aula atual
+        if (anexosAula.length > 0) {
+            lessonTextContent.querySelectorAll('.btn-view-anexo').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.getAttribute('data-anexo-idx'), 10);
+                    const anexoSel = anexosAula[idx];
+                    if (anexoSel && typeof window.openMaterialModal === 'function') {
+                        window.openMaterialModal(anexoSel);
+                    }
+                });
+            });
+        }
+
         // Controla o cronômetro mínimo de vídeo/estudo e validação de quiz antes de liberar a conclusão da aula
         const btnToggleComplete = document.getElementById('btn-toggle-complete');
         const totalQuizCount = (lesson.quiz && lesson.quiz.length) || 0;
@@ -562,7 +1300,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentLessonUnlockedToComplete = false;
                 btnToggleComplete.disabled = true;
                 btnToggleComplete.className = 'btn btn-secondary study-timer-btn';
-                const labelTipo = lesson.videoUrl ? 'Assista ao vídeo / estude' : 'Estude o conteúdo';
+                const labelTipo = (videoSource && videoSource.src) ? 'Assista ao vídeo / estude' : 'Estude o conteúdo';
                 btnToggleComplete.innerHTML = `<i class="fa-solid fa-clock"></i> <span>${labelTipo} (${formatTimerMMSS(remainingStudySeconds)})</span>`;
                 return;
             }
@@ -656,38 +1394,169 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
         }
 
-        // Eventos do Quiz
+        // Eventos do Quiz + Cálculo de Nota (0 a 100%, aprovação >= 70%) + Registro de KPI no Supabase
         if (lesson.quiz && lesson.quiz.length > 0) {
+            const quizAttemptState = {}; // qIndex -> { checked, firstCorrect, lastCorrect }
+            const modNumForQuiz = getModuleNumber(mod);
+
+            // Se o aluno já obteve >= 70% anteriormente nesta atividade, libera conclusão
+            if (typeof savedBestQuizScore === 'number' && savedBestQuizScore >= 70) {
+                for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                    answeredQuizzesInCurrentLesson.add(qi);
+                }
+                refreshCompleteButtonUI();
+            }
+
+            const renderQuestionFeedback = (qIndex, isCorrect, explanation) => {
+                const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+                if (!feedbackDiv) return;
+                feedbackDiv.className = 'quiz-feedback show';
+                if (isCorrect) {
+                    feedbackDiv.style.background = 'rgba(16, 185, 129, 0.1)';
+                    feedbackDiv.style.color = '#10b981';
+                    feedbackDiv.style.border = '1px solid #10b981';
+                    feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-check"></i> Correto!</h4><p>${explanation || ''}</p>`;
+                } else {
+                    feedbackDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+                    feedbackDiv.style.color = '#ef4444';
+                    feedbackDiv.style.border = '1px solid #ef4444';
+                    feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-xmark"></i> Incorreto.</h4><p>Revise o conteúdo e tente novamente!</p>`;
+                }
+            };
+
+            const finalizeAndRecordQuizScore = async () => {
+                let firstTryHits = 0;
+                let currentHits = 0;
+
+                for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                    const selectedOption = document.querySelector(`input[name="q${qi}"]:checked`);
+                    if (!selectedOption) {
+                        alert(`Por favor, responda a questão ${qi + 1} antes de finalizar a atividade!`);
+                        return;
+                    }
+                    const selectedVal = parseInt(selectedOption.value, 10);
+                    const isCorrect = selectedVal === lesson.quiz[qi].correctAnswer;
+                    if (!quizAttemptState[qi]) {
+                        quizAttemptState[qi] = { checked: true, firstCorrect: isCorrect, lastCorrect: isCorrect };
+                    } else {
+                        quizAttemptState[qi].lastCorrect = isCorrect;
+                    }
+                    renderQuestionFeedback(qi, isCorrect, lesson.quiz[qi].explanation);
+                    if (quizAttemptState[qi].firstCorrect) firstTryHits++;
+                    if (isCorrect) currentHits++;
+                }
+
+                // Nota final baseada nos acertos da tentativa atual (0 a 100%)
+                const scorePct = Math.round((currentHits / lesson.quiz.length) * 100);
+                const approved = scorePct >= 70;
+                const bestScore = saveBestQuizScore(lesson.id, scorePct);
+
+                if (approved) {
+                    for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                        answeredQuizzesInCurrentLesson.add(qi);
+                    }
+                    refreshCompleteButtonUI();
+                }
+
+                // Sincroniza quiz_scores em curso_prog_* e registra avaliação em curso_avaliacoes / curso_eval_*
+                syncProgressToCloud(false);
+                if (window.CourseBackend && window.CourseBackend.saveCourseEvaluation) {
+                    window.CourseBackend.saveCourseEvaluation({
+                        tipo: 'quiz',
+                        modulo: modNumForQuiz,
+                        aula_id: lesson.id,
+                        quiz_nota: scorePct
+                    }).catch(() => {});
+                }
+
+                const resultBanner = document.getElementById('quiz-result-banner');
+                if (resultBanner) {
+                    resultBanner.style.display = 'block';
+                    resultBanner.className = `quiz-result-banner ${approved ? 'approved' : 'failed'}`;
+                    if (approved) {
+                        resultBanner.innerHTML = `
+                            <div class="quiz-result-row">
+                                <div>
+                                    <h4>✅ Aprovado com ${scorePct}%! (${currentHits}/${lesson.quiz.length} acertos)</h4>
+                                    <p>Excelente desempenho! Sua melhor nota (${bestScore}%) foi registrada na sua conta e a conclusão da atividade está liberada.</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        resultBanner.innerHTML = `
+                            <div class="quiz-result-row">
+                                <div>
+                                    <h4>⚠️ Nota obtida: ${scorePct}% (${currentHits}/${lesson.quiz.length} acertos)</h4>
+                                    <p>O aproveitamento mínimo recomendado é <strong>70%</strong>. Revise as questões destacadas e refaça a atividade!</p>
+                                </div>
+                                <button type="button" id="btn-retry-quiz" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-rotate-left"></i> Refazer Atividade
+                                </button>
+                            </div>
+                        `;
+                        const retryBtn = document.getElementById('btn-retry-quiz');
+                        if (retryBtn) {
+                            retryBtn.addEventListener('click', () => {
+                                Object.keys(quizAttemptState).forEach(k => delete quizAttemptState[k]);
+                                answeredQuizzesInCurrentLesson.clear();
+                                for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                                    document.querySelectorAll(`input[name="q${qi}"]`).forEach(inp => { inp.checked = false; });
+                                    const fb = document.getElementById(`feedback-${qi}`);
+                                    if (fb) {
+                                        fb.className = 'quiz-feedback';
+                                        fb.innerHTML = '';
+                                        fb.removeAttribute('style');
+                                    }
+                                }
+                                resultBanner.style.display = 'none';
+                                refreshCompleteButtonUI();
+                                const qc = document.getElementById('lesson-quiz-container');
+                                if (qc) qc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            });
+                        }
+                    }
+                }
+            };
+
             document.querySelectorAll('.check-answer-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    const qIndex = parseInt(e.currentTarget.getAttribute('data-qindex'));
+                    const qIndex = parseInt(e.currentTarget.getAttribute('data-qindex'), 10);
                     const qData = lesson.quiz[qIndex];
                     const selectedOption = document.querySelector(`input[name="q${qIndex}"]:checked`);
-                    const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
 
                     if (!selectedOption) {
                         alert("Por favor, selecione uma opção!");
                         return;
                     }
 
-                    const selectedVal = parseInt(selectedOption.value);
-                    if (selectedVal === qData.correctAnswer) {
+                    const selectedVal = parseInt(selectedOption.value, 10);
+                    const isCorrect = selectedVal === qData.correctAnswer;
+                    if (!quizAttemptState[qIndex]) {
+                        quizAttemptState[qIndex] = { checked: true, firstCorrect: isCorrect, lastCorrect: isCorrect };
+                    } else {
+                        quizAttemptState[qIndex].lastCorrect = isCorrect;
+                    }
+
+                    renderQuestionFeedback(qIndex, isCorrect, qData.explanation);
+
+                    if (isCorrect) {
                         answeredQuizzesInCurrentLesson.add(qIndex);
                         refreshCompleteButtonUI();
-                        feedbackDiv.className = 'quiz-feedback show';
-                        feedbackDiv.style.background = 'rgba(16, 185, 129, 0.1)';
-                        feedbackDiv.style.color = '#10b981';
-                        feedbackDiv.style.border = '1px solid #10b981';
-                        feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-check"></i> Correto!</h4><p>${qData.explanation || ''}</p>`;
-                    } else {
-                        feedbackDiv.className = 'quiz-feedback show';
-                        feedbackDiv.style.background = 'rgba(239, 68, 68, 0.1)';
-                        feedbackDiv.style.color = '#ef4444';
-                        feedbackDiv.style.border = '1px solid #ef4444';
-                        feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-xmark"></i> Incorreto.</h4><p>Tente novamente!</p>`;
+                    }
+
+                    // Se todas as questões já foram respondidas e verificadas, calcula e registra a nota automaticamente
+                    if (Object.keys(quizAttemptState).length === lesson.quiz.length) {
+                        finalizeAndRecordQuizScore();
                     }
                 });
             });
+
+            const btnFinishQuiz = document.getElementById('btn-finish-quiz');
+            if (btnFinishQuiz) {
+                btnFinishQuiz.addEventListener('click', () => {
+                    finalizeAndRecordQuizScore();
+                });
+            }
         }
 
         // Checkout Integrado Mercado Pago + Loja (Módulo 6)
@@ -820,6 +1689,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ['CERT_20H', 'CERT_40H', 'CERT_75H'].forEach(tId => {
                 const info = getTierProgressInfo(tId);
                 const isPaid = Boolean(paidTiersMap[tId]);
+                const isPublished = isTierContentPublished(tId);
                 const statusEl = document.getElementById(`tier-status-${tId}`);
                 if (!statusEl) return;
 
@@ -828,7 +1698,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> PAGO + ${info.done}/${info.total} atividades (Liberado!)`;
                 } else if (isPaid && !info.isStudyComplete) {
                     statusEl.className = 'cert-option-status paid-waiting';
-                    statusEl.innerHTML = `<i class="fa-solid fa-lock"></i> PAGO • Faltam ${info.pendingCount} atividades (${info.done}/${info.total})`;
+                    statusEl.innerHTML = isPublished
+                        ? `<i class="fa-solid fa-lock"></i> PAGO • Faltam ${info.pendingCount} atividades (${info.done}/${info.total})`
+                        : `<i class="fa-solid fa-rocket"></i> PAGO • Aulas restantes chegando em breve`;
+                } else if (!isPublished) {
+                    statusEl.className = 'cert-option-status soon';
+                    statusEl.innerHTML = `<i class="fa-solid fa-rocket"></i> Em breve • Próxima atualização`;
                 } else if (!isPaid && info.isStudyComplete) {
                     statusEl.className = 'cert-option-status study-done';
                     statusEl.innerHTML = `<i class="fa-solid fa-check"></i> Atividades concluídas (${info.done}/${info.total}) • Falta pagar`;
@@ -838,35 +1713,68 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
-            // 2. Painel superior resumindo o progresso por módulo
+            // 2. Painel superior resumindo o progresso por módulo (destacando o que já está liberado vs em breve)
             if (overviewBox) {
                 const completed = getCompletedLessons();
                 let modsHtml = '';
                 basicCourseData.modules.forEach(mod => {
                     if (mod.id === 6 || (mod.lessons && mod.lessons[0] && mod.lessons[0].id === '6-1')) return;
                     const modLessons = mod.lessons || [];
-                    const modDone = modLessons.filter(l => completed.includes(l.id)).length;
-                    const isModComplete = modDone === modLessons.length;
+                    const availInMod = modLessons.filter(l => isLessonAvailable(l.id));
+                    const modDone = availInMod.filter(l => completed.includes(l.id)).length;
+
+                    let statusLabel = '';
+                    let rowClass = 'pending';
+                    let rowIcon = 'fa-clock';
+
+                    if (availInMod.length === 0) {
+                        statusLabel = '🚀 Em breve (Próxima atualização)';
+                        rowClass = 'soon';
+                        rowIcon = 'fa-rocket';
+                    } else if (availInMod.length < modLessons.length) {
+                        const doneAvail = modDone === availInMod.length;
+                        statusLabel = `${modDone}/${availInMod.length} aulas liberadas concluídas • Restante em breve`;
+                        rowClass = doneAvail ? 'done' : 'pending';
+                        rowIcon = doneAvail ? 'fa-circle-check' : 'fa-clock';
+                    } else {
+                        const isModComplete = modDone === modLessons.length;
+                        statusLabel = `${modDone}/${modLessons.length} atividades (${isModComplete ? 'Concluído ✓' : `Faltam ${modLessons.length - modDone}`})`;
+                        rowClass = isModComplete ? 'done' : 'pending';
+                        rowIcon = isModComplete ? 'fa-circle-check' : 'fa-clock';
+                    }
+
                     modsHtml += `
-                        <div class="cert-lock-mod-row ${isModComplete ? 'done' : 'pending'}">
+                        <div class="cert-lock-mod-row ${rowClass}">
                             <div>
-                                <i class="fa-solid ${isModComplete ? 'fa-circle-check' : 'fa-clock'}"></i>
+                                <i class="fa-solid ${rowIcon}"></i>
                                 <strong>${mod.title}</strong>
                             </div>
-                            <span>${modDone}/${modLessons.length} atividades (${isModComplete ? 'Concluído ✓' : `Faltam ${modLessons.length - modDone}`})</span>
+                            <span>${statusLabel}</span>
                         </div>
                     `;
                 });
 
-                const info75 = getTierProgressInfo('CERT_75H');
+                const availTotal = availableTrackableLessons.length;
+                const availDone = availableTrackableLessons.filter(item => completed.includes(item.lesson.id)).length;
+                const availPct = availTotal > 0 ? Math.round((availDone / availTotal) * 100) : 0;
+
                 overviewBox.innerHTML = `
+                    ${hasUpcomingUpdates ? `
+                        <div class="cert-update-notice-banner">
+                            <i class="fa-solid fa-rocket"></i>
+                            <div>
+                                <strong>Curso em Atualização Contínua!</strong>
+                                <span>Atualmente estão liberadas as <strong>${availTotal} primeiras atividades</strong> (Módulo 1 completo + Módulo 2 até a Aula 04). Assim que as novas aulas entrarem no ar, os certificados de 20h, 40h e 75h serão desbloqueados automaticamente!</span>
+                            </div>
+                        </div>
+                    ` : ''}
                     <div class="cert-lock-progress-card" style="margin-bottom: 24px;">
                         <div class="d-flex justify-between fw-600" style="font-size: 13px; margin-bottom: 8px;">
-                            <span>SEU PROGRESSO NAS ATIVIDADES DO CURSO</span>
-                            <span style="color: var(--accent-color);">${info75.done} de ${info75.total} atividades concluídas (${info75.percent}%)</span>
+                            <span>${hasUpcomingUpdates ? 'SEU PROGRESSO NAS AULAS LIBERADAS ATUALMENTE' : 'SEU PROGRESSO NAS ATIVIDADES DO CURSO'}</span>
+                            <span style="color: var(--accent-color);">${availDone} de ${availTotal} concluídas (${availPct}%)</span>
                         </div>
                         <div class="progress-bar-container" style="height: 10px; margin-bottom: 14px;">
-                            <div class="progress-bar-fill" style="width: ${info75.percent}%;"></div>
+                            <div class="progress-bar-fill" style="width: ${availPct}%;"></div>
                         </div>
                         <div class="cert-lock-modules-list">
                             ${modsHtml}
@@ -875,11 +1783,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             }
 
-            // 3. Padronização das 4 situações para a opção selecionada (20h, 40h ou 75h):
-            // - Quem ainda NÃO pagou -> PODE PAGAR a qualquer momento!
-            // - Quem JÁ PAGOU -> Só libera a Solicitação do Certificado quando concluir as atividades da opção que pagou!
+            // 3. Padronização das situações para a opção selecionada (20h, 40h ou 75h):
             const selInfo = getTierProgressInfo(selectedTierId);
             const selPaidOrder = paidTiersMap[selectedTierId];
+            const selIsPublished = isTierContentPublished(selectedTierId);
+
+            // CASO 0: Aulas necessárias para este certificado ainda estão em produção (Em breve) e o aluno NÃO pagou ainda
+            if (!selIsPublished && !selPaidOrder) {
+                const targetAvail = getFirstPendingAvailableLesson();
+                if (gateBox) {
+                    gateBox.innerHTML = `
+                        <div class="cert-gate-alert coming-soon-tier">
+                            <div>
+                                <h4>🚀 Certificado de ${selInfo.tier.hoursLabel} — Disponível na Próxima Atualização!</h4>
+                                <p>
+                                    Estamos finalizando as próximas aulas necessárias para a emissão do <strong>${selInfo.tier.titulo}</strong> (${selInfo.tier.descModulos}).
+                                    Enquanto isso, aproveite <strong>100% gratuitamente</strong> o Módulo 1 completo e as Aulas 01 a 04 do Módulo 2! Assim que as novas aulas forem publicadas, esta opção será liberada automaticamente.
+                                </p>
+                            </div>
+                            <button type="button" id="btn-gate-study-avail" class="btn btn-primary">
+                                <i class="fa-solid fa-play"></i> Estudar Aulas Liberadas
+                            </button>
+                        </div>
+                    `;
+                    const btnAvail = document.getElementById('btn-gate-study-avail');
+                    if (btnAvail && targetAvail) {
+                        btnAvail.addEventListener('click', () => loadLesson(targetAvail.mod, targetAvail.lesson));
+                    }
+                }
+                if (confirmBox) confirmBox.style.display = 'none';
+                if (confirmChk) confirmChk.required = false;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-rocket"></i> Em breve — Liberado na próxima atualização das aulas`;
+                }
+                return;
+            }
 
             // CASO A: JÁ PAGOU esta faixa E JÁ CONCLUIU as atividades desta faixa -> LIBERA A SOLICITAÇÃO DO CERTIFICADO!
             if (selPaidOrder && selInfo.isStudyComplete) {
@@ -1061,15 +2000,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Máscara simples de CPF ao digitar
+        // Máscara simples de CPF ao digitar (centralizada em config.js)
         const cpfInput = document.getElementById('cert-cpf');
         if (cpfInput) {
             cpfInput.addEventListener('input', (e) => {
-                let v = e.target.value.replace(/\D/g, '').slice(0, 11);
-                if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-                else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-                else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-                e.target.value = v;
+                if (window.CourseBackend && window.CourseBackend.formatCpfTyping) {
+                    e.target.value = window.CourseBackend.formatCpfTyping(e.target.value);
+                }
             });
         }
 
@@ -1110,6 +2047,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // O titular do certificado é SEMPRE o aluno logado na conta (independentemente de quem foi o titular do cartão no Mercado Pago)
             const stName = (loggedStudent && loggedStudent.nome) || orderData.nome || document.getElementById('cert-nome')?.value || 'Aluno';
             const stCpf = (loggedStudent && loggedStudent.cpf) || orderData.cpf || document.getElementById('cert-cpf')?.value || '-';
+            const stCpfFmt = (stCpf && stCpf !== '-' && window.CourseBackend && window.CourseBackend.formatCpfMask)
+                ? window.CourseBackend.formatCpfMask(stCpf)
+                : stCpf;
             const stEmail = (loggedStudent && loggedStudent.email) || orderData.email || document.getElementById('cert-email')?.value || '-';
             const stTel = (loggedStudent && loggedStudent.telefone) || orderData.telefone || document.getElementById('cert-telefone')?.value || '-';
             const certTitle = orderData.titulo || orderData.carga_horaria || tierProgress.tier.titulo;
@@ -1123,7 +2063,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.getElementById('paid-order-id').textContent = `#${orderData.pedido_id}`;
             document.getElementById('paid-cert-title').textContent = `${certTitle} (${valFmt})`;
-            document.getElementById('paid-student-name').textContent = `${stName} (CPF: ${stCpf})`;
+            document.getElementById('paid-student-name').textContent = `${stName} (CPF: ${stCpfFmt})`;
             document.getElementById('paid-validation-code').textContent = codVal;
             const progEl = document.getElementById('paid-progress-info');
             if (progEl) progEl.textContent = progTxt;
@@ -1132,7 +2072,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const prevTitle = document.getElementById('saved-cert-preview-title');
             const prevMeta = document.getElementById('saved-cert-preview-meta');
             if (prevTitle) prevTitle.textContent = `${certTitle} (${tierProgress.tier.hoursLabel})`;
-            if (prevMeta) prevMeta.textContent = `Aluno(a): ${stName} • CPF: ${stCpf} • Registro: ${codVal}`;
+            if (prevMeta) prevMeta.textContent = `Aluno(a): ${stName} • CPF: ${stCpfFmt} • Registro: ${codVal}`;
 
             // Se o Admin tiver colado um link externo no campo Rastreio/Obs do Pedido na Loja, exibe o botão extra
             const customLinkBox = document.getElementById('admin-custom-cert-link-box');
@@ -1147,8 +2087,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Botão para Abrir / Baixar o Certificado Oficial PRO (Frente e Verso A4 com Selo Dourado e QR Code) a qualquer momento
             const btnOpenPdf = document.getElementById('btn-open-pdf-cert');
             if (btnOpenPdf) {
-                const dataEmissaoManaus = (orderData.data_compra ? new Date(orderData.data_compra) : new Date())
-                    .toLocaleDateString('pt-BR', { timeZone: 'America/Manaus', day: '2-digit', month: 'long', year: 'numeric' });
+                const dataEmissaoManaus = window.CourseBackend && window.CourseBackend.formatManausDate
+                    ? window.CourseBackend.formatManausDate(orderData.data_compra || new Date())
+                    : (orderData.data_compra ? new Date(orderData.data_compra) : new Date())
+                        .toLocaleDateString('pt-BR', { timeZone: 'America/Manaus', day: '2-digit', month: 'long', year: 'numeric' });
                 const cargaUpper = `${tierProgress.tier.hoursLabel.toUpperCase()}`;
 
                 // Garante que o registro oficial já exista no Supabase para o QR Code de validação e Modo Aluno funcionarem 24h
@@ -1187,7 +2129,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ``,
                 `👤 *Dados do Aluno para Emissão:*`,
                 `• *Nome:* ${stName}`,
-                `• *CPF:* ${stCpf}`,
+                `• *CPF:* ${stCpfFmt}`,
                 `• *WhatsApp:* ${stTel}`,
                 `• *E-mail:* ${stEmail}`,
                 ``,
@@ -1482,43 +2424,70 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) { }
 
-        // Busca progresso salvo no Supabase (caso o aluno tenha estudado em outro navegador ou no celular)
-        if (window.CourseBackend && window.CourseBackend.loadStudentProgressFromCloud) {
-            try {
-                const cloudData = await window.CourseBackend.loadStudentProgressFromCloud();
-                if (cloudData) {
-                    // 1. Une aulas concluídas (local + nuvem)
-                    const localCompleted = getCompletedLessons();
-                    const cloudCompleted = Array.isArray(cloudData.completed_lessons)
-                        ? cloudData.completed_lessons
-                        : (Array.isArray(cloudData.completed) ? cloudData.completed : []);
-                    const mergedCompleted = Array.from(new Set([...localCompleted, ...cloudCompleted]));
-                    saveCompletedLessons(mergedCompleted);
+        // 0. Publica em background o catálogo base original das 46 aulas (curso_catalogo_base)
+        //    para o Painel Admin pré-preencher títulos, vídeos e textos (envia apenas se o hash local mudou)
+        if (window.CourseBackend && window.CourseBackend.publishCourseBaseCatalog) {
+            const baseCatalogSnapshot = buildOriginalBaseCatalogSnapshot();
+            window.CourseBackend.publishCourseBaseCatalog(baseCatalogSnapshot).catch(() => {});
+        }
 
-                    // 2. Mescla o segundo exato dos cronômetros (mantém sempre o menor tempo restante já cumprido)
-                    const cloudTimers = cloudData.lesson_timers || cloudData.timers;
-                    if (cloudTimers && typeof cloudTimers === 'object') {
-                        const localTimers = getSavedTimersMap();
-                        const mergedTimers = { ...cloudTimers };
-                        Object.keys(localTimers).forEach(lId => {
-                            if (typeof mergedTimers[lId] === 'number') {
-                                mergedTimers[lId] = Math.min(localTimers[lId], mergedTimers[lId]);
-                            } else {
-                                mergedTimers[lId] = localTimers[lId];
-                            }
-                        });
-                        localStorage.setItem(STORAGE_TIMERS_KEY, JSON.stringify(mergedTimers));
-                    }
+        // Busca em paralelo: (1) configurações/overrides dinâmicos das aulas do Admin + (2) progresso do aluno na nuvem
+        try {
+            const [courseConfigDados, cloudData] = await Promise.all([
+                (window.CourseBackend && window.CourseBackend.loadCourseLessonsConfig)
+                    ? window.CourseBackend.loadCourseLessonsConfig().catch(() => null)
+                    : Promise.resolve(null),
+                (window.CourseBackend && window.CourseBackend.loadStudentProgressFromCloud)
+                    ? window.CourseBackend.loadStudentProgressFromCloud().catch(() => null)
+                    : Promise.resolve(null)
+            ]);
 
-                    // 3. Restaura a última aula aberta da nuvem
-                    const cloudLast = cloudData.last_lesson_id || cloudData.current;
-                    if (cloudLast) {
-                        localStorage.setItem(STORAGE_LAST_LESSON_KEY, cloudLast);
-                    }
-                }
-            } catch (e) {
-                console.warn("Aviso ao sincronizar progresso inicial:", e);
+            if (courseConfigDados) {
+                applyAdminLessonsConfig(courseConfigDados);
             }
+
+            if (cloudData) {
+                // 1. Une aulas concluídas (local + nuvem)
+                const localCompleted = getCompletedLessons();
+                const cloudCompleted = Array.isArray(cloudData.completed_lessons)
+                    ? cloudData.completed_lessons
+                    : (Array.isArray(cloudData.completed) ? cloudData.completed : []);
+                const mergedCompleted = Array.from(new Set([...localCompleted, ...cloudCompleted]));
+                saveCompletedLessons(mergedCompleted);
+
+                // 2. Mescla o segundo exato dos cronômetros (mantém sempre o menor tempo restante já cumprido)
+                const cloudTimers = cloudData.lesson_timers || cloudData.timers;
+                if (cloudTimers && typeof cloudTimers === 'object') {
+                    const localTimers = getSavedTimersMap();
+                    const mergedTimers = { ...cloudTimers };
+                    Object.keys(localTimers).forEach(lId => {
+                        if (typeof mergedTimers[lId] === 'number') {
+                            mergedTimers[lId] = Math.min(localTimers[lId], mergedTimers[lId]);
+                        } else {
+                            mergedTimers[lId] = localTimers[lId];
+                        }
+                    });
+                    localStorage.setItem(STORAGE_TIMERS_KEY, JSON.stringify(mergedTimers));
+                }
+
+                // 3. Restaura a última aula aberta da nuvem
+                const cloudLast = cloudData.last_lesson_id || cloudData.current;
+                if (cloudLast) {
+                    localStorage.setItem(STORAGE_LAST_LESSON_KEY, cloudLast);
+                }
+
+                // 4. Sincroniza tempo acumulado de estudo (total_study_seconds) e melhores notas de quiz (quiz_scores)
+                if (typeof cloudData.total_study_seconds === 'number' && cloudData.total_study_seconds > 0) {
+                    setTotalStudySeconds(Math.max(getTotalStudySeconds(), cloudData.total_study_seconds));
+                }
+                if (cloudData.quiz_scores && typeof cloudData.quiz_scores === 'object') {
+                    Object.keys(cloudData.quiz_scores).forEach(qLessonId => {
+                        saveBestQuizScore(qLessonId, cloudData.quiz_scores[qLessonId]);
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn("Aviso ao sincronizar dados iniciais com o Supabase:", e);
         }
 
         renderSidebar();
@@ -1529,7 +2498,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const savedLessonId = localStorage.getItem(STORAGE_LAST_LESSON_KEY);
                 if (savedLessonId) {
                     const found = allLessons.find(item => item.lesson.id === savedLessonId);
-                    if (found) initialItem = found;
+                    if (found && isLessonAvailable(found.lesson.id)) {
+                        initialItem = found;
+                    } else if (found) {
+                        initialItem = getLastAvailableLessonItem();
+                    }
                 }
             } catch (e) { }
 
@@ -1558,3 +2531,165 @@ window.closeVideoModal = function () {
         modal.classList.remove('active');
     }
 };
+
+// Modal Visualizador Integrado de Materiais & Anexos da Aula (sem expor URLs do Drive/Supabase)
+window.openMaterialModal = function (anexo) {
+    if (!anexo) return;
+
+    let modal = document.getElementById('materialViewerModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'materialViewerModal';
+        modal.className = 'material-viewer-modal';
+        modal.innerHTML = `
+            <div class="material-viewer-dialog" role="dialog" aria-modal="true" aria-labelledby="material-modal-title">
+                <div class="material-viewer-header">
+                    <div class="material-viewer-title-wrap">
+                        <i id="material-modal-icon" class="fa-solid fa-file-lines"></i>
+                        <h3 id="material-modal-title">Material da Aula</h3>
+                    </div>
+                    <div class="material-viewer-header-actions">
+                        <a id="material-modal-download-btn" href="#" download target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display: none;">
+                            <i class="fa-solid fa-download"></i> Baixar Material
+                        </a>
+                        <button type="button" class="material-viewer-close" onclick="window.closeMaterialModal()" aria-label="Fechar visualizador">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="material-viewer-body" class="material-viewer-body"></div>
+            </div>
+        `;
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) window.closeMaterialModal();
+        });
+        document.body.appendChild(modal);
+    }
+
+    const titleEl = document.getElementById('material-modal-title');
+    const iconEl = document.getElementById('material-modal-icon');
+    const dlBtn = document.getElementById('material-modal-download-btn');
+    const bodyEl = document.getElementById('material-viewer-body');
+
+    const tipo = String(anexo.tipo || 'outro').toLowerCase();
+    const origem = String(anexo.origem || 'url').toLowerCase();
+    const allowDl = anexo.permitir_download === true;
+    const rawUrl = String(anexo.url || '').trim();
+    const embedRaw = String(anexo.embed_url || rawUrl).trim();
+    const dlUrl = String(anexo.download_url || rawUrl).trim();
+
+    const escapeAttr = (v) => String(v || '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch] || ch));
+
+    const toGdrivePreview = (u) => {
+        if (!u) return '';
+        if (u.includes('/preview')) return u;
+        const m = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i)
+            || u.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i)
+            || u.match(/drive\.google\.com\/uc\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+        return (m && m[1]) ? `https://drive.google.com/file/d/${m[1]}/preview` : u;
+    };
+
+    const isGdrive = origem === 'gdrive' || embedRaw.includes('drive.google.com') || rawUrl.includes('drive.google.com');
+
+    if (titleEl) titleEl.textContent = anexo.titulo || 'Material da Aula';
+    if (iconEl) {
+        iconEl.className = tipo === 'pdf'
+            ? 'fa-solid fa-file-pdf'
+            : tipo === 'imagem'
+                ? 'fa-solid fa-image'
+                : tipo === 'video'
+                    ? 'fa-solid fa-film'
+                    : tipo === 'documento'
+                        ? 'fa-solid fa-file-lines'
+                        : 'fa-solid fa-paperclip';
+    }
+
+    if (dlBtn) {
+        if (allowDl && dlUrl) {
+            dlBtn.href = dlUrl;
+            dlBtn.style.display = 'inline-flex';
+        } else {
+            dlBtn.href = '#';
+            dlBtn.style.display = 'none';
+        }
+    }
+
+    if (bodyEl) {
+        if (tipo === 'imagem') {
+            const imgSrc = rawUrl || embedRaw;
+            bodyEl.innerHTML = `
+                <div class="material-image-stage" ${allowDl ? '' : 'oncontextmenu="return false;"'}>
+                    <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(anexo.titulo || 'Imagem da aula')}" ${allowDl ? '' : 'draggable="false"'}>
+                </div>
+            `;
+        } else if (tipo === 'video') {
+            if (isGdrive) {
+                const gSrc = toGdrivePreview(embedRaw);
+                bodyEl.innerHTML = `
+                    <div class="material-iframe-stage">
+                        <iframe src="${escapeAttr(gSrc)}" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                        <div class="gdrive-popout-shield" title="Conteúdo integrado à aula" oncontextmenu="return false;"></div>
+                    </div>
+                `;
+            } else {
+                const vSrc = rawUrl || embedRaw;
+                bodyEl.innerHTML = `
+                    <div class="material-video-stage">
+                        <video src="${escapeAttr(vSrc)}" controls ${allowDl ? '' : 'controlsList="nodownload" disablePictureInPicture oncontextmenu="return false;"'} playsinline autoplay></video>
+                    </div>
+                `;
+            }
+        } else if (tipo === 'pdf') {
+            if (isGdrive) {
+                const gSrc = toGdrivePreview(embedRaw);
+                bodyEl.innerHTML = `
+                    <div class="material-iframe-stage">
+                        <iframe src="${escapeAttr(gSrc)}" frameborder="0" allowfullscreen></iframe>
+                        <div class="gdrive-popout-shield" title="Documento integrado à aula" oncontextmenu="return false;"></div>
+                    </div>
+                `;
+            } else {
+                let pdfSrc = embedRaw || rawUrl;
+                if (!allowDl && pdfSrc) {
+                    const basePdf = pdfSrc.split('#')[0];
+                    pdfSrc = `${basePdf}#toolbar=0&navpanes=0&scrollbar=1`;
+                }
+                bodyEl.innerHTML = `
+                    <div class="material-iframe-stage" ${allowDl ? '' : 'oncontextmenu="return false;"'}>
+                        <iframe src="${escapeAttr(pdfSrc)}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                `;
+            }
+        } else {
+            const frameSrc = isGdrive ? toGdrivePreview(embedRaw) : (embedRaw || rawUrl);
+            bodyEl.innerHTML = `
+                <div class="material-iframe-stage" ${allowDl ? '' : 'oncontextmenu="return false;"'}>
+                    <iframe src="${escapeAttr(frameSrc)}" frameborder="0" allowfullscreen></iframe>
+                    ${(isGdrive || !allowDl) ? '<div class="gdrive-popout-shield" title="Material integrado à aula" oncontextmenu="return false;"></div>' : ''}
+                </div>
+            `;
+        }
+    }
+
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+};
+
+window.closeMaterialModal = function () {
+    const modal = document.getElementById('materialViewerModal');
+    const bodyEl = document.getElementById('material-viewer-body');
+    if (bodyEl) bodyEl.innerHTML = '';
+    if (modal) modal.classList.remove('active');
+    document.body.style.overflow = '';
+};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const matModal = document.getElementById('materialViewerModal');
+        if (matModal && matModal.classList.contains('active')) {
+            window.closeMaterialModal();
+        }
+    }
+});
