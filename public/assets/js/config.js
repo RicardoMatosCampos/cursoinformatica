@@ -16,13 +16,19 @@ window.APP_CONFIG = {
     // URL pública oficial usada no QR Code do certificado para validação instantânea (URL limpa sem .html)
     PUBLIC_VALIDATOR_URL: "https://tagsinfor.com.br/validar",
 
+    // Analytics externo opcional (cole seus IDs quando criar as contas gratuitas):
+    // - Google Analytics 4: ex. "G-XXXXXXXXXX" (separa automaticamente traffic_type: internal vs external)
+    // - Microsoft Clarity: ex. "abcd1234ef" (separa automaticamente visitor_segment: admin_owner vs public_visitor)
+    GA4_MEASUREMENT_ID: "",
+    CLARITY_PROJECT_ID: "",
+
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
     MIN_LESSON_SECONDS: 60,
 
     // Última aula liberada com conteúdo completo (vídeo + apostila atualizados).
     // Aulas posteriores exibem automaticamente o aviso convidativo de "Em Breve / Atualização".
-    // Para liberar novas aulas no futuro, basta atualizar este ID (ex.: "2-5", "2-6", "3-1" ou null para liberar tudo).
-    LAST_AVAILABLE_LESSON_ID: "2-4",
+    // Para liberar novas aulas no futuro, basta atualizar este ID (ex.: "2-7", "3-1" ou null para liberar tudo).
+    LAST_AVAILABLE_LESSON_ID: "2-6",
 
     // Limite de Inatividade e Segurança de Sessão do Aluno:
     // - 1 hora (3600s) sem atividade de tela ou vídeo -> avisa 2 minutos antes (120s) se quer continuar logado
@@ -1708,6 +1714,8 @@ document.addEventListener("keydown", (e) => {
 // Normalização automática de URLs limpas (remove .html na barra de endereço em produção
 // e mantém links /aulas, /validar, /certificado funcionando no Live Server local)
 (() => {
+    // Normalização automática de URLs limpas (remove .html na barra de endereço em produção
+    // e mantém links /aulas, /validar, /certificado funcionando no Live Server local)
     if (!window.CourseBackend) return;
     if (!window.CourseBackend.isLocalStaticEnv()) {
         try {
@@ -1737,4 +1745,165 @@ document.addEventListener("keydown", (e) => {
             }
         });
     }
+
+    // =========================================================================
+    // RASTREAMENTO DE VISITAS SEPARADO (VISITANTES EXTERNOS vs. MEUS ACESSOS)
+    // - Marque seu PC/celular uma única vez abrindo: https://tagsinfor.com.br/?meu_acesso=1
+    //   (para desmarcar depois: ?meu_acesso=0)
+    // - Registra 1 sessão leve por visitante em public.config_loja (curso_visit_<id>)
+    //   separando is_owner: true/false e segment: "admin_owner" | "public_visitor"
+    // - Envia a mesma separação automaticamente para GA4 e Microsoft Clarity se configurados
+    // =========================================================================
+    const OWNER_DEVICE_KEY = "tagsinfor_owner_device";
+    const VISIT_SESSION_KEY = "tagsinfor_visit_session_id";
+    const VISIT_PAGES_KEY = "tagsinfor_visit_pages";
+
+    function showOwnerTagBanner(msg) {
+        try {
+            const existing = document.getElementById("tagsinfor-owner-tag-toast");
+            if (existing) existing.remove();
+            const el = document.createElement("div");
+            el.id = "tagsinfor-owner-tag-toast";
+            el.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1.5px solid #c5a059;padding:12px 20px;border-radius:10px;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;z-index:999999;box-shadow:0 12px 32px rgba(0,0,0,0.5);text-align:center;";
+            el.textContent = msg;
+            document.body.appendChild(el);
+            setTimeout(() => { el.remove(); }, 5000);
+        } catch (e) {}
+    }
+
+    function initAnalyticsAndVisitTracker() {
+        const params = new URLSearchParams(window.location.search);
+        const ownerToggle = params.get("meu_acesso");
+        if (ownerToggle === "1" || ownerToggle === "true") {
+            try { localStorage.setItem(OWNER_DEVICE_KEY, "1"); } catch (e) {}
+            params.delete("meu_acesso");
+            const nextQs = params.toString() ? `?${params.toString()}` : "";
+            try { window.history.replaceState(null, "", `${window.location.pathname}${nextQs}${window.location.hash}`); } catch (e) {}
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", () => showOwnerTagBanner("✅ Dispositivo marcado como MEU ACESSO (separado dos visitantes externos)."));
+            } else {
+                showOwnerTagBanner("✅ Dispositivo marcado como MEU ACESSO (separado dos visitantes externos).");
+            }
+        } else if (ownerToggle === "0" || ownerToggle === "false") {
+            try { localStorage.removeItem(OWNER_DEVICE_KEY); } catch (e) {}
+            params.delete("meu_acesso");
+            const nextQs = params.toString() ? `?${params.toString()}` : "";
+            try { window.history.replaceState(null, "", `${window.location.pathname}${nextQs}${window.location.hash}`); } catch (e) {}
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", () => showOwnerTagBanner("ℹ️ Dispositivo voltou para modo VISITANTE EXTERNO."));
+            } else {
+                showOwnerTagBanner("ℹ️ Dispositivo voltou para modo VISITANTE EXTERNO.");
+            }
+        }
+
+        const isLocalDev = window.CourseBackend.isLocalStaticEnv();
+        let isOwner = isLocalDev;
+        try {
+            if (localStorage.getItem(OWNER_DEVICE_KEY) === "1") isOwner = true;
+        } catch (e) {}
+
+        const segment = isLocalDev ? "local_dev" : (isOwner ? "admin_owner" : "public_visitor");
+        const trafficType = isOwner ? "internal" : "external";
+        const cfg = window.APP_CONFIG || {};
+
+        // 1. Google Analytics 4 (se configurado em config.js)
+        const gaId = String(cfg.GA4_MEASUREMENT_ID || "").trim();
+        if (gaId && /^G-[A-Z0-9]+$/i.test(gaId) && !isLocalDev) {
+            const gaScript = document.createElement("script");
+            gaScript.async = true;
+            gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+            document.head.appendChild(gaScript);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            window.gtag("js", new Date());
+            window.gtag("set", "user_properties", { visitor_segment: segment });
+            window.gtag("config", gaId, { traffic_type: trafficType });
+        }
+
+        // 2. Microsoft Clarity (se configurado em config.js)
+        const clarityId = String(cfg.CLARITY_PROJECT_ID || "").trim();
+        if (clarityId && !isLocalDev) {
+            (function (c, l, a, r, i, t, y) {
+                c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+                t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+                y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+            })(window, document, "clarity", "script", clarityId);
+            window.clarity("set", "visitor_segment", segment);
+            window.clarity("set", "traffic_type", trafficType);
+        }
+
+        // 3. Registro leve próprio no Supabase (1 registro por sessão de navegador, já funcionando hoje!)
+        if (isLocalDev || !window.CourseBackend.isSupabaseConfigured()) return;
+
+        let sessionId = "";
+        let visitedPages = [];
+        try {
+            sessionId = sessionStorage.getItem(VISIT_SESSION_KEY) || "";
+            if (!sessionId) {
+                sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+                sessionStorage.setItem(VISIT_SESSION_KEY, sessionId);
+            }
+            visitedPages = JSON.parse(sessionStorage.getItem(VISIT_PAGES_KEY) || "[]");
+            if (!Array.isArray(visitedPages)) visitedPages = [];
+        } catch (e) {
+            sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        const currentPage = (window.location.pathname || "/").replace(/\.html$/i, "") || "/";
+        if (!visitedPages.includes(currentPage)) {
+            visitedPages.push(currentPage);
+            try { sessionStorage.setItem(VISIT_PAGES_KEY, JSON.stringify(visitedPages)); } catch (e) {}
+        }
+
+        const nowIso = new Date().toISOString();
+        const student = window.CourseBackend.getCurrentStudent();
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "");
+        let refOrigin = "direto";
+        try {
+            if (document.referrer) {
+                const refUrl = new URL(document.referrer);
+                if (refUrl.hostname && refUrl.hostname !== window.location.hostname) {
+                    refOrigin = refUrl.hostname;
+                }
+            }
+        } catch (e) {}
+
+        const payload = {
+            chave: `curso_visit_${sessionId}`,
+            updated_at: nowIso,
+            dados: {
+                session_id: sessionId,
+                is_owner: isOwner,
+                segment: segment,
+                traffic_type: trafficType,
+                first_page: visitedPages[0] || currentPage,
+                last_page: currentPage,
+                pages: visitedPages,
+                page_count: visitedPages.length,
+                referrer: refOrigin,
+                utm_source: params.get("utm_source") || "",
+                utm_medium: params.get("utm_medium") || "",
+                utm_campaign: params.get("utm_campaign") || "",
+                device: isMobile ? "mobile" : "desktop",
+                logged_in: Boolean(student && student.nome),
+                last_seen_at: nowIso
+            }
+        };
+
+        const baseUrl = window.CourseBackend.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+            method: "POST",
+            keepalive: true,
+            headers: {
+                "apikey": key,
+                "Authorization": `Bearer ${key}`,
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify(payload)
+        }).catch(() => {});
+    }
+
+    initAnalyticsAndVisitTracker();
 })();

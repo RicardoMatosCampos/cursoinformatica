@@ -1,0 +1,99 @@
+================================================================================
+ROADMAP DE PROMPTS — EVOLUÇÃO FUTURA DA PLATAFORMA TAGSINFOR
+(Arquivo local para uso posterior — ignorado automaticamente pelo .gitignore)
+================================================================================
+
+Este arquivo reúne os 4 prompts prontos e separados por fase e por repositório
+para evoluir a plataforma TagsInfor no momento ideal, sem quebrar o que já
+funciona em produção:
+- Site dos Alunos: cursoinformatica-main (https://tagsinfor.com.br)
+- Painel Admin:    cursoinformatica-admin (https://cursoinformatica-admin.netlify.app)
+
+
+================================================================================
+PROMPT 1 — FASE 1 (SITE DOS ALUNOS: cursoinformatica-main)
+Histórico Escolar do Aluno (PDF), Recibo Oficial de Pagamento e Cupons
+================================================================================
+
+Quero evoluir o site dos alunos da TagsInfor (`cursoinformatica-main` — https://tagsinfor.com.br, integrado ao Supabase e Mercado Pago) adicionando 3 recursos profissionais na área do aluno sem quebrar nada do que já funciona:
+
+1. HISTÓRICO ESCOLAR / BOLETIM DO ALUNO (VISUALIZAÇÃO + PDF):
+- Criar um modal ou seção "Meu Histórico Escolar" acessível na sala de aula (`aulas.html`), alimentado 100% pelos dados reais do aluno no Supabase (`public.config_loja` chave `curso_prog_<cpf_ou_email>`, `total_study_seconds`, `last_activity_at`, `last_lesson_id`, `quiz_scores` e `cert_oficial_*`).
+- Exibir de forma organizada: nome completo, CPF mascarado, percentual geral do curso, aulas concluídas por módulo, tempo total de estudo acumulado (em horas/minutos), notas obtidas em cada atividade/quiz, data do último acesso e certificados já emitidos.
+- Incluir botão "Baixar Histórico em PDF" (usando layout limpo de documento oficial com logo TagsInfor, data de emissão no fuso America/Manaus e identificação do aluno).
+
+2. COMPROVANTE / RECIBO OFICIAL DE PAGAMENTO (PDF):
+- Para cada pedido pago do aluno (`public.pedidos` com `status_pagamento = 'pago'` ou `'approved'`), adicionar o botão "Baixar Recibo / Comprovante" no Módulo 6 / área de certificados.
+- O recibo em PDF deve trazer: número do pedido, ID do pagamento Mercado Pago, data da confirmação, nome e CPF do aluno, descrição do serviço educacional (Certificado 20h / 40h / 75h), valor pago, forma de pagamento e dados do emissor (configuráveis em `config.js` / `config_loja` para exibir CPF do instrutor hoje e Razão Social + CNPJ facilmente no futuro).
+
+3. CAMPO DE CUPOM PROMOCIONAL NO CHECKOUT DO CERTIFICADO:
+- Ler cupons ativos salvos pelo Admin em `public.config_loja` (`chave = 'curso_cupons'`, com código, tipo `%` ou `R$`, valor, validade, carga horária elegível e limite de uso).
+- Adicionar um campo discreto "Possui cupom de desconto?" no checkout do Módulo 6, validando em tempo real o desconto antes de gerar o pagamento no Mercado Pago (garantindo que a validação final do valor também seja respeitada na RPC do Supabase para segurança).
+
+Mantenha URLs limpas (sem `.html`), `escapeHtml` em todos os dados dinâmicos e atualize o cache busting (`?v=`).
+
+
+================================================================================
+PROMPT 2 — FASE 1 (PAINEL ADMIN: cursoinformatica-admin)
+Relatórios Gerenciais, CRM Educacional, Produtividade e Cupons
+================================================================================
+
+Quero evoluir o Painel Administrativo da TagsInfor (`cursoinformatica-admin` — https://cursoinformatica-admin.netlify.app/, conectado ao mesmo Supabase do curso) com uma central completa de Relatórios, CRM Educacional e Promoções usando os dados reais já armazenados (`public.clientes`, `public.pedidos`, `public.config_loja` com `curso_prog_*`, `cert_oficial_*`, `curso_avaliacoes`):
+
+1. CENTRAL DE RELATÓRIOS & DOCUMENTOS (ACESSO TOTAL DO ADMIN):
+- Permitir buscar qualquer aluno por nome, CPF ou e-mail e gerar com 1 clique:
+  - Histórico Escolar Completo do Aluno (PDF) com todas as aulas concluídas, tempo real estudado, notas de quizzes, módulos concluídos e certificados.
+  - Recibo / Comprovante de Pagamento (PDF) de qualquer pedido pago do aluno (com espaço pronto para Razão Social/CNPJ futuro).
+- Botão para Exportar Relatório Geral (CSV/Excel e PDF) com filtros por período, módulo, status de estudo e pagamento.
+
+2. PAINEL DE PRODUTIVIDADE DO CURSO & PONTOS DE ATENÇÃO:
+- Mapa de Abandono (Funil por Aula): calcular com base em `last_lesson_id` e aulas concluídas em qual aula os alunos mais param de avançar, destacando em alerta os 3 maiores gargalos do curso.
+- Desempenho Pedagógico (Quizzes & CSAT): mostrar a média de acerto por quiz (`quiz_scores`) e a média de satisfação + comentários por módulo (`curso_avaliacoes`), destacando aulas/módulos com nota < 70% ou CSAT < 4,0 como "Ponto de Melhoria".
+- Métricas de Produtividade: tempo médio de estudo por aluno, taxa de conclusão por módulo e taxa de conversão (alunos concluintes -> certificados pagos).
+
+3. CRM EDUCACIONAL + GERENCIADOR DE PROMOÇÕES/CUPONS:
+- Segmentação automática de alunos em abas acionáveis com botão direto de WhatsApp (mensagem pré-preenchida editável):
+  - Quentes para Certificado: concluíram as aulas de 20h/40h/75h mas ainda não pagaram o certificado.
+  - Em Risco de Abandono: inativos há mais de 7 / 15 / 30 dias (`last_activity_at`).
+  - Engajados / Embaixadores: deram nota 5 no CSAT (ótimos para pedir depoimento/indicação).
+- Gerenciador de Cupons e Promoções (`config_loja`, chave `curso_cupons`): criar, ativar/desativar e acompanhar quantas vezes cada cupom foi usado (código, desconto % ou R$, validade, limite de usos e faixa de certificado elegível).
+
+
+================================================================================
+PROMPT 3 — FASE 2 (UPGRADE FISCAL — USAR QUANDO ABRIR O NOVO CNPJ)
+Razão Social + CNPJ nos Documentos, Emissão Automática de NFS-e e Automação CRM
+================================================================================
+
+Abri o novo CNPJ da TagsInfor e quero atualizar a plataforma (`cursoinformatica-main` e `cursoinformatica-admin`) para operar com emissão empresarial completa e Nota Fiscal de Serviço Eletrônica (NFS-e):
+
+1. DADOS EMPRESARIAIS (RAZÃO SOCIAL + CNPJ):
+- Armazenar Razão Social, CNPJ, Inscrição Municipal e CNAE de treinamento em `public.config_loja` (`chave = 'curso_dados_fiscais'`), editável pelo Painel Admin.
+- Exibir discretamente a Razão Social e o CNPJ na frente/verso do Certificado Oficial (`certificado.html`), no Validador Público (`validar.html`), no Histórico Escolar e nos Recibos em PDF.
+
+2. EMISSÃO AUTOMÁTICA DE NFS-e (API FISCAL + WEBHOOK):
+- Integrar o fluxo de pagamento aprovado do Mercado Pago (via Supabase Edge Function) à API fiscal [ESCOLHER: Focus NFe / Nuvem Fiscal / eNotas] para emitir automaticamente a NFS-e após confirmação de pagamento.
+- Salvar o número da NFS-e, chave de verificação, link do PDF e XML no registro do pedido (`public.pedidos` ou tabela `curso_notas_fiscais`).
+- Disponibilizar o botão "Baixar Nota Fiscal (PDF / XML)" tanto na conta do aluno quanto no Painel Admin, com opção de reenvio por e-mail/WhatsApp e log de erros fiscais no Admin.
+
+3. AUTOMAÇÃO DE CRM (OPCIONAL):
+- Criar triggers/webhooks (compatíveis com n8n, Brevo ou Resend) para disparar automaticamente: envio da NFS-e + Certificado ao aprovar pagamento, lembrete após 7 dias sem estudo e oferta de cupom para alunos que concluíram 100% de um módulo.
+
+
+================================================================================
+PROMPT 4 — FASE 3 (UPGRADE AVANÇADO — SEMIPRESENCIAL AO VIVO + IA)
+Aulas Ao Vivo na Plataforma, Lista de Presença Automática e Análise com IA
+================================================================================
+
+Quero evoluir a plataforma TagsInfor (`cursoinformatica-main` e `cursoinformatica-admin`) para suportar turmas semipresenciais / aulas ao vivo dentro da própria sala de aula e capturar essas aulas para análise de melhorias com Inteligência Artificial:
+
+1. SALA DE AULA AO VIVO / SEMIPRESENCIAL (COM LISTA DE PRESENÇA):
+- Criar no Admin um agendador de Aulas Ao Vivo (`public.curso_aulas_aovivo` ou `config_loja`): título, módulo, data/hora (America/Manaus), link/embed da transmissão (suportando YouTube Live Não Listado, Jitsi Meet, Daily.co ou Google Meet) e status (`agendada`, `ao_vivo`, `encerrada`, `gravacao_disponivel`).
+- Exibir na sala de aula do aluno (`aulas.html`) um banner/aba "Aula Ao Vivo" com contagem regressiva e player/sala embutida.
+- Presença Automática: registrar automaticamente no Supabase (`public.curso_presencas_aovivo`) quando o aluno entra na aula ao vivo e pings periódicos de permanência, gerando lista de presença completa no Admin (com exportação em PDF/CSV) e comprovante de participação para o aluno.
+
+2. CAPTURA / GRAVAÇÃO + RELATÓRIO DE MELHORIAS COM IA:
+- Após encerrar a aula ao vivo, permitir no Admin vincular o vídeo/áudio gravado (YouTube Não Listado, Google Drive ou Supabase Storage) para que a aula vire automaticamente replay na biblioteca dos alunos.
+- Criar no Admin um botão "Analisar Aula com IA (Gemini)" que recebe a transcrição ou o áudio/vídeo da aula gravada e gera automaticamente um relatório salvo no Supabase contendo:
+  1. Resumo estruturado + Apostila em HTML pronta para publicar na aula;
+  2. Lista das principais dúvidas dos alunos e termos que causaram confusão;
+  3. Diagnóstico didático para o instrutor (ritmo, clareza, trechos que podem ser melhorados na próxima gravação e sugestões de questões de quiz para reforçar os pontos mais difíceis).

@@ -998,7 +998,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <h4><i class="fa-solid fa-circle-check"></i> Já Liberado para Você Hoje</h4>
                             <ul>
                                 <li><strong>Módulo 1 (100% Completo):</strong> Aulas 1 a 5 + Atividade de Fixação</li>
-                                <li><strong>Módulo 2 (Aulas 01 a 04):</strong> Arquivos, Subpastas, Desktop e Pen Drives</li>
+                                <li><strong>Módulo 2 (Aulas 01 a 06):</strong> Arquivos, Subpastas, Desktop, Pen Drives, Extensões e Configurações do Windows <em>(já libera o Certificado de 20h!)</em></li>
                                 <li>Progresso salvo automaticamente na sua conta (PC e Celular)</li>
                             </ul>
                         </div>
@@ -1798,7 +1798,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 <h4>🚀 Certificado de ${selInfo.tier.hoursLabel} — Disponível na Próxima Atualização!</h4>
                                 <p>
                                     Estamos finalizando as próximas aulas necessárias para a emissão do <strong>${selInfo.tier.titulo}</strong> (${selInfo.tier.descModulos}).
-                                    Enquanto isso, aproveite <strong>100% gratuitamente</strong> o Módulo 1 completo e as Aulas 01 a 04 do Módulo 2! Assim que as novas aulas forem publicadas, esta opção será liberada automaticamente.
+                                    Enquanto isso, aproveite <strong>100% gratuitamente</strong> o Módulo 1 completo e as Aulas 01 a 06 do Módulo 2 — onde o <strong>Certificado de 20 Horas</strong> já está liberado! Assim que as novas aulas forem publicadas, esta faixa também será liberada automaticamente.
                                 </p>
                             </div>
                             <button type="button" id="btn-gate-study-avail" class="btn btn-primary">

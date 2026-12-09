@@ -27,17 +27,19 @@ Configurado com **`netlify.toml`** (`pretty_urls = true`), permitindo URLs limpa
 cursoinformatica-main/
 ├── .gitignore                        # Regras de segurança e higiene para GitHub
 ├── netlify.toml                      # Pretty URLs (sem .html), redirects 301 e headers na Netlify
+├── robots.txt                        # Regras de indexação para buscadores (Google)
+├── sitemap.xml                       # Mapa de URLs públicas para Google Search Console
 ├── README.md                         # Documentação do projeto
-├── index.html                        # Portal Inicial
+├── index.html                        # Portal Inicial (SEO Schema.org + Open Graph)
 ├── aulas.html                        # Sala de Aula (Curso Básico)
 ├── avancado.html                     # Sala de Aula (Curso Avançado)
 ├── certificado.html                  # Certificado Oficial (Frente e Verso A4 PDF)
 ├── validar.html                      # Validador Público por Código Único ou CPF
-├── curso-basico.html                 # Redirect de compatibilidade -> aulas.html
-├── curso-avancado.html               # Redirect de compatibilidade -> avancado.html
+├── curso-basico.html                 # Redirect de compatibilidade -> /aulas
+├── curso-avancado.html               # Redirect de compatibilidade -> /avancado
 ├── database/                         # Scripts SQL de banco de dados (local / gitignored)
 │   └── supabase_curso.sql
-├── docs/                             # Documentos e prompts internos (gitignored)
+├── docs/                             # Anotações e prompts internos (local / gitignored)
 └── public/
     ├── favicon.png                   # Favicon otimizado
     └── assets/
@@ -47,11 +49,11 @@ cursoinformatica-main/
         │   ├── certificado.css       # Estilos do Certificado A4 Paisagem
         │   └── validar.css           # Estilos da Página de Validação
         ├── images/
-        │   ├── Professor.png         # Foto do Instrutor
+        │   ├── Professor.png         # Foto do Instrutor (também usada no Open Graph)
         │   ├── selo.png              # Selo Dourado (fundo transparente)
         │   └── cdn.png               # Emblema TagsInfor
         └── js/
-            ├── config.js             # Núcleo Supabase, Auth Unificada, Helpers, Monitor 1h e LGPD
+            ├── config.js             # Núcleo Supabase, Auth, Helpers, Monitor 1h, Analytics e LGPD
             ├── landing.js            # Controlador do Portal Inicial
             ├── curso-basico.js       # Catálogo base das 46 aulas e quizzes
             ├── app-basico.js         # Motor da Sala de Aula, Anexos, KPIs e Checkout Mercado Pago
@@ -70,14 +72,36 @@ cursoinformatica-main/
   * Leitura dinâmica de aulas liberadas, vídeos (YouTube, Google Drive `/preview` e Supabase Storage `<video>`) e materiais anexos (`curso_aulas_conteudo`).
   * Assinatura manuscrita do instrutor carregada dinamicamente do Supabase Storage (`curso_assinatura_instrutor`).
 * **Telemetria EAD & Satisfação**: Tempo acumulado de estudo (`total_study_seconds`), último acesso (`last_activity_at`), última aula (`last_lesson_id`), notas de quizzes (`quiz_scores`) e pesquisa CSAT (1 a 5 estrelas) integrados ao Supabase.
-* **Certificados Independentes (`20h`, `40h` e `75h`)**: Checkout via PIX ou Cartão (Mercado Pago), com liberação condicionada à conclusão das atividades da carga horária escolhida.
+* **Rastreamento de Visitas Separado (Visitantes Externos vs. Proprietário)**:
+  * Grava 1 sessão leve por visitante em `public.config_loja` (`curso_visit_*`) e integra opcionalmente com **Google Analytics 4** e **Microsoft Clarity** (`config.js`).
+  * Acesse uma vez `https://tagsinfor.com.br/?meu_acesso=1` no seu PC/celular para marcar seus próprios acessos separadamente (`admin_owner`), sem misturar com visitantes externos (`public_visitor`).
+* **Certificados Independentes (`20h`, `40h` e `75h`)**: Checkout via PIX ou Cartão (Mercado Pago), com o **1º Certificado de 20h** já liberado ao concluir até a Aula 06 do Módulo 2 (12 atividades).
 * **Proteção de Sessão por Inatividade**: Encerramento automático da sessão do aluno após **1 hora** sem atividade real de tela ou vídeo (com aviso prévio de 2 minutos e salvamento automático do progresso).
-* **Conformidade Legal (LGPD)**: Modais padronizados de Política de Privacidade e Termos de Uso disponíveis em todas as páginas.
+* **SEO & Conformidade Legal (LGPD)**: `Schema.org/Course`, tags Open Graph (WhatsApp/Redes Sociais), `robots.txt`, `sitemap.xml` e modais padronizados de Política de Privacidade e Termos de Uso.
 
 ---
 
-## 🚀 Como Publicar no GitHub / Hospedagem Estática
+## 🚀 Como Enviar para o GitHub e Publicar na Netlify
 
-1. **GitHub Pages**: Envie o repositório para o GitHub e ative *Settings → Pages → Deploy from a branch (`main` / root)*.
-2. **Vercel / Netlify / Cloudflare Pages**: Importe o repositório com *Framework Preset: Other / Static* e diretório raiz `.` (sem etapa de build).
-3. **Servidor Tradicional / Local**: Basta copiar os arquivos da raiz (`*.html` e `public/`) para qualquer pasta pública (`htdocs`, `public_html` ou VS Code Live Server).
+### O que sobe para o GitHub (automático pelo `.gitignore`)
+- **SOBEM:** `*.html`, `netlify.toml`, `robots.txt`, `sitemap.xml`, `README.md`, `.gitignore` e toda a pasta `public/`.
+- **NÃO SOBEM (ficam protegidos no seu PC):** `.vscode/`, `database/*.sql`, `docs/prompts-*.txt`, `.env` e backups.
+
+### Enviando via Git (Terminal / PowerShell)
+```powershell
+# Na pasta do projeto (apenas na primeira vez, se ainda não estiver ligada ao GitHub):
+git init
+git branch -M main
+git remote add origin https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
+
+# A cada atualização:
+git add .
+git status
+git commit -m "Atualizacao plataforma TagsInfor (URLs limpas, aulas 2-5/2-6, analytics e SEO)"
+git push -u origin main
+```
+
+### Deploy Automático na Netlify (`tagsinfor.com.br`)
+1. No painel da Netlify, conecte o repositório do GitHub com **Publish directory:** `.` (sem comando de build).
+2. A Netlify lê automaticamente o `netlify.toml` (ativando URLs limpas sem `.html` e os redirects 301).
+3. Após publicar, abra **`https://tagsinfor.com.br/?meu_acesso=1`** uma vez no seu PC e no seu celular para separar seus acessos dos visitantes externos.
