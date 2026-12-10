@@ -387,6 +387,13 @@ window.CourseBackend = {
             localStorage.removeItem("aluno_cadastrado");
             localStorage.removeItem("tagsinfor_cert_order");
             localStorage.removeItem("tagsinfor_last_act_student");
+            // Encerra o session_id atual da aba para que um próximo login/usuário
+            // crie uma nova linha de visita sem sobrescrever o log do aluno anterior
+            sessionStorage.removeItem("tagsinfor_visit_session_id");
+            sessionStorage.removeItem("tagsinfor_visit_pages");
+            sessionStorage.removeItem("tagsinfor_visit_signed_up");
+            sessionStorage.removeItem("tagsinfor_visit_last_lesson");
+            sessionStorage.removeItem("tagsinfor_visit_student_key");
         } catch (e) { }
     },
 
@@ -1940,6 +1947,7 @@ document.addEventListener("keydown", (e) => {
     const VISIT_META_KEY = "tagsinfor_visit_meta";
     const VISIT_SIGNED_UP_KEY = "tagsinfor_visit_signed_up";
     const VISIT_LAST_LESSON_KEY = "tagsinfor_visit_last_lesson";
+    const VISIT_STUDENT_KEY = "tagsinfor_visit_student_key";
     let visitDebounceTimer = null;
 
     function normalizeVisitPagePath(rawPath) {
@@ -1966,6 +1974,12 @@ document.addEventListener("keydown", (e) => {
         if (isLocalDev || !window.CourseBackend.isSupabaseConfigured()) return;
 
         const params = new URLSearchParams(window.location.search);
+        const student = window.CourseBackend.getCurrentStudent();
+        const isLoggedIn = Boolean(student && (student.nome || student.email || student.cpf));
+        const currStudentKey = isLoggedIn
+            ? String((student.cpf || "").replace(/\D/g, "") || (student.email || "").trim().toLowerCase() || student.cliente_id || "")
+            : "";
+
         let sessionId = "";
         let visitedPages = [];
         let visitMeta = {};
@@ -1973,6 +1987,18 @@ document.addEventListener("keydown", (e) => {
         let storedLastLesson = "";
 
         try {
+            const prevStudentKey = sessionStorage.getItem(VISIT_STUDENT_KEY) || "";
+            if (prevStudentKey && currStudentKey && prevStudentKey !== currStudentKey) {
+                // Troca direta de usuário na mesma aba: inicia nova sessão de visita para não sobrescrever o anterior
+                sessionStorage.removeItem(VISIT_SESSION_KEY);
+                sessionStorage.removeItem(VISIT_PAGES_KEY);
+                sessionStorage.removeItem(VISIT_SIGNED_UP_KEY);
+                sessionStorage.removeItem(VISIT_LAST_LESSON_KEY);
+            }
+            if (currStudentKey) {
+                sessionStorage.setItem(VISIT_STUDENT_KEY, currStudentKey);
+            }
+
             sessionId = sessionStorage.getItem(VISIT_SESSION_KEY) || "";
             if (!sessionId) {
                 sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -2040,8 +2066,6 @@ document.addEventListener("keydown", (e) => {
         } catch (e) {}
 
         const nowIso = new Date().toISOString();
-        const student = window.CourseBackend.getCurrentStudent();
-        const isLoggedIn = Boolean(student && (student.nome || student.email || student.cpf));
         const studentName = isLoggedIn ? String(student.nome || "").trim() : "";
         const studentCpf = isLoggedIn ? String(student.cpf || "").trim() : "";
         const studentEmail = isLoggedIn ? String(student.email || "").trim().toLowerCase() : "";
