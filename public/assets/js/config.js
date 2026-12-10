@@ -19,7 +19,7 @@ window.APP_CONFIG = {
     // Analytics externo opcional (cole seus IDs quando criar as contas gratuitas):
     // - Google Analytics 4: ex. "G-XXXXXXXXXX" (separa automaticamente traffic_type: internal vs external)
     // - Microsoft Clarity: ex. "abcd1234ef" (separa automaticamente visitor_segment: admin_owner vs public_visitor)
-    GA4_MEASUREMENT_ID: "",
+    GA4_MEASUREMENT_ID: "G-SMN5MT0T0Q",
     CLARITY_PROJECT_ID: "",
 
     // Tempo mínimo (em segundos) assistindo ao vídeo / estudando a aula para liberar a conclusão (60s = 1 minuto)
@@ -2160,18 +2160,24 @@ document.addEventListener("keydown", (e) => {
         const { isLocalDev, segment, trafficType } = getVisitContext();
         const cfg = window.APP_CONFIG || {};
 
-        // 1. Google Analytics 4 (se configurado em config.js)
+        // 1. Google Analytics 4 (usa tag oficial do <head> se já carregada, ou injeta via config.js sem duplicar)
         const gaId = String(cfg.GA4_MEASUREMENT_ID || "").trim();
         if (gaId && /^G-[A-Z0-9]+$/i.test(gaId) && !isLocalDev) {
-            const gaScript = document.createElement("script");
-            gaScript.async = true;
-            gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
-            document.head.appendChild(gaScript);
-            window.dataLayer = window.dataLayer || [];
-            window.gtag = function () { window.dataLayer.push(arguments); };
-            window.gtag("js", new Date());
-            window.gtag("set", "user_properties", { visitor_segment: segment });
-            window.gtag("config", gaId, { traffic_type: trafficType });
+            if (!window.__tagsinforGaLoaded) {
+                const gaScript = document.createElement("script");
+                gaScript.async = true;
+                gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+                document.head.appendChild(gaScript);
+                window.dataLayer = window.dataLayer || [];
+                window.gtag = function () { window.dataLayer.push(arguments); };
+                window.gtag("js", new Date());
+                window.gtag("config", gaId, { traffic_type: trafficType });
+                window.__tagsinforGaLoaded = true;
+            }
+            if (typeof window.gtag === "function") {
+                window.gtag("set", "user_properties", { visitor_segment: segment });
+                window.gtag("set", { traffic_type: trafficType });
+            }
         }
 
         // 2. Microsoft Clarity (se configurado em config.js)
