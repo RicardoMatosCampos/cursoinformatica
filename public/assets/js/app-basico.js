@@ -984,6 +984,10 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem(STORAGE_LAST_LESSON_KEY, lesson.id);
         } catch (e) { }
 
+        if (window.CourseBackend && typeof window.CourseBackend.syncVisitSession === 'function') {
+            window.CourseBackend.syncVisitSession({ lastLessonId: lesson.id, debounceMs: 1800 });
+        }
+
         // Destaca aula ativa e expande o módulo correspondente
         expandModuleInSidebar(mod);
         document.querySelectorAll('.lesson-item').forEach(item => {
@@ -1307,17 +1311,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lessonTextContent.innerHTML = contentHtml;
 
-        // Injeta dinamicamente mini-vídeos estratégicos SOMENTE quando publicados pelo Admin no Supabase
-        // (slots sem mini-vídeo publicado permanecem 100% invisíveis para o aluno)
+        // Injeta dinamicamente mini-vídeos estratégicos SOMENTE quando publicados/ativos pelo Admin no Supabase
+        // (aceita ambos os formatos de chaves do Admin; slots sem mini-vídeo ativo permanecem 100% invisíveis)
         const publishedClips = Array.isArray(lesson.miniVideos)
-            ? lesson.miniVideos.filter(c => c && c.publicado !== false && (c.video_embed_url || c.video_url))
+            ? lesson.miniVideos.filter(c => {
+                if (!c || typeof c !== 'object') return false;
+                const isActive = (c.ativo !== undefined ? c.ativo : c.publicado) !== false;
+                const hasMediaUrl = Boolean(c.embed_url || c.video_embed_url || c.url || c.video_url);
+                return isActive && hasMediaUrl;
+            })
             : [];
 
         if (publishedClips.length > 0) {
             const buildClipCardHtml = (clip) => {
-                const rawUrl = extractUrlFromPossibleIframe(clip.video_embed_url || clip.video_url || '');
+                const rawUrl = extractUrlFromPossibleIframe(
+                    clip.embed_url || clip.video_embed_url || clip.url || clip.video_url || ''
+                );
                 if (!rawUrl) return '';
-                const tipo = String(clip.video_tipo || '').trim().toLowerCase();
+                const tipo = String(clip.tipo || clip.video_tipo || '').trim().toLowerCase();
                 let playerHtml = '';
 
                 if (tipo === 'supabase' || isDirectVideoFileUrl(rawUrl)) {
@@ -1362,7 +1373,7 @@ document.addEventListener('DOMContentLoaded', () => {
             publishedClips.forEach(clip => {
                 const cardHtml = buildClipCardHtml(clip);
                 if (!cardHtml) return;
-                const slotId = String(clip.slot_id || '').trim();
+                const slotId = String(clip.slot || clip.slot_id || '').trim();
                 let targetSlot = slotId ? lessonTextContent.querySelector(`[data-clip-slot="${CSS.escape(slotId)}"]`) : null;
 
                 if (targetSlot) {

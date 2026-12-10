@@ -536,6 +536,9 @@ window.CourseBackend = {
                 rpcExecuted = true;
                 if (res.ok && res.aluno) {
                     this.saveStudentSession(res.aluno);
+                    if (typeof this.syncVisitSession === "function") {
+                        this.syncVisitSession({ immediate: true, signedUp: true });
+                    }
                     return res.aluno;
                 }
                 if (res.ok === false && res.erro) {
@@ -608,6 +611,9 @@ window.CourseBackend = {
             tabela_preco: "Tabela Aluno / Cursos VIP"
         };
         this.saveStudentSession(alunoObj);
+        if (typeof this.syncVisitSession === "function") {
+            this.syncVisitSession({ immediate: true, signedUp: true });
+        }
         return alunoObj;
     },
 
@@ -699,6 +705,9 @@ window.CourseBackend = {
                 tabela_preco: cli.tabela_preco || "Varejo"
             };
             this.saveStudentSession(alunoObj);
+            if (typeof this.syncVisitSession === "function") {
+                this.syncVisitSession({ immediate: true });
+            }
             return alunoObj;
         }
 
@@ -723,6 +732,9 @@ window.CourseBackend = {
                     telefone: meta.whatsapp || ""
                 };
                 this.saveStudentSession(alunoObj);
+                if (typeof this.syncVisitSession === "function") {
+                    this.syncVisitSession({ immediate: true });
+                }
                 return alunoObj;
             }
         }
@@ -1925,6 +1937,187 @@ document.addEventListener("keydown", (e) => {
     const OWNER_DEVICE_KEY = "tagsinfor_owner_device";
     const VISIT_SESSION_KEY = "tagsinfor_visit_session_id";
     const VISIT_PAGES_KEY = "tagsinfor_visit_pages";
+    const VISIT_META_KEY = "tagsinfor_visit_meta";
+    const VISIT_SIGNED_UP_KEY = "tagsinfor_visit_signed_up";
+    const VISIT_LAST_LESSON_KEY = "tagsinfor_visit_last_lesson";
+    let visitDebounceTimer = null;
+
+    function normalizeVisitPagePath(rawPath) {
+        let p = String(rawPath || "/").trim();
+        if (!p.startsWith("/")) p = `/${p}`;
+        p = p.replace(/\.html$/i, "");
+        if (p === "/index" || p === "") return "/";
+        return p;
+    }
+
+    function getVisitContext() {
+        const isLocalDev = window.CourseBackend.isLocalStaticEnv();
+        let isOwner = isLocalDev;
+        try {
+            if (localStorage.getItem(OWNER_DEVICE_KEY) === "1") isOwner = true;
+        } catch (e) {}
+        const segment = isLocalDev ? "local_dev" : (isOwner ? "admin_owner" : "public_visitor");
+        const trafficType = isOwner ? "internal" : "external";
+        return { isLocalDev, isOwner, segment, trafficType };
+    }
+
+    function dispatchVisitSessionUpsert(options = {}) {
+        const { isLocalDev, isOwner, segment, trafficType } = getVisitContext();
+        if (isLocalDev || !window.CourseBackend.isSupabaseConfigured()) return;
+
+        const params = new URLSearchParams(window.location.search);
+        let sessionId = "";
+        let visitedPages = [];
+        let visitMeta = {};
+        let signedUpFlag = false;
+        let storedLastLesson = "";
+
+        try {
+            sessionId = sessionStorage.getItem(VISIT_SESSION_KEY) || "";
+            if (!sessionId) {
+                sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+                sessionStorage.setItem(VISIT_SESSION_KEY, sessionId);
+            }
+
+            const rawPages = JSON.parse(sessionStorage.getItem(VISIT_PAGES_KEY) || "[]");
+            if (Array.isArray(rawPages)) {
+                rawPages.forEach((p) => {
+                    const clean = normalizeVisitPagePath(p);
+                    if (!visitedPages.includes(clean)) visitedPages.push(clean);
+                });
+            }
+
+            const rawMeta = sessionStorage.getItem(VISIT_META_KEY);
+            visitMeta = rawMeta ? JSON.parse(rawMeta) : {};
+            if (!visitMeta || typeof visitMeta !== "object") visitMeta = {};
+
+            if (options.signedUp === true) {
+                sessionStorage.setItem(VISIT_SIGNED_UP_KEY, "1");
+            }
+            signedUpFlag = sessionStorage.getItem(VISIT_SIGNED_UP_KEY) === "1";
+
+            if (typeof options.lastLessonId === "string" && options.lastLessonId.trim()) {
+                sessionStorage.setItem(VISIT_LAST_LESSON_KEY, options.lastLessonId.trim());
+            }
+            storedLastLesson = sessionStorage.getItem(VISIT_LAST_LESSON_KEY) || "";
+        } catch (e) {
+            if (!sessionId) {
+                sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+            }
+            if (options.signedUp === true) signedUpFlag = true;
+            if (typeof options.lastLessonId === "string") storedLastLesson = options.lastLessonId.trim();
+        }
+
+        const currentPage = normalizeVisitPagePath(window.location.pathname || "/");
+        if (!visitedPages.includes(currentPage)) {
+            visitedPages.push(currentPage);
+        }
+        try {
+            sessionStorage.setItem(VISIT_PAGES_KEY, JSON.stringify(visitedPages));
+        } catch (e) {}
+
+        // Preserva referrer e UTMs originais da chegada nesta sessão
+        let refOrigin = visitMeta.referrer || "direto";
+        if (!visitMeta.referrer) {
+            try {
+                if (document.referrer) {
+                    const refUrl = new URL(document.referrer);
+                    if (refUrl.hostname && refUrl.hostname !== window.location.hostname) {
+                        refOrigin = refUrl.hostname;
+                    }
+                }
+            } catch (e) {}
+            visitMeta.referrer = refOrigin;
+        }
+        const utmSource = visitMeta.utm_source || params.get("utm_source") || "";
+        const utmMedium = visitMeta.utm_medium || params.get("utm_medium") || "";
+        const utmCampaign = visitMeta.utm_campaign || params.get("utm_campaign") || "";
+        visitMeta.utm_source = utmSource;
+        visitMeta.utm_medium = utmMedium;
+        visitMeta.utm_campaign = utmCampaign;
+        try {
+            sessionStorage.setItem(VISIT_META_KEY, JSON.stringify(visitMeta));
+        } catch (e) {}
+
+        const nowIso = new Date().toISOString();
+        const student = window.CourseBackend.getCurrentStudent();
+        const isLoggedIn = Boolean(student && (student.nome || student.email || student.cpf));
+        const studentName = isLoggedIn ? String(student.nome || "").trim() : "";
+        const studentCpf = isLoggedIn ? String(student.cpf || "").trim() : "";
+        const studentEmail = isLoggedIn ? String(student.email || "").trim().toLowerCase() : "";
+        const studentId = isLoggedIn && student.cliente_id !== undefined && student.cliente_id !== null
+            ? student.cliente_id
+            : null;
+
+        const isClassroomPage = currentPage === "/aulas";
+        const effectiveLastLesson = isClassroomPage
+            ? (typeof options.lastLessonId === "string" && options.lastLessonId.trim()
+                ? options.lastLessonId.trim()
+                : storedLastLesson)
+            : "";
+
+        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "");
+
+        const payload = {
+            chave: `curso_visit_${sessionId}`,
+            updated_at: nowIso,
+            dados: {
+                session_id: sessionId,
+                is_owner: isOwner,
+                segment: segment,
+                traffic_type: trafficType,
+                first_page: visitedPages[0] || currentPage,
+                last_page: currentPage,
+                pages: visitedPages,
+                page_count: visitedPages.length,
+                referrer: refOrigin,
+                utm_source: utmSource,
+                utm_medium: utmMedium,
+                utm_campaign: utmCampaign,
+                device: isMobile ? "mobile" : "desktop",
+                logged_in: isLoggedIn,
+                student_name: studentName,
+                student_cpf: studentCpf,
+                student_email: studentEmail,
+                student_id: studentId,
+                signed_up: Boolean(signedUpFlag),
+                last_lesson_id: effectiveLastLesson,
+                last_seen_at: nowIso
+            }
+        };
+
+        const baseUrl = window.CourseBackend.getBaseUrl();
+        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
+        fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
+            method: "POST",
+            keepalive: true,
+            headers: {
+                "apikey": key,
+                "Authorization": `Bearer ${key}`,
+                "Content-Type": "application/json",
+                "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify(payload)
+        }).catch(() => {});
+    }
+
+    // API pública para atualizar a visita no login, cadastro ou troca de aula (com debounce opcional)
+    window.CourseBackend.syncVisitSession = function (options = {}) {
+        const debounceMs = Number(options && options.debounceMs) || 0;
+        if (debounceMs > 0 && !options.immediate) {
+            if (visitDebounceTimer) clearTimeout(visitDebounceTimer);
+            visitDebounceTimer = setTimeout(() => {
+                visitDebounceTimer = null;
+                dispatchVisitSessionUpsert(options);
+            }, debounceMs);
+            return;
+        }
+        if (visitDebounceTimer) {
+            clearTimeout(visitDebounceTimer);
+            visitDebounceTimer = null;
+        }
+        dispatchVisitSessionUpsert(options);
+    };
 
     function showOwnerTagBanner(msg) {
         try {
@@ -1964,14 +2157,7 @@ document.addEventListener("keydown", (e) => {
             }
         }
 
-        const isLocalDev = window.CourseBackend.isLocalStaticEnv();
-        let isOwner = isLocalDev;
-        try {
-            if (localStorage.getItem(OWNER_DEVICE_KEY) === "1") isOwner = true;
-        } catch (e) {}
-
-        const segment = isLocalDev ? "local_dev" : (isOwner ? "admin_owner" : "public_visitor");
-        const trafficType = isOwner ? "internal" : "external";
+        const { isLocalDev, segment, trafficType } = getVisitContext();
         const cfg = window.APP_CONFIG || {};
 
         // 1. Google Analytics 4 (se configurado em config.js)
@@ -2001,76 +2187,7 @@ document.addEventListener("keydown", (e) => {
         }
 
         // 3. Registro leve próprio no Supabase (1 registro por sessão de navegador, já funcionando hoje!)
-        if (isLocalDev || !window.CourseBackend.isSupabaseConfigured()) return;
-
-        let sessionId = "";
-        let visitedPages = [];
-        try {
-            sessionId = sessionStorage.getItem(VISIT_SESSION_KEY) || "";
-            if (!sessionId) {
-                sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-                sessionStorage.setItem(VISIT_SESSION_KEY, sessionId);
-            }
-            visitedPages = JSON.parse(sessionStorage.getItem(VISIT_PAGES_KEY) || "[]");
-            if (!Array.isArray(visitedPages)) visitedPages = [];
-        } catch (e) {
-            sessionId = `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-        }
-
-        const currentPage = (window.location.pathname || "/").replace(/\.html$/i, "") || "/";
-        if (!visitedPages.includes(currentPage)) {
-            visitedPages.push(currentPage);
-            try { sessionStorage.setItem(VISIT_PAGES_KEY, JSON.stringify(visitedPages)); } catch (e) {}
-        }
-
-        const nowIso = new Date().toISOString();
-        const student = window.CourseBackend.getCurrentStudent();
-        const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "");
-        let refOrigin = "direto";
-        try {
-            if (document.referrer) {
-                const refUrl = new URL(document.referrer);
-                if (refUrl.hostname && refUrl.hostname !== window.location.hostname) {
-                    refOrigin = refUrl.hostname;
-                }
-            }
-        } catch (e) {}
-
-        const payload = {
-            chave: `curso_visit_${sessionId}`,
-            updated_at: nowIso,
-            dados: {
-                session_id: sessionId,
-                is_owner: isOwner,
-                segment: segment,
-                traffic_type: trafficType,
-                first_page: visitedPages[0] || currentPage,
-                last_page: currentPage,
-                pages: visitedPages,
-                page_count: visitedPages.length,
-                referrer: refOrigin,
-                utm_source: params.get("utm_source") || "",
-                utm_medium: params.get("utm_medium") || "",
-                utm_campaign: params.get("utm_campaign") || "",
-                device: isMobile ? "mobile" : "desktop",
-                logged_in: Boolean(student && student.nome),
-                last_seen_at: nowIso
-            }
-        };
-
-        const baseUrl = window.CourseBackend.getBaseUrl();
-        const key = window.APP_CONFIG.SUPABASE_ANON_KEY;
-        fetch(`${baseUrl}/rest/v1/config_loja?on_conflict=chave`, {
-            method: "POST",
-            keepalive: true,
-            headers: {
-                "apikey": key,
-                "Authorization": `Bearer ${key}`,
-                "Content-Type": "application/json",
-                "Prefer": "resolution=merge-duplicates,return=minimal"
-            },
-            body: JSON.stringify(payload)
-        }).catch(() => {});
+        window.CourseBackend.syncVisitSession({ immediate: true });
     }
 
     initAnalyticsAndVisitTracker();

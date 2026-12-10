@@ -194,7 +194,7 @@
         }
 
         const params = new URLSearchParams(window.location.search);
-        const queryTerm = params.get('cpf') || params.get('id') || params.get('codigo');
+        const queryTerm = params.get('codigo') || params.get('id') || params.get('cpf');
         if (queryTerm) {
             window.executarConsulta(queryTerm);
         }
