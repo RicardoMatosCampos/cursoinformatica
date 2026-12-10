@@ -337,13 +337,27 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const defaultLiberada = cutIdx === -1 ? true : idx <= cutIdx;
 
+            // Extrai automaticamente eventuais slots estratégicos de mini-vídeos no HTML da aula
+            // para que o Painel Admin já exiba os pontos exatos disponíveis no texto!
+            const clipSlots = [];
+            const htmlRaw = String(lesson.content || '');
+            const slotRegex = /data-clip-slot="([^"]+)"(?:\s+data-clip-label="([^"]*)")?/g;
+            let sMatch;
+            while ((sMatch = slotRegex.exec(htmlRaw)) !== null) {
+                clipSlots.push({
+                    id: sMatch[1],
+                    label: sMatch[2] || sMatch[1]
+                });
+            }
+
             aulasMap[lesson.id] = {
                 id: lesson.id,
                 modulo: modNum,
                 titulo: lesson.title || '',
                 video_url: lesson.videoUrl || '',
                 conteudo_html: lesson.content || '',
-                liberada: defaultLiberada
+                liberada: defaultLiberada,
+                clip_slots: clipSlots
             };
         });
 
@@ -404,7 +418,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     if (typeof ov.conteudo_html === 'string' && ov.conteudo_html.trim()) {
-                        lesson.content = ov.conteudo_html.trim();
+                        const adminHtml = ov.conteudo_html.trim();
+                        const baseHtml = String(lesson.content || '');
+                        const richPattern = /data-clip-slot=|hw-accordion|hw-challenge-box|m2-sim-box|m2a\d-|p[345]-/;
+                        const baseIsEnriched = richPattern.test(baseHtml);
+                        const adminHasEnriched = richPattern.test(adminHtml);
+                        if (!baseIsEnriched || adminHasEnriched) {
+                            lesson.content = adminHtml;
+                        }
                     }
 
                     const hasAdminVideo = Boolean(
@@ -419,6 +440,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (Array.isArray(ov.anexos)) {
                         lesson.anexos = ov.anexos;
+                    }
+
+                    if (Array.isArray(ov.mini_videos)) {
+                        lesson.miniVideos = ov.mini_videos;
                     }
                 });
             }
@@ -1169,33 +1194,47 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
 
-        // Quiz / Atividade de Fixação (com cálculo de nota % >= 70% e registro no Supabase)
+        // Quiz / Atividade de Fixação (com barra de progresso, explicação rápida, nota % e painel final)
         const savedBestQuizScore = getQuizScoresMap()[lesson.id];
         if (lesson.quiz && lesson.quiz.length > 0) {
+            const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
             contentHtml += `<div class="quiz-container" id="lesson-quiz-container">`;
             contentHtml += `
                 <div class="quiz-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                     <h3><i class="fa-solid fa-clipboard-question"></i> Atividade de Fixação</h3>
                     ${typeof savedBestQuizScore === 'number' ? `<span class="quiz-best-score-pill ${savedBestQuizScore >= 70 ? 'passed' : 'retry'}"><i class="fa-solid fa-trophy"></i> Sua melhor nota: ${savedBestQuizScore}%</span>` : ''}
                 </div>
+                <div class="quiz-progress-bar-wrap" id="quiz-progress-sticky">
+                    <div class="quiz-progress-top">
+                        <span id="quiz-progress-label"><i class="fa-solid fa-list-check"></i> Progresso: <strong>0 de ${lesson.quiz.length}</strong> questões respondidas</span>
+                        <span class="quiz-progress-pct" id="quiz-progress-pct">0%</span>
+                    </div>
+                    <div class="quiz-progress-track">
+                        <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
             `;
 
             lesson.quiz.forEach((q, qIndex) => {
-                contentHtml += `<div class="quiz-question">
-                    <p>${qIndex + 1}. ${q.question}</p>
+                contentHtml += `<div class="quiz-question" id="quiz-card-${qIndex}">
+                    <p class="quiz-question-title"><span class="quiz-q-badge">${qIndex + 1}</span> ${q.question}</p>
                     <div class="quiz-options" id="quiz-${qIndex}">`;
 
                 q.options.forEach((opt, optIndex) => {
+                    const letter = optionLetters[optIndex] || String(optIndex + 1);
                     contentHtml += `
-                        <label class="quiz-option">
-                            <input type="radio" name="q${qIndex}" value="${optIndex}" style="margin-right: 10px;">
-                            ${opt}
+                        <label class="quiz-option quiz-option-card" data-qindex="${qIndex}" data-optindex="${optIndex}">
+                            <input type="radio" name="q${qIndex}" value="${optIndex}">
+                            <span class="quiz-opt-letter">${letter}</span>
+                            <span class="quiz-opt-text">${opt}</span>
                         </label>
                     `;
                 });
 
                 contentHtml += `</div>
-                    <button type="button" class="btn btn-primary btn-sm mt-10 check-answer-btn" data-qindex="${qIndex}" style="margin-top: 16px;">Verificar Resposta</button>
+                    <button type="button" class="btn btn-primary btn-sm mt-10 check-answer-btn" data-qindex="${qIndex}" style="margin-top: 14px;">
+                        <i class="fa-solid fa-check"></i> Verificar Resposta
+                    </button>
                     <div class="quiz-feedback" id="feedback-${qIndex}"></div>
                 </div>`;
             });
@@ -1267,6 +1306,85 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         lessonTextContent.innerHTML = contentHtml;
+
+        // Injeta dinamicamente mini-vídeos estratégicos SOMENTE quando publicados pelo Admin no Supabase
+        // (slots sem mini-vídeo publicado permanecem 100% invisíveis para o aluno)
+        const publishedClips = Array.isArray(lesson.miniVideos)
+            ? lesson.miniVideos.filter(c => c && c.publicado !== false && (c.video_embed_url || c.video_url))
+            : [];
+
+        if (publishedClips.length > 0) {
+            const buildClipCardHtml = (clip) => {
+                const rawUrl = extractUrlFromPossibleIframe(clip.video_embed_url || clip.video_url || '');
+                if (!rawUrl) return '';
+                const tipo = String(clip.video_tipo || '').trim().toLowerCase();
+                let playerHtml = '';
+
+                if (tipo === 'supabase' || isDirectVideoFileUrl(rawUrl)) {
+                    playerHtml = `
+                        <video controls controlsList="nodownload" oncontextmenu="return false;" playsinline preload="metadata" src="${escapeHtmlText(rawUrl)}"></video>
+                    `;
+                } else if (tipo === 'gdrive' || /drive\.google\.com/i.test(rawUrl)) {
+                    const gdriveSrc = normalizeGdriveEmbedUrl(rawUrl);
+                    playerHtml = `
+                        <iframe src="${escapeHtmlText(gdriveSrc)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                        <div class="lesson-clip-gdrive-shield" aria-hidden="true" title="Visualização integrada"></div>
+                    `;
+                } else if (tipo === 'youtube' || /youtu\.be|youtube\.com/i.test(rawUrl)) {
+                    const ytSrc = normalizeYoutubeEmbedUrl(rawUrl);
+                    playerHtml = `
+                        <iframe src="${escapeHtmlText(ytSrc)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    `;
+                } else {
+                    playerHtml = `
+                        <iframe src="${escapeHtmlText(rawUrl)}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+                    `;
+                }
+
+                const destaqueTxt = String(clip.destaque || '🎬 Mini-Vídeo Ilustrativo').trim();
+                const tituloTxt = String(clip.titulo || '').trim();
+                const descTxt = String(clip.descricao || '').trim();
+
+                return `
+                    <div class="lesson-clip-card">
+                        <div class="lesson-clip-header">
+                            <span class="lesson-clip-badge"><i class="fa-solid fa-clapperboard"></i> ${escapeHtmlText(destaqueTxt)}</span>
+                            ${tituloTxt ? `<h4 class="lesson-clip-title">${escapeHtmlText(tituloTxt)}</h4>` : ''}
+                            ${descTxt ? `<p class="lesson-clip-desc">${escapeHtmlText(descTxt)}</p>` : ''}
+                        </div>
+                        <div class="lesson-clip-player">
+                            ${playerHtml}
+                        </div>
+                    </div>
+                `;
+            };
+
+            publishedClips.forEach(clip => {
+                const cardHtml = buildClipCardHtml(clip);
+                if (!cardHtml) return;
+                const slotId = String(clip.slot_id || '').trim();
+                let targetSlot = slotId ? lessonTextContent.querySelector(`[data-clip-slot="${CSS.escape(slotId)}"]`) : null;
+
+                if (targetSlot) {
+                    targetSlot.insertAdjacentHTML('beforeend', cardHtml);
+                } else {
+                    // Fallback para aulas sem slot nomeado ou posição "topo_texto" / "fim_texto"
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'lesson-clip-slot';
+                    wrapper.innerHTML = cardHtml;
+                    if (slotId === 'topo_texto') {
+                        lessonTextContent.prepend(wrapper);
+                    } else {
+                        const anchor = lessonTextContent.querySelector('.lesson-materials-section, .quiz-container, .lesson-nav-footer');
+                        if (anchor) anchor.parentNode.insertBefore(wrapper, anchor);
+                        else lessonTextContent.appendChild(wrapper);
+                    }
+                }
+            });
+        }
+
+        // Inicializa widgets interativos pedagógicos da aula atual (Raio-X, Simulador HD/SSD, Abas, Desafio e Acordeão)
+        initInteractiveLessonWidgets(lessonTextContent);
 
         // Eventos dos botões "Visualizar na Aula" para os anexos da aula atual
         if (anexosAula.length > 0) {
@@ -1407,21 +1525,101 @@ document.addEventListener('DOMContentLoaded', () => {
                 refreshCompleteButtonUI();
             }
 
-            const renderQuestionFeedback = (qIndex, isCorrect, explanation) => {
+            const updateQuizProgressBar = () => {
+                let selectedCount = 0;
+                for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                    if (document.querySelector(`input[name="q${qi}"]:checked`)) {
+                        selectedCount++;
+                    }
+                }
+                const pct = Math.round((selectedCount / lesson.quiz.length) * 100);
+                const lbl = document.getElementById('quiz-progress-label');
+                const pctEl = document.getElementById('quiz-progress-pct');
+                const fillEl = document.getElementById('quiz-progress-fill');
+                if (lbl) lbl.innerHTML = `<i class="fa-solid fa-list-check"></i> Progresso: <strong>${selectedCount} de ${lesson.quiz.length}</strong> questões respondidas`;
+                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (fillEl) fillEl.style.width = `${pct}%`;
+            };
+
+            // Destaque visual das alternativas clicáveis + atualização da barra de progresso
+            document.querySelectorAll('#lesson-quiz-container .quiz-option-card input[type="radio"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const label = e.target.closest('.quiz-option-card');
+                    const qIdx = label ? label.getAttribute('data-qindex') : null;
+                    if (qIdx !== null) {
+                        document.querySelectorAll(`#quiz-${qIdx} .quiz-option-card`).forEach(card => {
+                            card.classList.remove('selected', 'option-correct', 'option-wrong');
+                        });
+                        if (label) label.classList.add('selected');
+                    }
+                    updateQuizProgressBar();
+                });
+            });
+
+            const renderQuestionFeedback = (qIndex, isCorrect, qData, selectedVal) => {
                 const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+                const optionCards = document.querySelectorAll(`#quiz-${qIndex} .quiz-option-card`);
+                optionCards.forEach(card => {
+                    const optIdx = parseInt(card.getAttribute('data-optindex'), 10);
+                    card.classList.remove('option-correct', 'option-wrong');
+                    if (optIdx === selectedVal) {
+                        card.classList.add(isCorrect ? 'option-correct' : 'option-wrong');
+                    }
+                });
+
                 if (!feedbackDiv) return;
+                const explanation = (qData && qData.explanation) || '';
+                const reviewHint = (qData && qData.reviewHint) || '';
+                const hasReviewSection = Boolean(document.getElementById('review-videos-section'));
+
                 feedbackDiv.className = 'quiz-feedback show';
                 if (isCorrect) {
                     feedbackDiv.style.background = 'rgba(16, 185, 129, 0.1)';
-                    feedbackDiv.style.color = '#10b981';
+                    feedbackDiv.style.color = '#d1fae5';
                     feedbackDiv.style.border = '1px solid #10b981';
-                    feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-check"></i> Correto!</h4><p>${explanation || ''}</p>`;
+                    feedbackDiv.innerHTML = `
+                        <h4 style="color:#34d399; margin:0 0 6px 0;"><i class="fa-solid fa-circle-check"></i> Resposta Correta!</h4>
+                        ${explanation ? `<div class="quiz-quick-exp"><strong>💡 Explicação Rápida:</strong> ${explanation}</div>` : ''}
+                    `;
                 } else {
                     feedbackDiv.style.background = 'rgba(239, 68, 68, 0.1)';
-                    feedbackDiv.style.color = '#ef4444';
+                    feedbackDiv.style.color = '#fecaca';
                     feedbackDiv.style.border = '1px solid #ef4444';
-                    feedbackDiv.innerHTML = `<h4><i class="fa-solid fa-circle-xmark"></i> Incorreto.</h4><p>Revise o conteúdo e tente novamente!</p>`;
+                    feedbackDiv.innerHTML = `
+                        <h4 style="color:#f87171; margin:0 0 6px 0;"><i class="fa-solid fa-circle-xmark"></i> Ainda não foi dessa vez!</h4>
+                        ${explanation ? `<div class="quiz-quick-exp"><strong>💡 Explicação Rápida:</strong> ${explanation}</div>` : ''}
+                        ${reviewHint ? `
+                            <div class="quiz-review-tip">
+                                <i class="fa-solid fa-video"></i>
+                                <span>${escapeHtmlText(reviewHint)}</span>
+                                ${hasReviewSection ? `<a href="#review-videos-section" class="quiz-review-jump">Ir aos vídeos ↑</a>` : ''}
+                            </div>
+                        ` : '<p style="margin:6px 0 0 0; font-size:13px;">Revise o conteúdo da aula e tente novamente!</p>'}
+                    `;
                 }
+            };
+
+            const resetQuizAttempt = () => {
+                Object.keys(quizAttemptState).forEach(k => delete quizAttemptState[k]);
+                answeredQuizzesInCurrentLesson.clear();
+                for (let qi = 0; qi < lesson.quiz.length; qi++) {
+                    document.querySelectorAll(`input[name="q${qi}"]`).forEach(inp => { inp.checked = false; });
+                    document.querySelectorAll(`#quiz-${qi} .quiz-option-card`).forEach(card => {
+                        card.classList.remove('selected', 'option-correct', 'option-wrong');
+                    });
+                    const fb = document.getElementById(`feedback-${qi}`);
+                    if (fb) {
+                        fb.className = 'quiz-feedback';
+                        fb.innerHTML = '';
+                        fb.removeAttribute('style');
+                    }
+                }
+                const resultBanner = document.getElementById('quiz-result-banner');
+                if (resultBanner) resultBanner.style.display = 'none';
+                updateQuizProgressBar();
+                refreshCompleteButtonUI();
+                const qc = document.getElementById('lesson-quiz-container');
+                if (qc) qc.scrollIntoView({ behavior: 'smooth', block: 'start' });
             };
 
             const finalizeAndRecordQuizScore = async () => {
@@ -1431,6 +1629,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let qi = 0; qi < lesson.quiz.length; qi++) {
                     const selectedOption = document.querySelector(`input[name="q${qi}"]:checked`);
                     if (!selectedOption) {
+                        const missingCard = document.getElementById(`quiz-card-${qi}`);
+                        if (missingCard) missingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         alert(`Por favor, responda a questão ${qi + 1} antes de finalizar a atividade!`);
                         return;
                     }
@@ -1441,10 +1641,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else {
                         quizAttemptState[qi].lastCorrect = isCorrect;
                     }
-                    renderQuestionFeedback(qi, isCorrect, lesson.quiz[qi].explanation);
+                    renderQuestionFeedback(qi, isCorrect, lesson.quiz[qi], selectedVal);
                     if (quizAttemptState[qi].firstCorrect) firstTryHits++;
                     if (isCorrect) currentHits++;
                 }
+
+                updateQuizProgressBar();
 
                 // Nota final baseada nos acertos da tentativa atual (0 a 100%)
                 const scorePct = Math.round((currentHits / lesson.quiz.length) * 100);
@@ -1471,49 +1673,76 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const resultBanner = document.getElementById('quiz-result-banner');
                 if (resultBanner) {
-                    resultBanner.style.display = 'block';
-                    resultBanner.className = `quiz-result-banner ${approved ? 'approved' : 'failed'}`;
-                    if (approved) {
-                        resultBanner.innerHTML = `
-                            <div class="quiz-result-row">
-                                <div>
-                                    <h4>✅ Aprovado com ${scorePct}%! (${currentHits}/${lesson.quiz.length} acertos)</h4>
-                                    <p>Excelente desempenho! Sua melhor nota (${bestScore}%) foi registrada na sua conta e a conclusão da atividade está liberada.</p>
-                                </div>
-                            </div>
-                        `;
+                    const tierClass = scorePct >= 80 ? 'approved' : (scorePct >= 60 ? 'medium' : 'failed');
+                    const ringColor = scorePct >= 80 ? '#10b981' : (scorePct >= 60 ? '#f59e0b' : '#ef4444');
+                    const radius = 38;
+                    const circumference = +(2 * Math.PI * radius).toFixed(2);
+                    const dashOffset = +(circumference * (1 - scorePct / 100)).toFixed(2);
+
+                    let headline = '';
+                    let submsg = '';
+                    if (scorePct >= 80) {
+                        headline = isFixacaoLesson
+                            ? `🏆 Excelente! Módulo ${modNumForQuiz} dominado!`
+                            : `🏆 Excelente desempenho!`;
+                        submsg = `Você acertou <strong>${currentHits} de ${lesson.quiz.length} questões</strong> (${scorePct}%). Sua melhor nota (${bestScore}%) já está salva na sua conta!`;
+                    } else if (scorePct >= 60) {
+                        headline = `👏 Bom trabalho! Vale revisar os erros.`;
+                        submsg = approved
+                            ? `Você atingiu <strong>${scorePct}%</strong> (${currentHits}/${lesson.quiz.length} acertos) e já garantiu a aprovação! Se quiser buscar 100%, pode refazer a atividade.`
+                            : `Você fez <strong>${scorePct}%</strong> (${currentHits}/${lesson.quiz.length} acertos). O mínimo recomendado é <strong>70%</strong> — revise os erros acima e tente novamente!`;
                     } else {
-                        resultBanner.innerHTML = `
-                            <div class="quiz-result-row">
-                                <div>
-                                    <h4>⚠️ Nota obtida: ${scorePct}% (${currentHits}/${lesson.quiz.length} acertos)</h4>
-                                    <p>O aproveitamento mínimo recomendado é <strong>70%</strong>. Revise as questões destacadas e refaça a atividade!</p>
-                                </div>
-                                <button type="button" id="btn-retry-quiz" class="btn btn-primary btn-sm">
-                                    <i class="fa-solid fa-rotate-left"></i> Refazer Atividade
-                                </button>
+                        headline = `📚 Que tal rever os vídeos acima e tentar de novo?`;
+                        submsg = `Você acertou <strong>${currentHits} de ${lesson.quiz.length} questões</strong> (${scorePct}%). Dê uma olhada rápida nos vídeos de revisão e refaça a atividade — você vai longe!`;
+                    }
+
+                    const nextModNum = nextItem ? getModuleNumber(nextItem.mod) : null;
+                    const nextBtnLabel = nextItem
+                        ? (nextModNum && nextModNum !== modNumForQuiz ? `Ir para o Módulo ${nextModNum}` : 'Próxima Aula')
+                        : '';
+
+                    resultBanner.style.display = 'block';
+                    resultBanner.className = `quiz-result-banner ${tierClass}`;
+                    resultBanner.innerHTML = `
+                        <div class="quiz-result-panel">
+                            <div class="quiz-score-ring-wrap">
+                                <svg class="quiz-score-ring" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+                                    <circle class="quiz-ring-bg" cx="48" cy="48" r="${radius}"></circle>
+                                    <circle class="quiz-ring-fg" cx="48" cy="48" r="${radius}" style="stroke:${ringColor}; stroke-dasharray:${circumference}; stroke-dashoffset:${circumference};" data-target-offset="${dashOffset}"></circle>
+                                </svg>
+                                <div class="quiz-score-ring-text" style="color:${ringColor};">${scorePct}%</div>
                             </div>
-                        `;
-                        const retryBtn = document.getElementById('btn-retry-quiz');
-                        if (retryBtn) {
-                            retryBtn.addEventListener('click', () => {
-                                Object.keys(quizAttemptState).forEach(k => delete quizAttemptState[k]);
-                                answeredQuizzesInCurrentLesson.clear();
-                                for (let qi = 0; qi < lesson.quiz.length; qi++) {
-                                    document.querySelectorAll(`input[name="q${qi}"]`).forEach(inp => { inp.checked = false; });
-                                    const fb = document.getElementById(`feedback-${qi}`);
-                                    if (fb) {
-                                        fb.className = 'quiz-feedback';
-                                        fb.innerHTML = '';
-                                        fb.removeAttribute('style');
-                                    }
-                                }
-                                resultBanner.style.display = 'none';
-                                refreshCompleteButtonUI();
-                                const qc = document.getElementById('lesson-quiz-container');
-                                if (qc) qc.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            });
-                        }
+                            <div class="quiz-result-info">
+                                <h4>${headline}</h4>
+                                <p>${submsg}</p>
+                                <div class="quiz-result-actions">
+                                    <button type="button" id="btn-retry-quiz" class="btn btn-secondary btn-sm">
+                                        <i class="fa-solid fa-rotate-left"></i> Refazer Atividade
+                                    </button>
+                                    ${nextItem ? `
+                                        <button type="button" id="btn-quiz-go-next" class="btn btn-primary btn-sm">
+                                            ${escapeHtmlText(nextBtnLabel)} <i class="fa-solid fa-arrow-right"></i>
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Dispara animação suave do círculo de progresso
+                    requestAnimationFrame(() => {
+                        const fg = resultBanner.querySelector('.quiz-ring-fg');
+                        if (fg) fg.style.strokeDashoffset = fg.getAttribute('data-target-offset');
+                    });
+
+                    const retryBtn = document.getElementById('btn-retry-quiz');
+                    if (retryBtn) retryBtn.addEventListener('click', resetQuizAttempt);
+
+                    const nextModBtn = document.getElementById('btn-quiz-go-next');
+                    if (nextModBtn && nextItem) {
+                        nextModBtn.addEventListener('click', () => {
+                            loadLesson(nextItem.mod, nextItem.lesson);
+                        });
                     }
                 }
             };
@@ -1537,7 +1766,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         quizAttemptState[qIndex].lastCorrect = isCorrect;
                     }
 
-                    renderQuestionFeedback(qIndex, isCorrect, qData.explanation);
+                    renderQuestionFeedback(qIndex, isCorrect, qData, selectedVal);
+                    updateQuizProgressBar();
 
                     if (isCorrect) {
                         answeredQuizzesInCurrentLesson.add(qIndex);
@@ -1565,6 +1795,2085 @@ document.addEventListener('DOMContentLoaded', () => {
         // Rola o conteúdo para o topo tanto no desktop (.content-wrapper) quanto no mobile (window)
         if (contentWrapper) contentWrapper.scrollTo(0, 0);
         window.scrollTo(0, 0);
+    }
+
+    let activeBootSimInterval = null;
+
+    function initInteractiveLessonWidgets(container) {
+        if (!container) return;
+
+        if (activeBootSimInterval) {
+            clearInterval(activeBootSimInterval);
+            activeBootSimInterval = null;
+        }
+
+        // 1. Raio-X Interativo do Gabinete (Aula 2)
+        const xrayWidget = container.querySelector('#hw-xray-widget');
+        if (xrayWidget) {
+            const XRAY_DATA = {
+                placamae: {
+                    analogy: '🦴 Analogia: O Esqueleto e Sistema Nervoso',
+                    name: 'Placa-mãe (Motherboard)',
+                    desc: 'É a maior placa do computador. O papel dela é sustentar e conectar todas as outras peças (processador, memória, SSD e cabos) para que elas conversem entre si em harmonia.',
+                    tip: '💡 <strong>Na prática:</strong> É nela também que ficam ligadas as portas USB, de vídeo e de rede atrás do computador.'
+                },
+                cpu: {
+                    analogy: '🧠 Analogia: O Cérebro',
+                    name: 'Processador (CPU)',
+                    desc: 'CPU significa Unidade Central de Processamento. É a peça que faz bilhões de cálculos por segundo, executa seus cliques e obedece aos comandos dos programas.',
+                    tip: '💡 <strong>Lembre-se:</strong> A caixa grande se chama <em>Gabinete</em> — a CPU é apenas este pequeno chip superpotente que fica lá dentro!'
+                },
+                ram: {
+                    analogy: '📚 Analogia: A Mesa de Trabalho',
+                    name: 'Memória RAM',
+                    desc: 'É uma memória temporária e ultrarrápida. Quando você abre um programa ou uma aba do navegador, ele é colocado na RAM para o processador trabalhar rápido. Ao desligar o PC, a RAM esvazia.',
+                    tip: '💡 <strong>Na prática:</strong> Quanto mais RAM (ex.: 8 GB ou 16 GB), mais programas você consegue deixar abertos ao mesmo tempo sem travar.'
+                },
+                storage: {
+                    analogy: '🗄️ Analogia: O Arquivo / Guarda-roupas',
+                    name: 'HD e SSD (Armazenamento)',
+                    desc: 'É onde ficam salvos de forma permanente o Windows, suas fotos, vídeos, currículos e programas — mesmo quando o computador está desligado da tomada.',
+                    tip: '💡 <strong>Diferença chave:</strong> O HD usa disco mecânico (mais lento); o SSD usa chips eletrônicos e faz o PC ligar em segundos!'
+                },
+                fonte: {
+                    analogy: '❤️ Analogia: O Coração',
+                    name: 'Fonte de Energia',
+                    desc: 'Recebe a energia elétrica da tomada (110V/220V) e converte na voltagem exata e segura que cada componente interno precisa para funcionar sem queimar.',
+                    tip: '💡 <strong>Na prática:</strong> Se o PC não dá nenhum sinal de vida, o cabo de energia ou a chave traseira da fonte é a primeira coisa a conferir.'
+                }
+            };
+
+            const nodes = xrayWidget.querySelectorAll('[data-xray-part]');
+            const elAnalogy = xrayWidget.querySelector('#hw-xray-analogy');
+            const elName = xrayWidget.querySelector('#hw-xray-name');
+            const elDesc = xrayWidget.querySelector('#hw-xray-desc');
+            const elTip = xrayWidget.querySelector('#hw-xray-tip');
+
+            nodes.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-xray-part');
+                    const info = XRAY_DATA[key];
+                    if (!info) return;
+                    nodes.forEach(n => n.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (elAnalogy) elAnalogy.textContent = info.analogy;
+                    if (elName) elName.textContent = info.name;
+                    if (elDesc) elDesc.textContent = info.desc;
+                    if (elTip) elTip.innerHTML = info.tip;
+                });
+            });
+        }
+
+        // 2. Simulador Interativo: Inicialização do Windows (HD 45s vs. SSD 8s)
+        const simBox = container.querySelector('#hw-boot-simulator');
+        if (simBox) {
+            const btnStart = simBox.querySelector('#btn-sim-boot');
+            const btnReset = simBox.querySelector('#btn-sim-reset');
+            const hdBar = simBox.querySelector('#sim-hd-bar');
+            const ssdBar = simBox.querySelector('#sim-ssd-bar');
+            const hdTime = simBox.querySelector('#sim-hd-time');
+            const ssdTime = simBox.querySelector('#sim-ssd-time');
+            const hdStatus = simBox.querySelector('#sim-hd-status');
+            const ssdStatus = simBox.querySelector('#sim-ssd-status');
+            const resBox = simBox.querySelector('#sim-boot-result');
+
+            const resetSim = () => {
+                if (activeBootSimInterval) {
+                    clearInterval(activeBootSimInterval);
+                    activeBootSimInterval = null;
+                }
+                if (hdBar) hdBar.style.width = '0%';
+                if (ssdBar) ssdBar.style.width = '0%';
+                if (hdTime) hdTime.textContent = '0s / 45s';
+                if (ssdTime) ssdTime.textContent = '0s / 8s';
+                if (hdStatus) hdStatus.textContent = 'Pronto para iniciar o teste...';
+                if (ssdStatus) ssdStatus.textContent = 'Pronto para iniciar o teste...';
+                if (resBox) {
+                    resBox.style.display = 'none';
+                    resBox.innerHTML = '';
+                }
+                if (btnStart) {
+                    btnStart.disabled = false;
+                    btnStart.innerHTML = '<i class="fa-solid fa-play"></i> Simular Inicialização do Windows';
+                }
+                if (btnReset) btnReset.style.display = 'none';
+            };
+
+            if (btnStart) {
+                btnStart.addEventListener('click', () => {
+                    resetSim();
+                    btnStart.disabled = true;
+                    btnStart.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Simulando...';
+                    if (btnReset) btnReset.style.display = 'inline-flex';
+
+                    let simSec = 0;
+                    const stepSimSec = 0.5;
+                    activeBootSimInterval = setInterval(() => {
+                        simSec = Math.min(45, +(simSec + stepSimSec).toFixed(1));
+
+                        const ssdSec = Math.min(8, simSec);
+                        const ssdPct = Math.round((ssdSec / 8) * 100);
+                        if (ssdBar) ssdBar.style.width = `${ssdPct}%`;
+                        if (ssdTime) ssdTime.textContent = `${Math.round(ssdSec)}s / 8s`;
+                        if (ssdStatus) {
+                            if (ssdSec < 3) ssdStatus.textContent = 'Lendo sistema em alta velocidade...';
+                            else if (ssdSec < 8) ssdStatus.textContent = 'Carregando Área de Trabalho...';
+                            else ssdStatus.innerHTML = '<strong style="color:#34d399;">✓ Windows pronto para usar em 8 segundos!</strong>';
+                        }
+
+                        const hdPct = Math.round((simSec / 45) * 100);
+                        if (hdBar) hdBar.style.width = `${hdPct}%`;
+                        if (hdTime) hdTime.textContent = `${Math.round(simSec)}s / 45s`;
+                        if (hdStatus) {
+                            if (simSec < 12) hdStatus.textContent = 'Girando disco mecânico e buscando arquivos do sistema...';
+                            else if (simSec < 28) hdStatus.textContent = 'Carregando tela do Windows (aguarde)...';
+                            else if (simSec < 45) hdStatus.textContent = 'Carregando ícones e programas iniciais...';
+                            else hdStatus.innerHTML = '<strong style="color:#fbbf24;">✓ Windows pronto após 45 segundos.</strong>';
+                        }
+
+                        if (simSec >= 8 && resBox && resBox.style.display === 'none') {
+                            resBox.style.display = 'block';
+                            resBox.innerHTML = '⚡ <strong>O SSD já terminou em 8 segundos!</strong> Observe como o HD mecânico ainda precisa de muito mais tempo girando o disco para abrir a mesma tela.';
+                        }
+
+                        if (simSec >= 45) {
+                            clearInterval(activeBootSimInterval);
+                            activeBootSimInterval = null;
+                            if (resBox) {
+                                resBox.innerHTML = '🏆 <strong>Resultado da Simulação:</strong> O <strong>SSD (8s)</strong> foi mais de <strong>5x mais rápido</strong> que o <strong>HD tradicional (45s)</strong> para ligar o mesmo Windows!';
+                            }
+                            if (btnStart) {
+                                btnStart.disabled = false;
+                                btnStart.innerHTML = '<i class="fa-solid fa-play"></i> Simular Novamente';
+                            }
+                        }
+                    }, 75);
+                });
+            }
+            if (btnReset) btnReset.addEventListener('click', resetSim);
+        }
+
+        // 3. Abas de Periféricos (Entrada / Saída / Entrada e Saída)
+        const tabsBox = container.querySelector('#hw-periph-tabs');
+        if (tabsBox) {
+            const tabBtns = tabsBox.querySelectorAll('[data-periph-tab]');
+            const tabPanels = tabsBox.querySelectorAll('[data-periph-panel]');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-periph-tab');
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabPanels.forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    const panel = tabsBox.querySelector(`[data-periph-panel="${target}"]`);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+        }
+
+        // 4. Mini-Desafio "Classifique o Periférico"
+        const challengeBox = container.querySelector('#hw-periph-challenge');
+        if (challengeBox) {
+            const CHALLENGE_ITEMS = [
+                { name: 'Monitor', icon: 'fa-solid fa-desktop', answer: 'saida', exp: 'O Monitor exibe imagens e resultados do computador para você (Saída).' },
+                { name: 'Teclado', icon: 'fa-solid fa-keyboard', answer: 'entrada', exp: 'O Teclado envia letras e comandos que você digita para dentro do PC (Entrada).' },
+                { name: 'Pen Drive', icon: 'fa-brands fa-usb', answer: 'misto', exp: 'O Pen Drive envia arquivos para o PC e também recebe arquivos salvos nele (Entrada e Saída).' },
+                { name: 'Impressora', icon: 'fa-solid fa-print', answer: 'saida', exp: 'A Impressora transforma o documento digital em folha impressa (Saída).' },
+                { name: 'Microfone', icon: 'fa-solid fa-microphone', answer: 'entrada', exp: 'O Microfone capta sua voz e envia o áudio para dentro do computador (Entrada).' },
+                { name: 'HD Externo', icon: 'fa-solid fa-hard-drive', answer: 'misto', exp: 'O HD Externo tanto envia quanto grava arquivos e backups (Entrada e Saída).' }
+            ];
+
+            let idx = 0;
+            let score = 0;
+            let answered = false;
+
+            const elCounter = challengeBox.querySelector('#hw-ch-counter');
+            const elIcon = challengeBox.querySelector('#hw-ch-icon');
+            const elName = challengeBox.querySelector('#hw-ch-name');
+            const elFeedback = challengeBox.querySelector('#hw-ch-feedback');
+            const btnNext = challengeBox.querySelector('#hw-ch-next');
+            const btnRestart = challengeBox.querySelector('#hw-ch-restart');
+            const answerBtns = challengeBox.querySelectorAll('[data-ch-answer]');
+
+            const renderItem = () => {
+                answered = false;
+                const item = CHALLENGE_ITEMS[idx];
+                if (elCounter) elCounter.textContent = `Item ${idx + 1} de ${CHALLENGE_ITEMS.length} • Pontos: ${score}`;
+                if (elIcon) elIcon.innerHTML = `<i class="${item.icon}"></i>`;
+                if (elName) elName.textContent = item.name;
+                if (elFeedback) {
+                    elFeedback.style.display = 'none';
+                    elFeedback.className = 'hw-challenge-feedback';
+                    elFeedback.textContent = '';
+                }
+                if (btnNext) btnNext.style.display = 'none';
+                if (btnRestart) btnRestart.style.display = 'none';
+                answerBtns.forEach(b => {
+                    b.disabled = false;
+                    b.classList.remove('correct', 'wrong');
+                });
+            };
+
+            answerBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (answered) return;
+                    answered = true;
+                    const chosen = btn.getAttribute('data-ch-answer');
+                    const item = CHALLENGE_ITEMS[idx];
+                    const isRight = chosen === item.answer;
+                    if (isRight) score++;
+
+                    answerBtns.forEach(b => {
+                        b.disabled = true;
+                        const a = b.getAttribute('data-ch-answer');
+                        if (a === item.answer) b.classList.add('correct');
+                        else if (b === btn && !isRight) b.classList.add('wrong');
+                    });
+
+                    if (elCounter) elCounter.textContent = `Item ${idx + 1} de ${CHALLENGE_ITEMS.length} • Pontos: ${score}`;
+                    if (elFeedback) {
+                        elFeedback.style.display = 'block';
+                        elFeedback.className = `hw-challenge-feedback ${isRight ? 'ok' : 'err'}`;
+                        elFeedback.innerHTML = isRight
+                            ? `✅ <strong>Mandou bem!</strong> ${item.exp}`
+                            : `❌ <strong>Quase lá!</strong> ${item.exp}`;
+                    }
+
+                    if (idx < CHALLENGE_ITEMS.length - 1) {
+                        if (btnNext) btnNext.style.display = 'inline-flex';
+                    } else {
+                        if (elFeedback) {
+                            elFeedback.innerHTML += `<br><strong style="display:inline-block;margin-top:6px;">🎯 Desafio concluído: você acertou ${score} de ${CHALLENGE_ITEMS.length} periféricos!</strong>`;
+                        }
+                        if (btnRestart) btnRestart.style.display = 'inline-flex';
+                    }
+                });
+            });
+
+            if (btnNext) {
+                btnNext.addEventListener('click', () => {
+                    idx++;
+                    renderItem();
+                });
+            }
+            if (btnRestart) {
+                btnRestart.addEventListener('click', () => {
+                    idx = 0;
+                    score = 0;
+                    renderItem();
+                });
+            }
+            renderItem();
+        }
+
+        // 5. Guia Rápido em Acordeão com Checkboxes
+        const accItems = container.querySelectorAll('.hw-acc-item');
+        accItems.forEach(item => {
+            const trigger = item.querySelector('[data-acc-toggle]');
+            const progressEl = item.querySelector('.hw-acc-progress');
+            const checkboxes = item.querySelectorAll('input[type="checkbox"]');
+
+            if (trigger) {
+                trigger.addEventListener('click', () => {
+                    item.classList.toggle('open');
+                });
+            }
+
+            const updateAccProgress = () => {
+                let checkedCount = 0;
+                checkboxes.forEach(cb => {
+                    const lbl = cb.closest('.hw-check-item');
+                    if (cb.checked) {
+                        checkedCount++;
+                        if (lbl) lbl.classList.add('checked');
+                    } else if (lbl) {
+                        lbl.classList.remove('checked');
+                    }
+                });
+                if (progressEl) {
+                    const allDone = checkedCount === checkboxes.length && checkboxes.length > 0;
+                    progressEl.textContent = allDone ? `✓ ${checkedCount}/${checkboxes.length}` : `${checkedCount}/${checkboxes.length}`;
+                    progressEl.classList.toggle('done', allDone);
+                }
+            };
+
+            checkboxes.forEach(cb => cb.addEventListener('change', updateAccProgress));
+            updateAccProgress();
+        });
+
+        // 6. Abas "Ligar com Segurança" vs. "Desligar com Segurança" (Aula 3)
+        const p3PowerTabs = container.querySelector('#p3-power-tabs');
+        if (p3PowerTabs) {
+            const btns = p3PowerTabs.querySelectorAll('[data-p3-tab]');
+            const panels = p3PowerTabs.querySelectorAll('[data-p3-panel]');
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-p3-tab');
+                    btns.forEach(b => b.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    const panel = p3PowerTabs.querySelector(`[data-p3-panel="${target}"]`);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+        }
+
+        // 7. Painel de Conexões Interativo (Aula 3)
+        const p3PortsWidget = container.querySelector('#p3-ports-widget');
+        if (p3PortsWidget) {
+            const PORTS_DATA = {
+                power: {
+                    badge: '🔵 Botão Frontal / Lateral',
+                    name: 'Botão Power (Liga / Desliga)',
+                    desc: 'É o botão principal usado para ligar o computador ou notebook. Evite usá-lo para desligar no dia a dia — use apenas em caso de travamento total.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Nenhum cabo — é um botão físico com o símbolo <code>⏻</code>.'
+                },
+                reset: {
+                    badge: '🟠 Botão de Emergência',
+                    name: 'Botão Reset (Reinicialização Forçada)',
+                    desc: 'Um botão menor (presente em gabinetes) usado apenas para forçar a reinicialização imediata em caso de travamento grave do sistema. Use com cautela para não perder dados não salvos.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Nenhum cabo — botão físico compacto próximo ao botão Power.'
+                },
+                usb: {
+                    badge: '🟣 Conexão Universal',
+                    name: 'Portas USB (Retangulares / USB-C)',
+                    desc: 'São as entradas mais usadas no computador. Servem tanto para ligar periféricos quanto para transferir arquivos e carregar celulares.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Teclado, mouse, pen drive, HD externo, impressora, webcam e cabo do celular.'
+                },
+                video: {
+                    badge: '🩵 Saída de Vídeo',
+                    name: 'Portas HDMI ou VGA',
+                    desc: 'É por onde a imagem sai do computador para aparecer na tela. O HDMI é moderno (leva imagem em alta definição + áudio no mesmo cabo); o VGA é o conector azul mais antigo com dois parafusinhos laterais.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Cabo HDMI (preto/fino) ou cabo VGA (ponta azul) vindo do monitor, TV ou projetor.'
+                },
+                rj45: {
+                    badge: '🌐 Internet via Cabo',
+                    name: 'Porta de Rede (Ethernet / RJ45)',
+                    desc: 'Entrada quadrada parecida com a de telefone fixo (porém maior). Oferece conexão de internet muito mais rápida e estável do que o Wi-Fi.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Cabo de rede (RJ45) vindo do roteador ou modem — encaixa até dar um "clique".'
+                },
+                p2verde: {
+                    badge: '🟢 Saída de Áudio',
+                    name: 'Conector P2 Verde (Som)',
+                    desc: 'Entrada redonda padrão de áudio usada para enviar o som do computador para fora.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Pino redondo (P2 3,5mm) de fones de ouvido ou caixas de som.'
+                },
+                p2rosa: {
+                    badge: '🩷 Entrada de Áudio',
+                    name: 'Conector P2 Rosa (Microfone)',
+                    desc: 'Entrada redonda padrão dedicada exclusivamente para captar a sua voz em chamadas, reuniões e gravações.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Pino redondo (P2 3,5mm) do microfone ou o pino rosa de headsets.'
+                },
+                energia: {
+                    badge: '⚡ Alimentação Elétrica',
+                    name: 'Entrada de Energia (Fonte / Carregador)',
+                    desc: 'É por onde a eletricidade entra para alimentar todo o equipamento. No desktop fica atrás da fonte (3 pinos); no notebook fica na lateral para o carregador.',
+                    cable: '🔌 <strong>O que encaixa aqui:</strong> Cabo de força (3 pinos) ligado a um filtro de linha/nobreak, ou a fonte original do notebook.'
+                }
+            };
+
+            const portBtns = p3PortsWidget.querySelectorAll('[data-p3-port]');
+            const elBadge = p3PortsWidget.querySelector('#p3-port-badge');
+            const elName = p3PortsWidget.querySelector('#p3-port-name');
+            const elDesc = p3PortsWidget.querySelector('#p3-port-desc');
+            const elCable = p3PortsWidget.querySelector('#p3-port-cable');
+
+            portBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-p3-port');
+                    const info = PORTS_DATA[key];
+                    if (!info) return;
+                    portBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (elBadge) elBadge.textContent = info.badge;
+                    if (elName) elName.textContent = info.name;
+                    if (elDesc) elDesc.textContent = info.desc;
+                    if (elCable) elCable.innerHTML = info.cable;
+                });
+            });
+        }
+
+        // 8. Mini-Simulador de Carga do Nobreak (600 VA) (Aula 3)
+        const nbSim = container.querySelector('#p3-nobreak-sim');
+        if (nbSim) {
+            const nbBtns = nbSim.querySelectorAll('[data-nb-test]');
+            const nbScreen = nbSim.querySelector('#p3-nb-screen');
+            const nbTitle = nbSim.querySelector('#p3-nb-title');
+            const nbBar = nbSim.querySelector('#p3-nb-bar');
+            const nbDesc = nbSim.querySelector('#p3-nb-desc');
+
+            nbBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const testType = btn.getAttribute('data-nb-test');
+                    nbBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    if (testType === 'pc') {
+                        if (nbScreen) {
+                            nbScreen.classList.remove('is-overload');
+                            nbScreen.classList.add('is-safe');
+                        }
+                        if (nbTitle) nbTitle.innerHTML = '✅ <span style="color:#6ee7b7;">CARGA SEGURA (~320 VA / 600 VA) — Bateria pronta!</span>';
+                        if (nbBar) {
+                            nbBar.style.width = '53%';
+                            nbBar.style.background = 'linear-gradient(90deg, #059669, #34d399)';
+                        }
+                        if (nbDesc) nbDesc.textContent = 'Excelente! Um computador de mesa + monitor trabalham com folga em um nobreak de 600 VA. Se a energia cair, você terá tempo tranquilo para salvar seus arquivos e desligar pelo Menu Iniciar.';
+                    } else {
+                        if (nbScreen) {
+                            nbScreen.classList.remove('is-safe');
+                            nbScreen.classList.add('is-overload');
+                        }
+                        if (nbTitle) nbTitle.innerHTML = '🚨 <span style="color:#fca5a5;">SOBRECARGA! (~1.100 VA / 600 VA) — Risco de desarmar ou queimar o nobreak!</span>';
+                        if (nbBar) {
+                            nbBar.style.width = '100%';
+                            nbBar.style.background = 'linear-gradient(90deg, #dc2626, #f87171)';
+                        }
+                        if (nbDesc) nbDesc.innerHTML = '<strong>NUNCA ligue impressoras a laser ou multifuncionais no nobreak!</strong> Ao aquecer o fusor para imprimir, ela gera um pico enorme de corrente que desarma o equipamento ou destrói a bateria. Ligue a impressora em um <strong>filtro de linha separado</strong>.';
+                    }
+                });
+            });
+        }
+
+        // 9. Timeline Interativa da Evolução do Windows (Aula 4)
+        const winTimeline = container.querySelector('#p4-win-timeline');
+        if (winTimeline) {
+            const WIN_VERSIONS = {
+                '95': {
+                    year: 'Ano: 1995',
+                    tag: '🚀 Trouxe o Botão Iniciar',
+                    title: 'Windows 95',
+                    desc: 'Uma verdadeira revolução na história da informática! Foi a primeira versão a trazer o famoso <strong>Botão Iniciar</strong> e a Barra de Tarefas, moldando como usamos computadores até hoje.'
+                },
+                '98': {
+                    year: 'Ano: 1998',
+                    tag: '🌐 Popularizou a Internet',
+                    title: 'Windows 98',
+                    desc: 'Trouxe muito mais estabilidade, suporte melhorado a dispositivos USB e foi o grande responsável por <strong>popularizar o acesso à internet</strong> dentro das casas.'
+                },
+                'xp': {
+                    year: 'Ano: 2001',
+                    tag: '❤️ O Mais Amado',
+                    title: 'Windows XP',
+                    desc: 'Um dos sistemas operacionais mais queridos e duradouros da história. Extremamente leve, intuitivo e lembrado até hoje pela clássica tela de fundo verde com céu azul.'
+                },
+                'vista': {
+                    year: 'Ano: 2007',
+                    tag: '💎 Visual Pesado',
+                    title: 'Windows Vista',
+                    desc: 'Apostou em um visual chamativo com janelas transparentes (efeito Aero), mas era considerado <strong>muito pesado</strong> e travava com facilidade nos computadores simples da época.'
+                },
+                '7': {
+                    year: 'Ano: 2009',
+                    tag: '🏆 Sucesso Corporativo',
+                    title: 'Windows 7',
+                    desc: 'Corrigiu tudo o que o Vista errou: ficou <strong>rápido, estável e seguro</strong>. Foi um sucesso absoluto em escritórios e escolas por mais de uma década.'
+                },
+                '8': {
+                    year: 'Ano: 2012',
+                    tag: '📱 Blocos para Toque',
+                    title: 'Windows 8 e 8.1',
+                    desc: 'Mudança radical: a Microsoft removeu o Menu Iniciar clássico e colocou uma tela cheia de <strong>blocos coloridos</strong> pensada para tablets — o que confundiu muitos usuários de PC.'
+                },
+                '10': {
+                    year: 'Ano: 2015',
+                    tag: '💻 Unificou PC e Notebook',
+                    title: 'Windows 10',
+                    desc: 'Trouxe o Menu Iniciar de volta, unificou a experiência em desktops e notebooks e entregou um sistema robusto, confiável e com longo período de suporte.'
+                },
+                '11': {
+                    year: 'Ano: 2021',
+                    tag: '✨ Padrão Atual',
+                    title: 'Windows 11',
+                    desc: 'O <strong>padrão atual do mercado</strong>! Tem design moderno com Menu Iniciar centralizado (inspirado em smartphones), foco em produtividade com múltiplas janelas e forte integração com a nuvem.'
+                }
+            };
+
+            const verBtns = winTimeline.querySelectorAll('[data-win-ver]');
+            const elYear = winTimeline.querySelector('#p4-win-year');
+            const elTag = winTimeline.querySelector('#p4-win-tag');
+            const elTitle = winTimeline.querySelector('#p4-win-title');
+            const elDesc = winTimeline.querySelector('#p4-win-desc');
+
+            verBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const ver = btn.getAttribute('data-win-ver');
+                    const info = WIN_VERSIONS[ver];
+                    if (!info) return;
+                    verBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (elYear) elYear.textContent = info.year;
+                    if (elTag) elTag.textContent = info.tag;
+                    if (elTitle) elTitle.textContent = info.title;
+                    if (elDesc) elDesc.innerHTML = info.desc;
+                });
+            });
+        }
+
+        // 10. Mini-Desafio "Qual SO escolher?" (Aula 4)
+        const soChallenge = container.querySelector('#p4-so-challenge');
+        if (soChallenge) {
+            const SO_SCENARIOS = [
+                {
+                    scenario: 'Reviver um computador antigo que está lento',
+                    icon: 'fa-solid fa-recycle',
+                    answer: 'linux',
+                    exp: 'O Linux é gratuito, superleve e seguro — ideal para dar vida nova a computadores mais antigos que não rodam o Windows 11.'
+                },
+                {
+                    scenario: 'Trabalhar em um escritório padrão com Excel, Word e sistemas corporativos',
+                    icon: 'fa-solid fa-briefcase',
+                    answer: 'windows',
+                    exp: 'O Windows é o sistema padrão exigido na maioria das empresas, escritórios e programas administrativos do mercado.'
+                },
+                {
+                    scenario: 'Usar um MacBook ou iMac focado em design no ecossistema Apple',
+                    icon: 'fa-brands fa-apple',
+                    answer: 'macos',
+                    exp: 'O macOS é o sistema exclusivo dos computadores da Apple (MacBook/iMac), conhecido pela estabilidade e integração com iPhone/iPad.'
+                }
+            ];
+
+            let idx = 0;
+            let score = 0;
+            let answered = false;
+
+            const elCounter = soChallenge.querySelector('#p4-ch-counter');
+            const elIcon = soChallenge.querySelector('#p4-ch-icon');
+            const elScenario = soChallenge.querySelector('#p4-ch-scenario');
+            const elFeedback = soChallenge.querySelector('#p4-ch-feedback');
+            const btnNext = soChallenge.querySelector('#p4-ch-next');
+            const btnRestart = soChallenge.querySelector('#p4-ch-restart');
+            const answerBtns = soChallenge.querySelectorAll('[data-so-answer]');
+
+            const renderScenario = () => {
+                answered = false;
+                const item = SO_SCENARIOS[idx];
+                if (elCounter) elCounter.textContent = `Cenário ${idx + 1} de ${SO_SCENARIOS.length} • Pontos: ${score}`;
+                if (elIcon) elIcon.innerHTML = `<i class="${item.icon}"></i>`;
+                if (elScenario) elScenario.textContent = item.scenario;
+                if (elFeedback) {
+                    elFeedback.style.display = 'none';
+                    elFeedback.className = 'hw-challenge-feedback';
+                    elFeedback.textContent = '';
+                }
+                if (btnNext) btnNext.style.display = 'none';
+                if (btnRestart) btnRestart.style.display = 'none';
+                answerBtns.forEach(b => {
+                    b.disabled = false;
+                    b.classList.remove('correct', 'wrong');
+                });
+            };
+
+            answerBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (answered) return;
+                    answered = true;
+                    const chosen = btn.getAttribute('data-so-answer');
+                    const item = SO_SCENARIOS[idx];
+                    const isRight = chosen === item.answer;
+                    if (isRight) score++;
+
+                    answerBtns.forEach(b => {
+                        b.disabled = true;
+                        const a = b.getAttribute('data-so-answer');
+                        if (a === item.answer) b.classList.add('correct');
+                        else if (b === btn && !isRight) b.classList.add('wrong');
+                    });
+
+                    if (elCounter) elCounter.textContent = `Cenário ${idx + 1} de ${SO_SCENARIOS.length} • Pontos: ${score}`;
+                    if (elFeedback) {
+                        elFeedback.style.display = 'block';
+                        elFeedback.className = `hw-challenge-feedback ${isRight ? 'ok' : 'err'}`;
+                        elFeedback.innerHTML = isRight
+                            ? `✅ <strong>Escolha perfeita!</strong> ${item.exp}`
+                            : `❌ <strong>Boa tentativa!</strong> ${item.exp}`;
+                    }
+
+                    if (idx < SO_SCENARIOS.length - 1) {
+                        if (btnNext) btnNext.style.display = 'inline-flex';
+                    } else {
+                        if (elFeedback) {
+                            elFeedback.innerHTML += `<br><strong style="display:inline-block;margin-top:6px;">🎯 Desafio concluído: você acertou ${score} de ${SO_SCENARIOS.length} cenários!</strong>`;
+                        }
+                        if (btnRestart) btnRestart.style.display = 'inline-flex';
+                    }
+                });
+            });
+
+            if (btnNext) {
+                btnNext.addEventListener('click', () => {
+                    idx++;
+                    renderScenario();
+                });
+            }
+            if (btnRestart) {
+                btnRestart.addEventListener('click', () => {
+                    idx = 0;
+                    score = 0;
+                    renderScenario();
+                });
+            }
+            renderScenario();
+        }
+
+        // 11. Mini Área de Trabalho Interativa (Aula 5)
+        const deskWidget = container.querySelector('#p5-desktop-widget');
+        if (deskWidget) {
+            const DESK_INFO = {
+                wallpaper: {
+                    badge: '🖼️ Fundo Personalizável',
+                    title: 'Papel de Parede (Wallpaper)',
+                    desc: 'É a imagem de fundo da tela inicial do Windows. Pode ser uma paisagem, o logotipo da empresa ou uma foto pessoal — totalmente personalizável sem afetar seus arquivos.'
+                },
+                icons: {
+                    badge: '📁 Atalhos Rápidos',
+                    title: 'Ícones da Área de Trabalho',
+                    desc: 'São os pequenos desenhos na tela que funcionam como atalhos rápidos para abrir suas pastas, programas, Lixeira e arquivos mais usados com dois cliques.'
+                },
+                taskbar: {
+                    badge: '📊 Controle Principal',
+                    title: 'Barra de Tarefas',
+                    desc: 'Fica na parte inferior da tela. Reúne o Menu Iniciar, a barra de pesquisa e mostra todos os programas abertos no momento para você alternar entre eles com 1 clique.'
+                },
+                tray: {
+                    badge: '🕒 Canto Inferior Direito',
+                    title: 'Relógio e Área de Notificação',
+                    desc: 'Onde você confere hora e data, controla o volume do som, verifica o sinal do Wi-Fi/internet, nível da bateria (em notebooks) e notificações do Windows.'
+                }
+            };
+
+            const deskBtns = deskWidget.querySelectorAll('[data-desk-part]');
+            const elBadge = deskWidget.querySelector('#p5-desk-badge');
+            const elTitle = deskWidget.querySelector('#p5-desk-title');
+            const elDesc = deskWidget.querySelector('#p5-desk-desc');
+
+            deskBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-desk-part');
+                    const info = DESK_INFO[key];
+                    if (!info) return;
+                    deskBtns.forEach(b => {
+                        b.classList.toggle('active', b.getAttribute('data-desk-part') === key);
+                    });
+                    if (elBadge) elBadge.textContent = info.badge;
+                    if (elTitle) elTitle.textContent = info.title;
+                    if (elDesc) elDesc.textContent = info.desc;
+                });
+            });
+        }
+
+        // 12. Simulação Rápida da Barra de Pesquisa do Menu Iniciar (Aula 5)
+        const searchSim = container.querySelector('#p5-start-search');
+        if (searchSim) {
+            const searchInput = searchSim.querySelector('#p5-search-input');
+            const searchRes = searchSim.querySelector('#p5-search-result');
+            const chips = searchSim.querySelectorAll('[data-search-fill]');
+
+            const MOCK_APPS = [
+                { keys: ['calc', 'calculadora'], icon: 'fa-solid fa-calculator', name: 'Calculadora', desc: 'Aplicativo nativo do Windows para fazer contas rápidas.' },
+                { keys: ['bloco', 'notas', 'notepad'], icon: 'fa-solid fa-file-lines', name: 'Bloco de Notas', desc: 'Editor de texto simples e leve para anotações rápidas.' },
+                { keys: ['word', 'doc', 'texto'], icon: 'fa-solid fa-file-word', name: 'Microsoft Word', desc: 'Programa profissional para criar currículos, cartas e relatórios.' },
+                { keys: ['config', 'engrenagem', 'wifi', 'som'], icon: 'fa-solid fa-gear', name: 'Configurações do Windows', desc: 'Painel para mudar papel de parede, Wi-Fi, som, senha e impressoras.' },
+                { keys: ['excel', 'planilha'], icon: 'fa-solid fa-file-excel', name: 'Microsoft Excel', desc: 'Editor de planilhas eletrônicas, fórmulas e controles financeiros.' }
+            ];
+
+            const runMockSearch = (termRaw) => {
+                if (!searchRes) return;
+                const term = String(termRaw || '').trim().toLowerCase();
+                if (!term) {
+                    searchRes.innerHTML = '<i class="fa-solid fa-lightbulb" style="color:#fbbf24;"></i> Experimente digitar ou clicar em um dos botões acima para ver como o Windows encontra programas na hora!';
+                    return;
+                }
+                const match = MOCK_APPS.find(app => app.keys.some(k => term.includes(k) || k.includes(term)));
+                if (match) {
+                    searchRes.innerHTML = `<strong style="color:#6ee7b7;"><i class="${match.icon}"></i> Melhor correspondência encontrada: ${match.name}</strong><br><span>${match.desc} <em>(É só clicar ou apertar Enter para abrir!)</em></span>`;
+                } else {
+                    searchRes.innerHTML = `<i class="fa-solid fa-magnifying-glass" style="color:#60a5fa;"></i> Buscando por <strong>"${escapeHtmlText(termRaw.trim())}"</strong> nos aplicativos, arquivos e configurações do Windows...`;
+                }
+            };
+
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => runMockSearch(e.target.value));
+            }
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const val = chip.getAttribute('data-search-fill') || '';
+                    if (searchInput) searchInput.value = val;
+                    runMockSearch(val);
+                });
+            });
+        }
+
+        // 13. Simulador Real de Janela do Windows (Bloco de Notas - Teste) (Aula 5)
+        const winSim = container.querySelector('#p5-window-sim');
+        if (winSim) {
+            const stage = winSim.querySelector('#p5-win-stage');
+            const mockWin = winSim.querySelector('#p5-mock-window');
+            const closedBox = winSim.querySelector('#p5-win-closed-state');
+            const closedMsg = winSim.querySelector('#p5-closed-msg');
+            const btnMin = winSim.querySelector('#p5-btn-min');
+            const btnMax = winSim.querySelector('#p5-btn-max');
+            const btnClose = winSim.querySelector('#p5-btn-close');
+            const btnReopen = winSim.querySelector('#p5-btn-reopen');
+            const tbItem = winSim.querySelector('#p5-tb-notepad');
+            const statusMsg = winSim.querySelector('#p5-win-status-msg');
+
+            let isMax = false;
+            let state = 'open'; // 'open' | 'minimized' | 'closed'
+
+            const showWindow = (statusText) => {
+                state = 'open';
+                if (mockWin) mockWin.style.display = 'block';
+                if (closedBox) closedBox.style.display = 'none';
+                if (tbItem) {
+                    tbItem.style.display = 'inline-flex';
+                    tbItem.classList.add('active');
+                    tbItem.classList.remove('minimized');
+                }
+                if (statusMsg && statusText) statusMsg.textContent = statusText;
+            };
+
+            if (btnMin) {
+                btnMin.addEventListener('click', () => {
+                    state = 'minimized';
+                    if (mockWin) mockWin.style.display = 'none';
+                    if (closedBox) closedBox.style.display = 'block';
+                    if (closedMsg) closedMsg.innerHTML = '➖ <strong>Janela minimizada!</strong> O Bloco de Notas <strong>continua aberto</strong> na Barra de Tarefas lá embaixo — clique nele para restaurar.';
+                    if (btnReopen) btnReopen.innerHTML = '<i class="fa-solid fa-up-right-from-square"></i> Restaurar da Barra de Tarefas';
+                    if (tbItem) {
+                        tbItem.style.display = 'inline-flex';
+                        tbItem.classList.remove('active');
+                        tbItem.classList.add('minimized');
+                    }
+                    if (statusMsg) statusMsg.textContent = 'Minimizado: o programa continua aberto! Clique no botão laranja ao lado para trazê-lo de volta.';
+                });
+            }
+
+            if (btnMax) {
+                btnMax.addEventListener('click', () => {
+                    isMax = !isMax;
+                    if (mockWin) mockWin.classList.toggle('maximized', isMax);
+                    if (stage) stage.classList.toggle('maximized', isMax);
+                    btnMax.textContent = isMax ? '❐' : '▢';
+                    if (statusMsg) {
+                        statusMsg.textContent = isMax
+                            ? '▢ Janela maximizada! Ocupou toda a largura. Clique em ❐ para restaurar ao tamanho normal.'
+                            : '❐ Janela restaurada ao tamanho normal!';
+                    }
+                });
+            }
+
+            if (btnClose) {
+                btnClose.addEventListener('click', () => {
+                    state = 'closed';
+                    isMax = false;
+                    if (mockWin) {
+                        mockWin.style.display = 'none';
+                        mockWin.classList.remove('maximized');
+                    }
+                    if (stage) stage.classList.remove('maximized');
+                    if (btnMax) btnMax.textContent = '▢';
+                    if (closedBox) closedBox.style.display = 'block';
+                    if (closedMsg) closedMsg.innerHTML = '❌ <strong>Janela fechada!</strong> Diferente de minimizar, o botão "X" encerrou o programa e ele saiu da Barra de Tarefas.';
+                    if (btnReopen) btnReopen.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Reabrir Bloco de Notas';
+                    if (tbItem) tbItem.style.display = 'none';
+                    if (statusMsg) statusMsg.textContent = 'Programa encerrado! Clique em "Reabrir Bloco de Notas" para testar novamente.';
+                });
+            }
+
+            if (btnReopen) {
+                btnReopen.addEventListener('click', () => {
+                    const wasMin = state === 'minimized';
+                    showWindow(wasMin
+                        ? '✓ Janela restaurada da Barra de Tarefas sem perder o texto!'
+                        : '✓ Bloco de Notas reaberto! Teste novamente os botões ─, ▢ e ✕.');
+                });
+            }
+
+            if (tbItem) {
+                tbItem.addEventListener('click', () => {
+                    if (state === 'minimized') {
+                        showWindow('✓ Janela restaurada clicando na Barra de Tarefas!');
+                    } else if (state === 'open' && btnMin) {
+                        btnMin.click();
+                    }
+                });
+            }
+        }
+
+        // 14. Explorador de Gaveteiro Interativo (Módulo 2 — Aula 1)
+        const drawerWidget = container.querySelector('#m2a1-drawer-widget');
+        if (drawerWidget) {
+            const DRAWER_INFO = {
+                '1': {
+                    badge: '📦 RECIPIENTE PRINCIPAL (Físico)',
+                    title: 'Disco Rígido / SSD — O Arquivo de Aço',
+                    desc: 'É o grande móvel de aço do escritório onde absolutamente tudo fica armazenado de forma permanente. Clique na <strong>Pasta "Documentos"</strong> acima para abrir a primeira gaveta!'
+                },
+                '2': {
+                    badge: '📁 RECIPIENTE DE TEMA (Pasta Principal)',
+                    title: 'Pasta "Documentos" — A Gaveta',
+                    desc: 'Separa os grandes assuntos do seu computador (como Documentos, Fotos ou Trabalho). Clique na <strong>Subpasta "Contas a Pagar"</strong> para abrir a divisória interna!'
+                },
+                '3': {
+                    badge: '📂 RECIPIENTE INTERNO (Subpasta)',
+                    title: 'Subpasta "Contas a Pagar" — Pasta de Papel',
+                    desc: 'Uma pasta criada dentro de outra pasta para manter tudo bem organizado por assunto ou mês. Agora clique em <strong>"Conta_de_Luz.pdf"</strong> para ver o conteúdo real!'
+                },
+                '4': {
+                    badge: '📄 CONTEÚDO REAL (Arquivo)',
+                    title: 'Arquivo "Conta_de_Luz.pdf" — A Folha de Papel',
+                    desc: 'Aqui está o <strong>conteúdo de verdade</strong> (pode ser um PDF, foto, currículo no Word ou planilha do Excel). Pastas apenas guardam; arquivos são a informação real!'
+                }
+            };
+
+            const lvlBtns = drawerWidget.querySelectorAll('[data-drawer-lvl]');
+            const elBadge = drawerWidget.querySelector('#m2a1-drawer-badge');
+            const elTitle = drawerWidget.querySelector('#m2a1-drawer-title');
+            const elDesc = drawerWidget.querySelector('#m2a1-drawer-desc');
+
+            lvlBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const lvl = btn.getAttribute('data-drawer-lvl');
+                    const info = DRAWER_INFO[lvl];
+                    if (!info) return;
+
+                    lvlBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    // Expande o ramo filho imediatamente abaixo ao clicar
+                    const branch = drawerWidget.querySelector(`[data-branch="${lvl}"]`);
+                    if (branch) {
+                        const willOpen = !branch.classList.contains('open');
+                        branch.classList.add('open');
+                        const arrowIcon = btn.querySelector('.m2-tree-arrow i');
+                        if (arrowIcon && (arrowIcon.classList.contains('fa-chevron-right') || arrowIcon.classList.contains('fa-chevron-down'))) {
+                            arrowIcon.className = 'fa-solid fa-chevron-down';
+                        }
+                        if (!willOpen && lvl !== '1') {
+                            // Mantém aberto para facilitar a exploração progressiva, apenas foca o nível clicado
+                        }
+                    }
+
+                    if (elBadge) elBadge.textContent = info.badge;
+                    if (elTitle) elTitle.textContent = info.title;
+                    if (elDesc) elDesc.innerHTML = info.desc;
+                });
+            });
+        }
+
+        // 15. Card Expansível "Bônus: Modo Produtividade" (Módulo 2 — Aula 1)
+        const bonusBox = container.querySelector('#m2a1-bonus-box');
+        const bonusToggle = container.querySelector('#m2a1-bonus-toggle');
+        if (bonusBox && bonusToggle) {
+            bonusToggle.addEventListener('click', () => {
+                bonusBox.classList.toggle('open');
+            });
+        }
+
+        // 16. Simulador Prático: Copiar vs. Recortar (Módulo 2 — Aula 1)
+        const ccSim = container.querySelector('#m2a1-copycut-sim');
+        if (ccSim) {
+            const folderABody = ccSim.querySelector('#m2-folder-a-body');
+            const folderBBody = ccSim.querySelector('#m2-folder-b-body');
+            const arrowEl = ccSim.querySelector('#m2-sim-arrow');
+            const feedbackEl = ccSim.querySelector('#m2-sim-feedback');
+            const btnCopy = ccSim.querySelector('#m2-btn-copy');
+            const btnCut = ccSim.querySelector('#m2-btn-cut');
+            const btnReset = ccSim.querySelector('#m2-btn-reset');
+
+            const fileChipHtml = '<div class="m2-file-chip"><i class="fa-solid fa-image" style="color: #60a5fa;"></i> <strong>Foto.jpg</strong></div>';
+
+            const pulseArrow = () => {
+                if (!arrowEl) return;
+                arrowEl.classList.add('pulse');
+                setTimeout(() => arrowEl.classList.remove('pulse'), 450);
+            };
+
+            const resetCopyCut = () => {
+                if (folderABody) folderABody.innerHTML = fileChipHtml;
+                if (folderBBody) folderBBody.innerHTML = '<span class="m2-empty-hint">(Pasta vazia)</span>';
+                if (feedbackEl) {
+                    feedbackEl.className = 'm2-sim-feedback';
+                    feedbackEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Clique em <strong>Copiar e Colar</strong> ou <strong>Recortar e Colar</strong> acima para observar o que acontece com o arquivo <code>Foto.jpg</code>!';
+                }
+            };
+
+            if (btnCopy) {
+                btnCopy.addEventListener('click', () => {
+                    pulseArrow();
+                    if (folderABody) folderABody.innerHTML = fileChipHtml;
+                    if (folderBBody) folderBBody.innerHTML = fileChipHtml;
+                    if (feedbackEl) {
+                        feedbackEl.className = 'm2-sim-feedback is-copy';
+                        feedbackEl.innerHTML = '✅ <strong>COPIAR + COLAR (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd>):</strong> O arquivo foi <strong>duplicado</strong> (como um xerox)! O original continua intacto na Pasta A e uma cópia idêntica apareceu na Pasta B.';
+                    }
+                });
+            }
+
+            if (btnCut) {
+                btnCut.addEventListener('click', () => {
+                    pulseArrow();
+                    if (folderABody) {
+                        folderABody.innerHTML = '<div class="m2-file-chip cut-ghost"><i class="fa-solid fa-image" style="color: #60a5fa;"></i> <strong>Foto.jpg</strong></div>';
+                    }
+                    setTimeout(() => {
+                        if (folderABody) folderABody.innerHTML = '<span class="m2-empty-hint">(Arquivo movido!)</span>';
+                        if (folderBBody) folderBBody.innerHTML = fileChipHtml;
+                    }, 320);
+                    if (feedbackEl) {
+                        feedbackEl.className = 'm2-sim-feedback is-cut';
+                        feedbackEl.innerHTML = '✂️ <strong>RECORTAR + COLAR (<kbd>Ctrl</kbd>+<kbd>X</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd>):</strong> O arquivo foi <strong>movido definitivamente</strong>! Ele saiu da Pasta A e agora existe apenas na Pasta B.';
+                    }
+                });
+            }
+
+            if (btnReset) btnReset.addEventListener('click', resetCopyCut);
+        }
+
+        // 17. Simulador Interativo de Pastas e Barra de Endereços / Breadcrumb (Módulo 2 — Aula 2)
+        const explorerSim = container.querySelector('#m2a2-explorer-sim');
+        if (explorerSim) {
+            const TREE = {
+                root: {
+                    label: 'Área de Trabalho',
+                    parent: null,
+                    path: ['root'],
+                    tip: 'Você está na <strong>Área de Trabalho</strong>. Clique em <strong>Empresa</strong> para entrar na pasta principal (o Tronco da árvore).',
+                    items: [
+                        { id: 'empresa', type: 'folder', name: 'Empresa', sub: 'Pasta Principal (Tronco)' }
+                    ]
+                },
+                empresa: {
+                    label: 'Empresa',
+                    parent: 'root',
+                    path: ['root', 'empresa'],
+                    tip: 'Dentro de <strong>Empresa</strong> estão os departamentos (Subpastas de Nível 1). Clique em <strong>RH</strong>, <strong>Financeiro</strong> ou <strong>Vendas</strong>!',
+                    items: [
+                        { id: 'financeiro', type: 'folder', name: 'Financeiro', sub: 'Subpasta Nível 1' },
+                        { id: 'rh', type: 'folder', name: 'RH', sub: 'Subpasta Nível 1' },
+                        { id: 'vendas', type: 'folder', name: 'Vendas', sub: 'Subpasta Nível 1' }
+                    ]
+                },
+                financeiro: {
+                    label: 'Financeiro',
+                    parent: 'empresa',
+                    path: ['root', 'empresa', 'financeiro'],
+                    tip: 'Você entrou em <strong>Empresa > Financeiro</strong>. Agora escolha o ano (Subpasta de Nível 2) ou clique em <strong>Empresa</strong> na Barra de Endereços acima para voltar direto!',
+                    items: [
+                        { id: 'fin_2025', type: 'folder', name: '2025', sub: 'Subpasta Nível 2' },
+                        { id: 'fin_2026', type: 'folder', name: '2026', sub: 'Subpasta Nível 2' }
+                    ]
+                },
+                fin_2025: {
+                    label: '2025',
+                    parent: 'financeiro',
+                    path: ['root', 'empresa', 'financeiro', 'fin_2025'],
+                    tip: 'Você chegou às <strong>Folhas (Arquivos)</strong>! Experimente clicar em <strong>Empresa</strong> lá na Barra de Endereços para voltar dois níveis em 1 clique.',
+                    items: [
+                        { id: 'f_fin25', type: 'excel', name: 'Planilha_Anual_2025.xlsx', sub: 'Arquivo Excel' }
+                    ]
+                },
+                fin_2026: {
+                    label: '2026',
+                    parent: 'financeiro',
+                    path: ['root', 'empresa', 'financeiro', 'fin_2026'],
+                    tip: 'Arquivos de 2026 do Financeiro! Teste clicar em <strong>Empresa</strong> na Barra de Endereços acima para navegar sem fechar a janela.',
+                    items: [
+                        { id: 'f_fin26a', type: 'excel', name: 'Fluxo_Caixa_2026.xlsx', sub: 'Arquivo Excel' },
+                        { id: 'f_fin26b', type: 'pdf', name: 'Nota_Fiscal_01.pdf', sub: 'Arquivo PDF' }
+                    ]
+                },
+                rh: {
+                    label: 'RH',
+                    parent: 'empresa',
+                    path: ['root', 'empresa', 'rh'],
+                    tip: 'Você está em <strong>Empresa > RH</strong>. Clique na subpasta <strong>2026</strong> para achar o Recibo de Março!',
+                    items: [
+                        { id: 'rh_2025', type: 'folder', name: '2025', sub: 'Subpasta Nível 2' },
+                        { id: 'rh_2026', type: 'folder', name: '2026', sub: 'Subpasta Nível 2' }
+                    ]
+                },
+                rh_2025: {
+                    label: '2025',
+                    parent: 'rh',
+                    path: ['root', 'empresa', 'rh', 'rh_2025'],
+                    tip: 'Você chegou ao arquivo final! Clique em <strong>RH</strong> ou <strong>Empresa</strong> na Barra de Endereços para voltar rápido.',
+                    items: [
+                        { id: 'f_rh25', type: 'pdf', name: 'Folha_Pagamento_2025.pdf', sub: 'Arquivo PDF' }
+                    ]
+                },
+                rh_2026: {
+                    label: '2026',
+                    parent: 'rh',
+                    path: ['root', 'empresa', 'rh', 'rh_2026'],
+                    tip: '🎯 <strong>Achou!</strong> Olhe o caminho lá em cima: <code>Este Computador > Área de Trabalho > Empresa > RH > 2026</code>. Agora clique em <strong>Empresa</strong> na barra acima para testar o retorno rápido!',
+                    items: [
+                        { id: 'f_rh26a', type: 'pdf', name: 'Recibo_Marco_2026.pdf', sub: 'Arquivo PDF' },
+                        { id: 'f_rh26b', type: 'doc', name: 'Ferias_Equipe_2026.docx', sub: 'Documento Word' }
+                    ]
+                },
+                vendas: {
+                    label: 'Vendas',
+                    parent: 'empresa',
+                    path: ['root', 'empresa', 'vendas'],
+                    tip: 'Dentro de <strong>Empresa > Vendas</strong>. Escolha o ano ou clique em <strong>Empresa</strong> no topo para trocar de departamento.',
+                    items: [
+                        { id: 'v_2025', type: 'folder', name: '2025', sub: 'Subpasta Nível 2' },
+                        { id: 'v_2026', type: 'folder', name: '2026', sub: 'Subpasta Nível 2' }
+                    ]
+                },
+                v_2025: {
+                    label: '2025',
+                    parent: 'vendas',
+                    path: ['root', 'empresa', 'vendas', 'v_2025'],
+                    tip: 'Relatórios de 2025 encontrados! Clique em <strong>Empresa</strong> na Barra de Endereços para voltar direto.',
+                    items: [
+                        { id: 'f_v25', type: 'excel', name: 'Relatorio_Vendas_2025.xlsx', sub: 'Arquivo Excel' }
+                    ]
+                },
+                v_2026: {
+                    label: '2026',
+                    parent: 'vendas',
+                    path: ['root', 'empresa', 'vendas', 'v_2026'],
+                    tip: 'Propostas de 2026 encontradas! Clique em qualquer pasta anterior na Barra de Endereços para voltar na hora.',
+                    items: [
+                        { id: 'f_v26', type: 'pdf', name: 'Proposta_Cliente_2026.pdf', sub: 'Arquivo PDF' }
+                    ]
+                }
+            };
+
+            const crumbsEl = explorerSim.querySelector('#m2a2-breadcrumbs');
+            const gridEl = explorerSim.querySelector('#m2a2-folder-grid');
+            const tipEl = explorerSim.querySelector('#m2a2-explorer-tip');
+            const backBtn = explorerSim.querySelector('#m2a2-btn-back');
+            let currentNodeId = 'empresa';
+
+            const getIconHtml = (type) => {
+                if (type === 'folder') return '<i class="fa-solid fa-folder" style="color: #fbbf24;"></i>';
+                if (type === 'pdf') return '<i class="fa-solid fa-file-pdf" style="color: #f87171;"></i>';
+                if (type === 'excel') return '<i class="fa-solid fa-file-excel" style="color: #34d399;"></i>';
+                return '<i class="fa-solid fa-file-word" style="color: #60a5fa;"></i>';
+            };
+
+            const renderNode = (nodeId, customTip = '') => {
+                const node = TREE[nodeId] || TREE.root;
+                currentNodeId = nodeId;
+                if (backBtn) backBtn.disabled = !node.parent;
+
+                if (crumbsEl) {
+                    const parts = ['<span class="m2a2-crumb" style="cursor:default;color:#94a3b8;">Este Computador</span>'];
+                    node.path.forEach((pId, idx) => {
+                        const pNode = TREE[pId];
+                        if (!pNode) return;
+                        const isLast = idx === node.path.length - 1;
+                        parts.push('<span class="m2a2-crumb-sep"><i class="fa-solid fa-chevron-right"></i></span>');
+                        parts.push(`<button type="button" class="m2a2-crumb ${isLast ? 'current' : ''}" data-crumb-id="${pId}">${escapeHtmlText(pNode.label)}</button>`);
+                    });
+                    crumbsEl.innerHTML = parts.join('');
+                    crumbsEl.querySelectorAll('[data-crumb-id]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const targetId = btn.getAttribute('data-crumb-id');
+                            if (targetId && targetId !== currentNodeId) {
+                                renderNode(targetId, `⚡ <strong>Voltou direto pela Barra de Endereços!</strong> Você saltou para <strong>${escapeHtmlText(TREE[targetId].label)}</strong> sem precisar fechar a janela.`);
+                            }
+                        });
+                    });
+                }
+
+                if (gridEl) {
+                    gridEl.innerHTML = node.items.map(it => `
+                        <button type="button" class="m2a2-item-btn" data-exp-item="${it.id}" data-exp-type="${it.type}">
+                            ${getIconHtml(it.type)}
+                            <strong>${escapeHtmlText(it.name)}</strong>
+                            <small>${escapeHtmlText(it.sub)}</small>
+                        </button>
+                    `).join('');
+
+                    gridEl.querySelectorAll('[data-exp-item]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            const targetId = btn.getAttribute('data-exp-item');
+                            const type = btn.getAttribute('data-exp-type');
+                            if (type === 'folder' && TREE[targetId]) {
+                                renderNode(targetId);
+                            } else {
+                                const fileName = btn.querySelector('strong')?.textContent || 'Arquivo';
+                                if (tipEl) {
+                                    tipEl.innerHTML = `<i class="fa-solid fa-file-circle-check" style="color:#34d399;"></i> <span>Você abriu o arquivo final <strong>${escapeHtmlText(fileName)}</strong>! Agora teste clicar em <strong>Empresa</strong> lá na Barra de Endereços para voltar direto ao topo.</span>`;
+                                }
+                            }
+                        });
+                    });
+                }
+
+                if (tipEl) {
+                    tipEl.innerHTML = `<i class="fa-solid fa-compass" style="color:#60a5fa;"></i> <span>${customTip || node.tip}</span>`;
+                }
+            };
+
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    const node = TREE[currentNodeId];
+                    if (node && node.parent) renderNode(node.parent);
+                });
+            }
+
+            renderNode('empresa');
+        }
+
+        // 18. Simulador de Seleção Múltipla (Shift vs. Ctrl vs. Ctrl+A) (Módulo 2 — Aula 2)
+        const selSim = container.querySelector('#m2a2-select-sim');
+        if (selSim) {
+            const fileCards = selSim.querySelectorAll('[data-file-idx]');
+            const modeBtns = selSim.querySelectorAll('[data-sel-mode]');
+            const fbEl = selSim.querySelector('#m2a2-sel-feedback');
+
+            const applySelection = (indices, cssClass, htmlMsg) => {
+                const set = new Set(indices);
+                fileCards.forEach(card => {
+                    const idx = parseInt(card.getAttribute('data-file-idx'), 10);
+                    card.classList.toggle('selected', set.has(idx));
+                });
+                if (fbEl) {
+                    fbEl.className = `m2-sim-feedback${cssClass ? ' ' + cssClass : ''}`;
+                    fbEl.innerHTML = htmlMsg;
+                }
+            };
+
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-sel-mode');
+                    if (mode === 'shift') {
+                        applySelection([1, 2, 3, 4], 'is-copy', '✅ <strong>Modo <kbd>Shift</kbd> (Sequência):</strong> Clicando em <code>Foto_01</code>, segurando <strong>Shift</strong> e clicando em <code>Foto_04</code>, o Windows seleciona <strong>todos os 4 arquivos em sequência</strong>!');
+                    } else if (mode === 'ctrl') {
+                        applySelection([1, 3, 6], 'is-cut', '🎯 <strong>Modo <kbd>Ctrl</kbd> (Alternados / Pingados):</strong> Segurando <strong>Ctrl</strong> e clicando apenas nos desejados, selecionamos <code>Foto_01</code>, <code>Foto_03</code> e <code>Foto_06</code> pulando os outros!');
+                    } else if (mode === 'all') {
+                        applySelection([1, 2, 3, 4, 5, 6], 'is-copy', '⚡ <strong>Modo <kbd>Ctrl</kbd> + <kbd>A</kbd> (Selecionar Tudo):</strong> Todos os <strong>6 arquivos</strong> da pasta foram selecionados de uma só vez!');
+                    } else {
+                        applySelection([], '', '<i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Seleção limpa! Clique em um dos botões acima ou clique diretamente nas fotos.');
+                    }
+                });
+            });
+
+            fileCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    card.classList.toggle('selected');
+                    const count = selSim.querySelectorAll('.m2a2-file-card.selected').length;
+                    if (fbEl) {
+                        fbEl.className = 'm2-sim-feedback';
+                        fbEl.innerHTML = count > 0
+                            ? `<i class="fa-solid fa-check" style="color:#34d399;"></i> <strong>${count} de ${fileCards.length} arquivo(s) selecionado(s)</strong> manualmente (como se estivesse segurando <kbd>Ctrl</kbd>).`
+                            : '<i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Nenhum arquivo selecionado.';
+                    }
+                });
+            });
+        }
+
+        // 19. Card Expansível Bônus Produtividade (Módulo 2 — Aula 2)
+        const bonus2Box = container.querySelector('#m2a2-bonus-box');
+        const bonus2Toggle = container.querySelector('#m2a2-bonus-toggle');
+        if (bonus2Box && bonus2Toggle) {
+            bonus2Toggle.addEventListener('click', () => {
+                bonus2Box.classList.toggle('open');
+            });
+        }
+
+        // 20. Mini Simulador de Personalização do Windows (Módulo 2 — Aula 3)
+        const themeSim = container.querySelector('#m2a3-theme-sim');
+        if (themeSim) {
+            const screenEl = themeSim.querySelector('#m2a3-mock-screen');
+            const wpBtns = themeSim.querySelectorAll('[data-wp]');
+            const darkSwitch = themeSim.querySelector('#m2a3-dark-switch');
+            const modeText = themeSim.querySelector('#m2a3-mode-text');
+            const themeHint = themeSim.querySelector('#m2a3-theme-hint');
+
+            wpBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const wp = btn.getAttribute('data-wp');
+                    wpBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (screenEl) {
+                        screenEl.classList.remove('wp-paisagem', 'wp-gradiente', 'wp-solida');
+                        screenEl.classList.add(`wp-${wp}`);
+                    }
+                });
+            });
+
+            if (darkSwitch) {
+                darkSwitch.addEventListener('change', () => {
+                    const isDark = darkSwitch.checked;
+                    if (screenEl) {
+                        screenEl.classList.toggle('is-dark', isDark);
+                        screenEl.classList.toggle('is-light', !isDark);
+                    }
+                    if (modeText) {
+                        modeText.innerHTML = isDark
+                            ? '<i class="fa-solid fa-moon"></i> Modo Escuro'
+                            : '<i class="fa-solid fa-sun" style="color:#fbbf24;"></i> Modo Claro';
+                    }
+                    if (themeHint) {
+                        themeHint.textContent = isDark
+                            ? 'Modo Escuro ativo: menos brilho branco, ideal para leitura prolongada e uso à noite.'
+                            : 'Modo Claro ativo: fundo branco clássico, útil em ambientes muito iluminados (pode cansar mais os olhos à noite).';
+                    }
+                });
+            }
+        }
+
+        // 21. Simulador Interativo: Atalho vs. Arquivo Original (Módulo 2 — Aula 3)
+        const scSim = container.querySelector('#m2a3-shortcut-sim');
+        if (scSim) {
+            const origPanel = scSim.querySelector('#m2a3-orig-panel');
+            const safeBadge = scSim.querySelector('#m2a3-safe-badge');
+            const deskBody = scSim.querySelector('#m2a3-desk-body');
+            const fbEl = scSim.querySelector('#m2a3-sc-feedback');
+            const btnDel = scSim.querySelector('#m2a3-btn-del-sc');
+            const btnReset = scSim.querySelector('#m2a3-btn-reset-sc');
+
+            const shortcutHtml = `
+                <div class="m2-file-chip m2a3-shortcut-chip" id="m2a3-shortcut-file">
+                    <span class="m2a3-icon-badge-wrap">
+                        <i class="fa-solid fa-file-excel" style="color: #34d399; font-size: 18px;"></i>
+                        <span class="m2a3-blue-arrow" title="Setinha azul de Atalho">↗</span>
+                    </span>
+                    <strong>Planilha_Clientes — Atalho</strong>
+                </div>
+            `;
+
+            if (btnDel) {
+                btnDel.addEventListener('click', () => {
+                    if (deskBody) deskBody.innerHTML = '<span class="m2-empty-hint">🗑️ Atalho enviado para a Lixeira!</span>';
+                    if (origPanel) origPanel.classList.add('safe-glow');
+                    if (safeBadge) safeBadge.style.display = 'inline-flex';
+                    if (fbEl) {
+                        fbEl.className = 'm2-sim-feedback is-copy';
+                        fbEl.innerHTML = '✅ <strong>REGRA DE OURO COMPROVADA:</strong> O atalho sumiu da Área de Trabalho, mas <strong>o arquivo original continua intacto e seguro na Pasta Documentos!</strong>';
+                    }
+                });
+            }
+
+            if (btnReset) {
+                btnReset.addEventListener('click', () => {
+                    if (deskBody) deskBody.innerHTML = shortcutHtml;
+                    if (origPanel) origPanel.classList.remove('safe-glow');
+                    if (safeBadge) safeBadge.style.display = 'none';
+                    if (fbEl) {
+                        fbEl.className = 'm2-sim-feedback';
+                        fbEl.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Repare na <strong>setinha azul (↗)</strong> no canto do ícone à direita. Clique em <strong>Apagar Atalho</strong> para ver o que acontece com o arquivo original!';
+                    }
+                });
+            }
+        }
+
+        // 22. Demonstração Interativa: Fixar Programas na Barra de Tarefas (Módulo 2 — Aula 3)
+        const pinSim = container.querySelector('#m2a3-pin-sim');
+        if (pinSim) {
+            const APPS = {
+                calc: { label: 'Calculadora', icon: 'fa-solid fa-calculator', color: '#34d399' },
+                browser: { label: 'Navegador', icon: 'fa-solid fa-globe', color: '#60a5fa' },
+                notes: { label: 'Bloco de Notas', icon: 'fa-solid fa-file-lines', color: '#a78bfa' }
+            };
+            const pinnedOrder = [];
+            const pinBtns = pinSim.querySelectorAll('[data-pin-app]');
+            const pinsContainer = pinSim.querySelector('#m2a3-tb-pins');
+
+            const renderPins = () => {
+                if (!pinsContainer) return;
+                const allPins = [
+                    { label: 'Explorador', icon: 'fa-solid fa-folder', color: '#fbbf24' },
+                    ...pinnedOrder.map(k => APPS[k])
+                ];
+                pinsContainer.innerHTML = allPins.map((app, i) => `
+                    <span class="m2a3-pinned-app" title="Atalho: Win + ${i + 1}">
+                        <small>${i + 1}</small>
+                        <i class="${app.icon}" style="color:${app.color};"></i>
+                        ${app.label}
+                    </span>
+                `).join('');
+            };
+
+            pinBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-pin-app');
+                    const app = APPS[key];
+                    if (!app) return;
+                    const pos = pinnedOrder.indexOf(key);
+                    if (pos === -1) {
+                        pinnedOrder.push(key);
+                        btn.innerHTML = `<i class="fa-solid fa-check"></i> ${app.label} Fixado (Desafixar)`;
+                        btn.classList.remove('btn-primary');
+                        btn.classList.add('btn-success');
+                    } else {
+                        pinnedOrder.splice(pos, 1);
+                        btn.innerHTML = `<i class="fa-solid fa-plus"></i> Fixar ${app.label}`;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-primary');
+                    }
+                    renderPins();
+                });
+            });
+            renderPins();
+        }
+
+        // 23. Card Expansível Bônus Produtividade (Módulo 2 — Aula 3)
+        const bonus3Box = container.querySelector('#m2a3-bonus-box');
+        const bonus3Toggle = container.querySelector('#m2a3-bonus-toggle');
+        if (bonus3Box && bonus3Toggle) {
+            bonus3Toggle.addEventListener('click', () => {
+                bonus3Box.classList.toggle('open');
+            });
+        }
+
+        // 24. Simulador "Este Computador" — Conectar Pen Drive (Módulo 2 — Aula 4)
+        const thisPcSim = container.querySelector('#m2a4-thispc-sim');
+        if (thisPcSim) {
+            const btnPlug = thisPcSim.querySelector('#m2a4-btn-plug');
+            const usbCard = thisPcSim.querySelector('#m2a4-usb-drive');
+            const plugFb = thisPcSim.querySelector('#m2a4-plug-feedback');
+            let plugged = false;
+
+            if (btnPlug) {
+                btnPlug.addEventListener('click', () => {
+                    plugged = !plugged;
+                    if (usbCard) usbCard.style.display = plugged ? 'flex' : 'none';
+                    if (plugged) {
+                        btnPlug.innerHTML = '<i class="fa-solid fa-eject"></i> Desconectar Pen Drive';
+                        btnPlug.classList.remove('btn-primary');
+                        btnPlug.classList.add('btn-secondary');
+                        if (plugFb) {
+                            plugFb.className = 'm2-sim-feedback is-copy';
+                            plugFb.innerHTML = '✅ <strong>Pen Drive reconhecido!</strong> O Windows atribuiu automaticamente a letra <strong>(E:)</strong> ao lado do Disco Local (C:). Agora é só dar dois cliques nele como se fosse uma pasta normal!';
+                        }
+                    } else {
+                        btnPlug.innerHTML = '<i class="fa-brands fa-usb"></i> 🔌 Simular Conexão do Pen Drive';
+                        btnPlug.classList.remove('btn-secondary');
+                        btnPlug.classList.add('btn-primary');
+                        if (plugFb) {
+                            plugFb.className = 'm2-sim-feedback';
+                            plugFb.innerHTML = '<i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Pen Drive desconectado. Clique em <strong>Simular Conexão do Pen Drive</strong> para testar novamente!';
+                        }
+                    }
+                });
+            }
+        }
+
+        // 25. Simulador "Teste na Gráfica: Arquivo Original vs. Atalho" (Módulo 2 — Aula 4)
+        const graficaSim = container.querySelector('#m2a4-grafica-sim');
+        if (graficaSim) {
+            const btns = graficaSim.querySelectorAll('[data-grafica-test]');
+            const screen = graficaSim.querySelector('#m2a4-grafica-screen');
+
+            btns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.getAttribute('data-grafica-test');
+                    if (!screen) return;
+                    if (mode === 'atalho') {
+                        screen.className = 'm2a4-grafica-screen is-error';
+                        screen.innerHTML = '<i class="fa-solid fa-circle-xmark" style="font-size:20px;color:#f87171;margin-top:2px;"></i> <div><strong>❌ Erro! O arquivo não abre.</strong><br>Você copiou apenas o <em>caminho (atalho com setinha azul)</em>, e o arquivo original ficou no seu computador em casa!</div>';
+                    } else {
+                        screen.className = 'm2a4-grafica-screen is-ok';
+                        screen.innerHTML = '<i class="fa-solid fa-circle-check" style="font-size:20px;color:#34d399;margin-top:2px;"></i> <div><strong>✅ Sucesso! O documento abriu perfeitamente e está pronto para imprimir.</strong><br>Como você copiou o <em>arquivo original</em>, ele funciona em qualquer computador!</div>';
+                    }
+                });
+            });
+        }
+
+        // 26. Card Expansível Bônus Produtividade e Segurança (Módulo 2 — Aula 4)
+        const bonus4Box = container.querySelector('#m2a4-bonus-box');
+        const bonus4Toggle = container.querySelector('#m2a4-bonus-toggle');
+        if (bonus4Box && bonus4Toggle) {
+            bonus4Toggle.addEventListener('click', () => {
+                bonus4Box.classList.toggle('open');
+            });
+        }
+
+        // 27. Simulador da Bandeja do Windows — Ejetar com Segurança (Módulo 2 — Aula 4)
+        const ejectSim = container.querySelector('#m2a4-eject-sim');
+        if (ejectSim) {
+            const trayToggle = ejectSim.querySelector('#m2a4-tray-toggle');
+            const hiddenTray = ejectSim.querySelector('#m2a4-hidden-tray');
+            const usbTrayBtn = ejectSim.querySelector('#m2a4-usb-tray-btn');
+            const usbMenu = ejectSim.querySelector('#m2a4-usb-menu');
+            const btnDoEject = ejectSim.querySelector('#m2a4-btn-do-eject');
+            const ejectToast = ejectSim.querySelector('#m2a4-eject-toast');
+            const guideEl = ejectSim.querySelector('#m2a4-eject-guide');
+            const btnReplug = ejectSim.querySelector('#m2a4-btn-replug');
+            let ejected = false;
+
+            if (trayToggle) {
+                trayToggle.addEventListener('click', () => {
+                    if (ejected) return;
+                    const isOpen = hiddenTray && hiddenTray.style.display !== 'none';
+                    if (hiddenTray) hiddenTray.style.display = isOpen ? 'none' : 'inline-flex';
+                    if (usbMenu) usbMenu.style.display = 'none';
+                    trayToggle.classList.remove('pulse');
+                    if (guideEl) {
+                        guideEl.innerHTML = isOpen
+                            ? '👉 <strong>Passo 1:</strong> Clique na setinha para cima <strong>(⌃)</strong> perto do relógio na barra abaixo!'
+                            : '👉 <strong>Passo 2:</strong> Ótimo! Agora clique no <strong>ícone verde de USB</strong> que apareceu na caixinha acima!';
+                    }
+                });
+            }
+
+            if (usbTrayBtn) {
+                usbTrayBtn.addEventListener('click', () => {
+                    if (ejected) return;
+                    if (hiddenTray) hiddenTray.style.display = 'none';
+                    if (usbMenu) usbMenu.style.display = 'block';
+                    if (guideEl) {
+                        guideEl.innerHTML = '👉 <strong>Passo 3:</strong> Agora clique em <strong>"Ejetar Pen Drive SanDisk (E:)"</strong> no menu que abriu!';
+                    }
+                });
+            }
+
+            if (btnDoEject) {
+                btnDoEject.addEventListener('click', () => {
+                    ejected = true;
+                    if (usbMenu) usbMenu.style.display = 'none';
+                    if (hiddenTray) hiddenTray.style.display = 'none';
+                    if (ejectToast) ejectToast.style.display = 'flex';
+                    if (btnReplug) btnReplug.style.display = 'inline-flex';
+                    if (guideEl) {
+                        guideEl.innerHTML = '🎉 <strong>Perfeito!</strong> Sempre espere esse aviso verde antes de puxar o Pen Drive da porta USB.';
+                    }
+                });
+            }
+
+            if (btnReplug) {
+                btnReplug.addEventListener('click', () => {
+                    ejected = false;
+                    if (ejectToast) ejectToast.style.display = 'none';
+                    if (usbMenu) usbMenu.style.display = 'none';
+                    if (hiddenTray) hiddenTray.style.display = 'none';
+                    if (btnReplug) btnReplug.style.display = 'none';
+                    if (trayToggle) trayToggle.classList.add('pulse');
+                    if (guideEl) {
+                        guideEl.innerHTML = '👉 <strong>Passo 1:</strong> Pen Drive reconectado! Clique na setinha para cima <strong>(⌃)</strong> perto do relógio para praticar de novo.';
+                    }
+                });
+            }
+        }
+
+        // 28. Anatomia Interativa do Arquivo — Apagar Extensão (Módulo 2 — Aula 5)
+        const anatSim = container.querySelector('#m2a5-anatomy-sim');
+        if (anatSim) {
+            const bigIcon = anatSim.querySelector('#m2a5-big-icon');
+            const dotBtn = anatSim.querySelector('#m2a5-dot-btn');
+            const extBtn = anatSim.querySelector('#m2a5-ext-btn');
+            const explainEl = anatSim.querySelector('#m2a5-anat-explain');
+            const winPopup = anatSim.querySelector('#m2a5-win-popup');
+            const btnErase = anatSim.querySelector('#m2a5-btn-erase-ext');
+            const btnRestore = anatSim.querySelector('#m2a5-btn-restore-ext');
+            const partBtns = anatSim.querySelectorAll('[data-anat-part]');
+            let extErased = false;
+
+            const partDescriptions = {
+                nome: '<strong style="color:#93c5fd;">📝 "Curriculo" — O Nome (escolhido por você)</strong><span>Você pode mudar o nome para o que quiser (ex.: <em>Curriculo_2026</em>), sem estragar o arquivo.</span>',
+                ponto: '<strong style="color:#fde68a;">• "." — O Ponto Separador</strong><span>É a divisória obrigatória que separa o nome escolhido por você da extensão que o Windows lê.</span>',
+                ext: '<strong style="color:#6ee7b7;">🏷️ "docx" — A Extensão (O Sobrenome)</strong><span>Avisa ao Windows: "Este é um documento editável do Microsoft Word!". Por isso ele recebe o ícone azul do Word.</span>'
+            };
+
+            partBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-anat-part');
+                    partBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (explainEl) {
+                        if (extErased && key === 'nome') {
+                            explainEl.innerHTML = '<strong style="color:#fca5a5;">⚠️ Só restou o nome "Curriculo" (sem sobrenome!)</strong><span>Sem o <code>.docx</code> no final, o Windows não sabe se isso é texto, foto ou música. Clique em <strong>Restaurar Extensão</strong> abaixo!</span>';
+                        } else if (partDescriptions[key]) {
+                            explainEl.innerHTML = partDescriptions[key];
+                        }
+                    }
+                });
+            });
+
+            if (btnErase) {
+                btnErase.addEventListener('click', () => {
+                    extErased = true;
+                    if (dotBtn) dotBtn.style.display = 'none';
+                    if (extBtn) extBtn.style.display = 'none';
+                    if (bigIcon) {
+                        bigIcon.classList.remove('word');
+                        bigIcon.classList.add('unknown');
+                        bigIcon.innerHTML = '<i class="fa-solid fa-file-circle-question"></i>';
+                    }
+                    partBtns.forEach(b => b.classList.remove('active'));
+                    const nameBtn = anatSim.querySelector('[data-anat-part="nome"]');
+                    if (nameBtn) nameBtn.classList.add('active');
+                    if (explainEl) {
+                        explainEl.innerHTML = '<strong style="color:#fca5a5;">⚠️ Extensão apagada! O arquivo virou uma folha branca!</strong><span>Veja a janela simulada do Windows abaixo — ele perdeu a referência do programa Word.</span>';
+                    }
+                    if (winPopup) winPopup.style.display = 'block';
+                    btnErase.style.display = 'none';
+                    if (btnRestore) btnRestore.style.display = 'inline-flex';
+                });
+            }
+
+            if (btnRestore) {
+                btnRestore.addEventListener('click', () => {
+                    extErased = false;
+                    if (dotBtn) dotBtn.style.display = '';
+                    if (extBtn) extBtn.style.display = '';
+                    if (bigIcon) {
+                        bigIcon.classList.remove('unknown');
+                        bigIcon.classList.add('word');
+                        bigIcon.innerHTML = '<i class="fa-solid fa-file-word"></i>';
+                    }
+                    partBtns.forEach(b => b.classList.remove('active'));
+                    if (extBtn) extBtn.classList.add('active');
+                    if (explainEl) {
+                        explainEl.innerHTML = '<strong style="color:#6ee7b7;">✅ Extensão .docx restaurada!</strong><span>Assim que o ponto e o <code>docx</code> voltaram, o Windows devolveu imediatamente o ícone azul do Microsoft Word!</span>';
+                    }
+                    if (winPopup) winPopup.style.display = 'none';
+                    btnRestore.style.display = 'none';
+                    if (btnErase) btnErase.style.display = 'inline-flex';
+                });
+            }
+        }
+
+        // 29. Abas das 4 Grandes Famílias de Arquivos (Módulo 2 — Aula 5)
+        const extTabsBox = container.querySelector('#m2a5-ext-tabs');
+        if (extTabsBox) {
+            const tabBtns = extTabsBox.querySelectorAll('[data-ext-tab]');
+            const tabPanels = extTabsBox.querySelectorAll('[data-ext-panel]');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-ext-tab');
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabPanels.forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    const panel = extTabsBox.querySelector(`[data-ext-panel="${target}"]`);
+                    if (panel) panel.classList.add('active');
+                });
+            });
+        }
+
+        // 30. Detector de Anexos Suspeitos (Módulo 2 — Aula 5)
+        const detSim = container.querySelector('#m2a5-detector-sim');
+        if (detSim) {
+            const detScore = detSim.querySelector('#m2a5-det-score');
+            const detItems = detSim.querySelectorAll('.m2a5-det-item');
+            const analyzed = new Set();
+            const correctSet = new Set();
+
+            detItems.forEach(item => {
+                const detId = item.getAttribute('data-det-id');
+                const isSafe = item.getAttribute('data-det-safe') === 'true';
+                const fbEl = item.querySelector('.m2a5-det-fb');
+                const actBtns = item.querySelectorAll('[data-det-act]');
+
+                actBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const act = btn.getAttribute('data-det-act');
+                        analyzed.add(detId);
+
+                        const isRight = (isSafe && act === 'open') || (!isSafe && act === 'block');
+                        if (isRight) {
+                            correctSet.add(detId);
+                        } else {
+                            correctSet.delete(detId);
+                        }
+
+                        if (fbEl) {
+                            fbEl.style.display = 'block';
+                            fbEl.classList.remove('ok', 'err');
+                            if (!isSafe && act === 'open') {
+                                fbEl.classList.add('err');
+                                fbEl.innerHTML = '🚨 <strong>PERIGO! RISCO DE VÍRUS!</strong> Uma foto <strong>NUNCA</strong> termina em <code>.exe</code>! Arquivos <code>.exe</code> instalam/executam programas e são o principal disfarce de golpes. Clique em <strong>Bloquear (Suspeito)</strong>!';
+                            } else if (!isSafe && act === 'block') {
+                                fbEl.classList.add('ok');
+                                fbEl.innerHTML = '🛡️ <strong>Excelente! Ameaça bloqueada!</strong> Você identificou que "Fotos_da_Festa.exe" era um programa executável disfarçado de foto e protegeu o computador!';
+                            } else if (isSafe && act === 'open') {
+                                fbEl.classList.add('ok');
+                                fbEl.innerHTML = detId === '1'
+                                    ? '✅ <strong>Seguro para abrir!</strong> É um documento <code>.pdf</code> enviado por um candidato esperado.'
+                                    : '✅ <strong>Seguro para abrir!</strong> É uma foto comum <code>.jpg</code> enviada por um cliente conhecido no WhatsApp.';
+                            } else {
+                                fbEl.classList.add('err');
+                                fbEl.innerHTML = 'ℹ️ <strong>Na verdade este anexo é legítimo!</strong> Além de ter uma extensão segura (<code>.pdf</code> ou <code>.jpg</code>), veio de um remetente conhecido/esperado. Pode testar clicar em <strong>Abrir</strong>.';
+                            }
+                        }
+
+                        if (detScore) {
+                            if (analyzed.size === detItems.length && correctSet.size === detItems.length) {
+                                detScore.textContent = '🏆 3 de 3 — Olhar de Segurança Aprovado!';
+                            } else {
+                                detScore.textContent = `Analisados: ${analyzed.size} de ${detItems.length} (${correctSet.size} acerto${correctSet.size === 1 ? '' : 's'})`;
+                            }
+                        }
+                    });
+                });
+            });
+        }
+
+        // 31. Card Expansível Bônus Produtividade e Segurança (Módulo 2 — Aula 5)
+        const bonus5Box = container.querySelector('#m2a5-bonus-box');
+        const bonus5Toggle = container.querySelector('#m2a5-bonus-toggle');
+        if (bonus5Box && bonus5Toggle) {
+            bonus5Toggle.addEventListener('click', () => {
+                bonus5Box.classList.toggle('open');
+            });
+        }
+
+        // 32. Mini Painel de Configurações Interativo (Módulo 2 — Aula 6)
+        const setPanel = container.querySelector('#m2a6-settings-panel');
+        if (setPanel) {
+            const setCards = setPanel.querySelectorAll('[data-set-cat]');
+            const setDetail = setPanel.querySelector('#m2a6-settings-detail');
+            const setInfo = {
+                sistema: {
+                    color: '#93c5fd',
+                    title: '🖥️ Sistema — O coração dos ajustes do dia a dia',
+                    text: 'Aqui você ajusta o <strong>brilho da tela</strong>, o <strong>volume do som</strong>, o tempo para o PC suspender e confere quanto espaço livre resta no <strong>Armazenamento (HD/SSD)</strong>.'
+                },
+                dispositivos: {
+                    color: '#d8b4fe',
+                    title: '🖨️ Dispositivos — Tudo que você conecta ao computador',
+                    text: 'Gerencie <strong>impressoras</strong>, mouses, teclados, caixas de som e fones <strong>Bluetooth</strong>. É onde você adiciona uma impressora nova ou ajusta a velocidade do mouse.'
+                },
+                rede: {
+                    color: '#6ee7b7',
+                    title: '📶 Rede e Internet — Wi-Fi, Cabo e Modo Avião',
+                    text: 'Mostra se o PC está conectado via <strong>Cabo (Ethernet)</strong> ou <strong>Wi-Fi</strong>, permite trocar de rede sem fio, esquecer senhas antigas e diagnosticar falhas de internet.'
+                },
+                personalizacao: {
+                    color: '#fde68a',
+                    title: '🎨 Personalização — Deixe o Windows com a sua cara',
+                    text: 'Troque o <strong>Papel de Parede</strong>, ative o <strong>Modo Escuro</strong> para descansar os olhos, ajuste a Tela de Bloqueio e personalize a Barra de Tarefas.'
+                },
+                aplicativos: {
+                    color: '#fca5a5',
+                    title: '📦 Aplicativos — Instalar, reparar e desinstalar corretamente',
+                    text: 'Lista todos os programas instalados no PC e o espaço que cada um ocupa. É o <strong>único lugar correto</strong> para clicar em <strong>Desinstalar</strong> e liberar espaço no HD.'
+                }
+            };
+
+            setCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const key = card.getAttribute('data-set-cat');
+                    setCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                    const data = setInfo[key];
+                    if (setDetail && data) {
+                        setDetail.innerHTML = `<strong style="color:${data.color};">${data.title}</strong><p>${data.text}</p>`;
+                    }
+                });
+            });
+        }
+
+        // 33. Simulador de Conexão de Rede — Bandeja do Windows (Módulo 2 — Aula 6)
+        const netSim = container.querySelector('#m2a6-net-sim');
+        if (netSim) {
+            const netTabs = netSim.querySelectorAll('[data-net-tab]');
+            const netPanels = netSim.querySelectorAll('[data-net-panel]');
+            const trayIcon = netSim.querySelector('#m2a6-tray-icon');
+            const trayLabel = netSim.querySelector('#m2a6-tray-label');
+            const wifiHint = netSim.querySelector('#m2a6-wifi-hint');
+            const wifiItems = netSim.querySelectorAll('.m2a6-wifi-item');
+            const btnWifiDisc = netSim.querySelector('#m2a6-wifi-disconnect');
+            let currentNetMode = 'cabo';
+            let connectedWifiSsid = '';
+
+            function updateTrayDisplay() {
+                if (!trayIcon || !trayLabel) return;
+                if (currentNetMode === 'cabo') {
+                    trayIcon.className = 'm2a6-tray-net-ico connected';
+                    trayIcon.innerHTML = '<i class="fa-solid fa-network-wired"></i>';
+                    trayLabel.innerHTML = '<span class="m2a6-dot-status on"></span><span><strong>Ethernet (Cabo):</strong> Acesso à Internet</span>';
+                } else if (connectedWifiSsid) {
+                    trayIcon.className = 'm2a6-tray-net-ico connected';
+                    trayIcon.innerHTML = '<i class="fa-solid fa-wifi"></i>';
+                    trayLabel.innerHTML = `<span class="m2a6-dot-status on"></span><span><strong>Wi-Fi (${connectedWifiSsid}):</strong> Conectado, seguro</span>`;
+                } else {
+                    trayIcon.className = 'm2a6-tray-net-ico offline';
+                    trayIcon.innerHTML = '<i class="fa-solid fa-globe"></i>';
+                    trayLabel.innerHTML = '<span class="m2a6-dot-status off"></span><span><strong>Globo (Sem Internet):</strong> Escolha uma rede Wi-Fi acima</span>';
+                }
+            }
+
+            netTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    currentNetMode = tab.getAttribute('data-net-tab');
+                    netTabs.forEach(t => t.classList.remove('active'));
+                    netPanels.forEach(p => p.classList.remove('active'));
+                    tab.classList.add('active');
+                    const targetPanel = netSim.querySelector(`[data-net-panel="${currentNetMode}"]`);
+                    if (targetPanel) targetPanel.classList.add('active');
+                    updateTrayDisplay();
+                });
+            });
+
+            wifiItems.forEach(item => {
+                const ssid = item.getAttribute('data-wifi-ssid');
+                const rowBtn = item.querySelector('.m2a6-wifi-row');
+                const passBox = item.querySelector('.m2a6-wifi-passbox');
+                const passInput = item.querySelector('.m2a6-wifi-input');
+                const connectBtn = item.querySelector('[data-wifi-connect]');
+
+                if (rowBtn) {
+                    rowBtn.addEventListener('click', () => {
+                        if (connectedWifiSsid === ssid) return;
+                        wifiItems.forEach(other => {
+                            other.classList.remove('selected');
+                            const ob = other.querySelector('.m2a6-wifi-passbox');
+                            if (ob) ob.style.display = 'none';
+                        });
+                        item.classList.add('selected');
+                        if (passBox) passBox.style.display = 'flex';
+                        if (passInput) passInput.focus();
+                    });
+                }
+
+                if (connectBtn) {
+                    connectBtn.addEventListener('click', () => {
+                        const pwd = passInput ? passInput.value.trim() : '';
+                        if (!pwd) {
+                            if (wifiHint) wifiHint.innerHTML = '⚠️ Digite qualquer senha de teste (ex: <code>123456</code>) e clique em <strong>Conectar</strong>!';
+                            if (passInput) passInput.focus();
+                            return;
+                        }
+                        connectedWifiSsid = ssid;
+                        wifiItems.forEach(other => {
+                            const oSsid = other.getAttribute('data-wifi-ssid');
+                            const ob = other.querySelector('.m2a6-wifi-passbox');
+                            const st = other.querySelector('[data-wifi-status]');
+                            other.classList.remove('selected', 'connected');
+                            if (ob) ob.style.display = 'none';
+                            if (oSsid === ssid) {
+                                other.classList.add('connected');
+                                if (st) st.textContent = '✅ Conectado';
+                            } else if (st) {
+                                st.textContent = 'Disponível';
+                            }
+                        });
+                        if (wifiHint) {
+                            wifiHint.innerHTML = `🎉 <strong>Conectado em ${ssid}!</strong> Veja perto do relógio abaixo: o <strong>Globo</strong> virou as <strong>Barrinhas de Wi-Fi</strong>!`;
+                        }
+                        if (btnWifiDisc) btnWifiDisc.style.display = 'inline-flex';
+                        updateTrayDisplay();
+                    });
+                }
+            });
+
+            if (btnWifiDisc) {
+                btnWifiDisc.addEventListener('click', () => {
+                    connectedWifiSsid = '';
+                    wifiItems.forEach(item => {
+                        item.classList.remove('selected', 'connected');
+                        const ob = item.querySelector('.m2a6-wifi-passbox');
+                        const st = item.querySelector('[data-wifi-status]');
+                        if (ob) ob.style.display = 'none';
+                        if (st) st.textContent = 'Disponível';
+                    });
+                    btnWifiDisc.style.display = 'none';
+                    if (wifiHint) wifiHint.innerHTML = '👉 Desconectado! Clique em uma rede Wi-Fi acima para testar a conexão novamente:';
+                    updateTrayDisplay();
+                });
+            }
+        }
+
+        // 34. Simulador Lixeira vs. Desinstalação Correta (Módulo 2 — Aula 6)
+        const uninstSim = container.querySelector('#m2a6-uninstall-sim');
+        if (uninstSim) {
+            const hdPct = uninstSim.querySelector('#m2a6-hd-pct');
+            const hdFill = uninstSim.querySelector('#m2a6-hd-fill');
+            const appCard = uninstSim.querySelector('#m2a6-app-card');
+            const appMeta = uninstSim.querySelector('#m2a6-app-meta');
+            const appPill = uninstSim.querySelector('#m2a6-app-pill');
+            const btnTrash = uninstSim.querySelector('#m2a6-btn-trash');
+            const btnProper = uninstSim.querySelector('#m2a6-btn-proper');
+            const btnReset = uninstSim.querySelector('#m2a6-btn-reset-uninst');
+            const fbEl = uninstSim.querySelector('#m2a6-uninst-fb');
+            let isUninstalled = false;
+
+            if (btnTrash) {
+                btnTrash.addEventListener('click', () => {
+                    if (isUninstalled) return;
+                    if (appCard) {
+                        appCard.classList.remove('shake');
+                        void appCard.offsetWidth;
+                        appCard.classList.add('shake');
+                    }
+                    if (fbEl) {
+                        fbEl.style.display = 'block';
+                        fbEl.className = 'm2a6-uninst-fb err';
+                        fbEl.innerHTML = '❌ <strong>Erro clássico!</strong> Você apagou apenas o <strong>atalho</strong> da Área de Trabalho. O <code>Programa_Antigo (2 GB)</code> continua instalado e o HD segue em <strong>90% cheio</strong>!';
+                    }
+                });
+            }
+
+            if (btnProper) {
+                btnProper.addEventListener('click', () => {
+                    isUninstalled = true;
+                    if (hdFill) {
+                        hdFill.style.width = '75%';
+                        hdFill.classList.remove('warn');
+                        hdFill.classList.add('ok');
+                    }
+                    if (hdPct) {
+                        hdPct.textContent = 'Espaço usado: 75% (2 GB liberados!)';
+                        hdPct.classList.remove('warn');
+                        hdPct.classList.add('ok');
+                    }
+                    if (appCard) {
+                        appCard.classList.remove('shake');
+                        appCard.classList.add('removed');
+                    }
+                    if (appMeta) appMeta.innerHTML = 'Todas as pastas e arquivos do programa foram removidos.';
+                    if (appPill) {
+                        appPill.textContent = '✅ Desinstalado';
+                        appPill.className = 'm2a6-app-pill removed';
+                    }
+                    if (fbEl) {
+                        fbEl.style.display = 'block';
+                        fbEl.className = 'm2a6-uninst-fb ok';
+                        fbEl.innerHTML = '✅ <strong>Programa removido por completo!</strong> Pelo caminho <strong>Configurações → Aplicativos → Desinstalar</strong>, o Windows limpou o programa de verdade e o HD caiu de <strong>90% para 75%</strong>!';
+                    }
+                    if (btnTrash) btnTrash.disabled = true;
+                    btnProper.disabled = true;
+                    if (btnReset) btnReset.style.display = 'inline-flex';
+                });
+            }
+
+            if (btnReset) {
+                btnReset.addEventListener('click', () => {
+                    isUninstalled = false;
+                    if (hdFill) {
+                        hdFill.style.width = '90%';
+                        hdFill.classList.remove('ok');
+                        hdFill.classList.add('warn');
+                    }
+                    if (hdPct) {
+                        hdPct.textContent = 'Espaço usado: 90%';
+                        hdPct.classList.remove('ok');
+                        hdPct.classList.add('warn');
+                    }
+                    if (appCard) appCard.classList.remove('removed', 'shake');
+                    if (appMeta) appMeta.innerHTML = 'Tamanho instalado no HD: <strong>2 GB</strong>';
+                    if (appPill) {
+                        appPill.textContent = 'Instalado';
+                        appPill.className = 'm2a6-app-pill installed';
+                    }
+                    if (fbEl) fbEl.style.display = 'none';
+                    if (btnTrash) btnTrash.disabled = false;
+                    if (btnProper) btnProper.disabled = false;
+                    btnReset.style.display = 'none';
+                });
+            }
+        }
+
+        // 35. Card Expansível Bônus Atalhos de Configurações (Módulo 2 — Aula 6)
+        const bonus6Box = container.querySelector('#m2a6-bonus-box');
+        const bonus6Toggle = container.querySelector('#m2a6-bonus-toggle');
+        if (bonus6Box && bonus6Toggle) {
+            bonus6Toggle.addEventListener('click', () => {
+                bonus6Box.classList.toggle('open');
+            });
+        }
+
+        // 36. Simulador do Windows Update (Módulo 2 — Aula 7)
+        const updSim = container.querySelector('#m2a7-update-sim');
+        if (updSim) {
+            const btnCheck = updSim.querySelector('#m2a7-btn-check-upd');
+            const updIcon = updSim.querySelector('#m2a7-upd-icon');
+            const updTitle = updSim.querySelector('#m2a7-upd-title');
+            const updSub = updSim.querySelector('#m2a7-upd-sub');
+            const progWrap = updSim.querySelector('#m2a7-upd-prog-wrap');
+            const stageEl = updSim.querySelector('#m2a7-upd-stage');
+            const pctEl = updSim.querySelector('#m2a7-upd-pct');
+            const barEl = updSim.querySelector('#m2a7-upd-bar');
+            const doneEl = updSim.querySelector('#m2a7-upd-done');
+            let updTimer = null;
+
+            if (btnCheck) {
+                btnCheck.addEventListener('click', () => {
+                    if (updTimer) clearInterval(updTimer);
+                    let pct = 0;
+                    btnCheck.disabled = true;
+                    if (doneEl) doneEl.style.display = 'none';
+                    if (progWrap) progWrap.style.display = 'block';
+                    if (updIcon) {
+                        updIcon.className = 'm2a7-upd-icon busy';
+                        updIcon.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin"></i>';
+                    }
+                    if (updTitle) updTitle.textContent = 'Atualizando o Windows...';
+                    if (updSub) updSub.textContent = 'Mantendo seu sistema seguro';
+
+                    updTimer = setInterval(() => {
+                        pct = Math.min(100, pct + 5);
+                        if (barEl) barEl.style.width = `${pct}%`;
+                        if (pctEl) pctEl.textContent = `${pct}%`;
+
+                        if (stageEl) {
+                            if (pct <= 30) {
+                                stageEl.textContent = 'Verificando atualizações...';
+                            } else if (pct <= 70) {
+                                stageEl.textContent = 'Baixando Atualização de Segurança...';
+                            } else if (pct < 100) {
+                                stageEl.textContent = 'Instalando correções de segurança...';
+                            } else {
+                                stageEl.textContent = 'Concluído!';
+                            }
+                        }
+
+                        if (pct >= 100) {
+                            clearInterval(updTimer);
+                            updTimer = null;
+                            if (updIcon) {
+                                updIcon.className = 'm2a7-upd-icon done';
+                                updIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                            }
+                            if (updTitle) updTitle.textContent = 'Você está atualizado!';
+                            if (updSub) updSub.textContent = 'Última verificação: agora mesmo';
+                            if (doneEl) doneEl.style.display = 'flex';
+                            btnCheck.disabled = false;
+                            btnCheck.innerHTML = '<i class="fa-solid fa-rotate"></i> Verificar novamente';
+                        }
+                    }, 110);
+                });
+            }
+        }
+
+        // 37. Simulador de Verificação Rápida + Download Suspeito — Windows Defender (Módulo 2 — Aula 7)
+        const defSim = container.querySelector('#m2a7-defender-sim');
+        if (defSim) {
+            const btnScan = defSim.querySelector('#m2a7-btn-scan');
+            const btnThreat = defSim.querySelector('#m2a7-btn-threat');
+            const scanWrap = defSim.querySelector('#m2a7-scan-prog-wrap');
+            const filesEl = defSim.querySelector('#m2a7-scan-files');
+            const pctEl = defSim.querySelector('#m2a7-scan-pct');
+            const barEl = defSim.querySelector('#m2a7-scan-bar');
+            const doneEl = defSim.querySelector('#m2a7-scan-done');
+            const toastEl = defSim.querySelector('#m2a7-threat-toast');
+            const toastClose = defSim.querySelector('#m2a7-toast-close');
+            let scanTimer = null;
+
+            if (btnScan) {
+                btnScan.addEventListener('click', () => {
+                    if (scanTimer) clearInterval(scanTimer);
+                    let pct = 0;
+                    const totalFiles = 14820;
+                    btnScan.disabled = true;
+                    if (doneEl) doneEl.style.display = 'none';
+                    if (scanWrap) scanWrap.style.display = 'block';
+
+                    scanTimer = setInterval(() => {
+                        pct = Math.min(100, pct + 5);
+                        const checked = Math.round((pct / 100) * totalFiles);
+                        if (barEl) barEl.style.width = `${pct}%`;
+                        if (pctEl) pctEl.textContent = `${pct}%`;
+                        if (filesEl) filesEl.textContent = `Arquivos verificados: ${checked.toLocaleString('pt-BR')}`;
+
+                        if (pct >= 100) {
+                            clearInterval(scanTimer);
+                            scanTimer = null;
+                            if (doneEl) doneEl.style.display = 'flex';
+                            btnScan.disabled = false;
+                            btnScan.innerHTML = '<i class="fa-solid fa-shield-virus"></i> Refazer Verificação Rápida';
+                        }
+                    }, 95);
+                });
+            }
+
+            if (btnThreat && toastEl) {
+                btnThreat.addEventListener('click', () => {
+                    toastEl.style.display = 'flex';
+                });
+            }
+
+            if (toastClose && toastEl) {
+                toastClose.addEventListener('click', () => {
+                    toastEl.style.display = 'none';
+                });
+            }
+        }
+
+        // 38. Desafio Interativo da Tela Escura — UAC (Módulo 2 — Aula 7)
+        const uacSim = container.querySelector('#m2a7-uac-sim');
+        if (uacSim) {
+            const scenBtns = uacSim.querySelectorAll('[data-uac-scen]');
+            const uacStage = uacSim.querySelector('#m2a7-uac-stage');
+            const uacBar = uacSim.querySelector('.m2a7-uac-bar');
+            const uacAppBox = uacSim.querySelector('#m2a7-uac-appbox');
+            const ansBtns = uacSim.querySelectorAll('[data-uac-ans]');
+            const fbEl = uacSim.querySelector('#m2a7-uac-fb');
+            const scoreEl = uacSim.querySelector('#m2a7-uac-score');
+
+            const uacScenarios = {
+                chrome: {
+                    warnHeader: false,
+                    appHtml: '<strong><i class="fa-brands fa-chrome" style="color:#60a5fa;"></i> Google Chrome Installer</strong><span>Editor verificado: <strong>Google LLC</strong> • Origem: site oficial</span>',
+                    expected: 'sim',
+                    okMsg: '✅ <strong>Acertou!</strong> Como <strong>VOCÊ</strong> baixou o Google Chrome no site oficial e pediu para instalar, clicar em <strong>"Sim"</strong> é seguro e necessário.',
+                    errMsg: 'ℹ️ <strong>Opa!</strong> Nesse caso foi você mesmo quem baixou o Chrome oficial — clicar em "Não" apenas cancela a instalação. Teste clicar em <strong>"Sim"</strong>!'
+                },
+                promo: {
+                    warnHeader: true,
+                    appHtml: '<strong><i class="fa-solid fa-triangle-exclamation" style="color:#fbbf24;"></i> Promo_Gratis.exe</strong><span>Editor: <strong style="color:#fca5a5;">Desconhecido</strong> • Apareceu sozinho ao ler uma notícia</span>',
+                    expected: 'nao',
+                    okMsg: '🛡️ <strong>Excelente defesa!</strong> Você não pediu esse programa! Sempre que a Tela Escura aparecer "do nada", clique em <strong>"Não"</strong> imediatamente para barrar vírus.',
+                    errMsg: '🚨 <strong>PERIGO! RISCO DE VÍRUS!</strong> Você estava apenas lendo uma notícia e não pediu para instalar <code>Promo_Gratis.exe</code>. Clicar em "Sim" libera acesso total a invasores — clique em <strong>"Não"</strong>!'
+                }
+            };
+
+            let activeKey = null;
+            const solvedSet = new Set();
+
+            scenBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeKey = btn.getAttribute('data-uac-scen');
+                    const data = uacScenarios[activeKey];
+                    if (!data) return;
+
+                    scenBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    if (uacBar) {
+                        uacBar.classList.toggle('warn', Boolean(data.warnHeader));
+                    }
+                    if (uacAppBox) uacAppBox.innerHTML = data.appHtml;
+                    if (uacStage) uacStage.style.display = 'flex';
+                    if (fbEl) fbEl.style.display = 'none';
+                });
+            });
+
+            ansBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (!activeKey || !uacScenarios[activeKey]) return;
+                    const ans = btn.getAttribute('data-uac-ans');
+                    const data = uacScenarios[activeKey];
+                    const isRight = ans === data.expected;
+
+                    if (isRight) {
+                        solvedSet.add(activeKey);
+                        const activeBtn = uacSim.querySelector(`[data-uac-scen="${activeKey}"]`);
+                        if (activeBtn) activeBtn.classList.add('solved');
+                    }
+
+                    if (fbEl) {
+                        fbEl.style.display = 'block';
+                        fbEl.className = `m2a7-uac-fb ${isRight ? 'ok' : 'err'}`;
+                        fbEl.innerHTML = isRight ? data.okMsg : data.errMsg;
+                    }
+
+                    if (scoreEl) {
+                        scoreEl.textContent = solvedSet.size === 2
+                            ? '🏆 2 de 2 — Escudo UAC Dominado!'
+                            : `Acertos: ${solvedSet.size} de 2`;
+                    }
+                });
+            });
+        }
+
+        // 39. Card Expansível Bônus Produtividade e Segurança (Módulo 2 — Aula 7)
+        const bonus7Box = container.querySelector('#m2a7-bonus-box');
+        const bonus7Toggle = container.querySelector('#m2a7-bonus-toggle');
+        if (bonus7Box && bonus7Toggle) {
+            bonus7Toggle.addEventListener('click', () => {
+                bonus7Box.classList.toggle('open');
+            });
+        }
     }
 
     let pixPollingInterval = null;
@@ -2000,12 +4309,20 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Máscara simples de CPF ao digitar (centralizada em config.js)
+        // Máscara simples de CPF e WhatsApp ao digitar (centralizadas em config.js)
         const cpfInput = document.getElementById('cert-cpf');
         if (cpfInput) {
             cpfInput.addEventListener('input', (e) => {
                 if (window.CourseBackend && window.CourseBackend.formatCpfTyping) {
                     e.target.value = window.CourseBackend.formatCpfTyping(e.target.value);
+                }
+            });
+        }
+        const telCertInput = document.getElementById('cert-telefone');
+        if (telCertInput) {
+            telCertInput.addEventListener('input', (e) => {
+                if (window.CourseBackend && window.CourseBackend.formatBrazilPhoneTyping) {
+                    e.target.value = window.CourseBackend.formatBrazilPhoneTyping(e.target.value);
                 }
             });
         }
@@ -2352,9 +4669,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
-                if (cpf.length !== 11) {
+                if (window.CourseBackend && window.CourseBackend.isValidFullName && !window.CourseBackend.isValidFullName(nome)) {
                     if (errorBox) {
-                        errorBox.textContent = 'Por favor, digite um CPF válido com 11 números.';
+                        errorBox.textContent = 'Por favor, informe seu nome completo (nome e sobrenome, como sairá no certificado).';
+                        errorBox.style.display = 'block';
+                    }
+                    return;
+                }
+
+                if (window.CourseBackend && window.CourseBackend.isValidCpf ? !window.CourseBackend.isValidCpf(cpf) : cpf.length !== 11) {
+                    if (errorBox) {
+                        errorBox.textContent = 'CPF inválido. Por favor, verifique os 11 números digitados.';
+                        errorBox.style.display = 'block';
+                    }
+                    return;
+                }
+
+                if (window.CourseBackend && window.CourseBackend.validateEmail) {
+                    const emailRes = window.CourseBackend.validateEmail(email);
+                    if (!emailRes.valid) {
+                        if (errorBox) {
+                            errorBox.textContent = emailRes.error;
+                            errorBox.style.display = 'block';
+                        }
+                        return;
+                    }
+                }
+
+                if (telefone && window.CourseBackend && window.CourseBackend.isValidBrazilPhone && !window.CourseBackend.isValidBrazilPhone(telefone)) {
+                    if (errorBox) {
+                        errorBox.textContent = 'Informe um WhatsApp válido com DDD (ex.: (92) 99999-9999).';
                         errorBox.style.display = 'block';
                     }
                     return;

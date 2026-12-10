@@ -146,6 +146,160 @@ window.CourseBackend = {
         return v;
     },
 
+    // Validação matemática oficial de CPF (Receita Federal — Módulo 11) + bloqueio de sequências repetidas
+    isValidCpf(rawCpf) {
+        const cpf = String(rawCpf || "").replace(/\D/g, "");
+        if (cpf.length !== 11) return false;
+        if (/^(\d)\1{10}$/.test(cpf)) return false;
+
+        let sum = 0;
+        for (let i = 0; i < 9; i++) {
+            sum += parseInt(cpf.charAt(i), 10) * (10 - i);
+        }
+        let d1 = (sum * 10) % 11;
+        if (d1 === 10 || d1 === 11) d1 = 0;
+        if (d1 !== parseInt(cpf.charAt(9), 10)) return false;
+
+        sum = 0;
+        for (let i = 0; i < 10; i++) {
+            sum += parseInt(cpf.charAt(i), 10) * (11 - i);
+        }
+        let d2 = (sum * 10) % 11;
+        if (d2 === 10 || d2 === 11) d2 = 0;
+        return d2 === parseInt(cpf.charAt(10), 10);
+    },
+
+    // Validação rigorosa de E-mail (RFC + detector de erros de digitação + bloqueio de domínios descartáveis)
+    validateEmail(rawEmail) {
+        const email = String(rawEmail || "").trim().toLowerCase();
+        if (!email || email.length > 254) {
+            return { valid: false, email, error: "Informe um e-mail válido.", suggestion: "" };
+        }
+        if (/\s/.test(email) || email.includes("..")) {
+            return { valid: false, email, error: "O e-mail contém espaços ou pontos inválidos.", suggestion: "" };
+        }
+        const emailRegex = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+        if (!emailRegex.test(email)) {
+            return { valid: false, email, error: "Formato de e-mail inválido (ex.: nome@gmail.com).", suggestion: "" };
+        }
+
+        const parts = email.split("@");
+        const localPart = parts[0];
+        const domain = parts[1];
+        const tld = domain.split(".").pop() || "";
+        if (tld.length < 2 || !/^[a-z]{2,24}$/.test(tld)) {
+            return { valid: false, email, error: "Domínio de e-mail inválido.", suggestion: "" };
+        }
+
+        const typoDomains = {
+            "gamil.com": "gmail.com",
+            "gmial.com": "gmail.com",
+            "gmal.com": "gmail.com",
+            "gmali.com": "gmail.com",
+            "gnail.com": "gmail.com",
+            "gmai.com": "gmail.com",
+            "gmail.con": "gmail.com",
+            "gmail.co": "gmail.com",
+            "gmail.cm": "gmail.com",
+            "gmail.com.br": "gmail.com",
+            "hotmial.com": "hotmail.com",
+            "hotmal.com": "hotmail.com",
+            "hotamil.com": "hotmail.com",
+            "hotmaill.com": "hotmail.com",
+            "hotmail.con": "hotmail.com",
+            "hotmail.co": "hotmail.com",
+            "outlok.com": "outlook.com",
+            "outllok.com": "outlook.com",
+            "outook.com": "outlook.com",
+            "outlook.con": "outlook.com",
+            "yaho.com": "yahoo.com",
+            "yaho.com.br": "yahoo.com.br",
+            "yahoo.con": "yahoo.com",
+            "iclod.com": "icloud.com",
+            "icoud.com": "icloud.com",
+            "live.con": "live.com",
+            "uol.com.b": "uol.com.br",
+            "bol.com.b": "bol.com.br"
+        };
+        if (typoDomains[domain]) {
+            const suggested = `${localPart}@${typoDomains[domain]}`;
+            return {
+                valid: false,
+                email,
+                error: `Domínio "${domain}" parece digitado errado. Você quis dizer ${suggested}?`,
+                suggestion: suggested
+            };
+        }
+
+        const disposableDomains = new Set([
+            "mailinator.com", "yopmail.com", "10minutemail.com", "10minutemail.net",
+            "guerrillamail.com", "guerrillamail.info", "guerrillamail.net", "sharklasers.com",
+            "temp-mail.org", "tempmail.com", "tempmail.plus", "tmpmail.org", "tmpmail.net",
+            "throwawaymail.com", "trashmail.com", "trashmail.net", "getnada.com", "nada.email",
+            "maildrop.cc", "fakeinbox.com", "dispostable.com", "mohmal.com", "mintemail.com",
+            "emailondeck.com", "burnermail.io", "getairmail.com", "mailnesia.com",
+            "inboxbear.com", "tempr.email", "discard.email", "spamgourmet.com", "example.com", "teste.com"
+        ]);
+        if (disposableDomains.has(domain)) {
+            return {
+                valid: false,
+                email,
+                error: "E-mails temporários ou descartáveis não são permitidos. Use seu e-mail real.",
+                suggestion: ""
+            };
+        }
+
+        return { valid: true, email, error: "", suggestion: "" };
+    },
+
+    // Valida Nome Completo (mínimo Nome + Sobrenome, apenas letras válidas)
+    isValidFullName(rawName) {
+        const cleaned = String(rawName || "").trim().replace(/\s+/g, " ");
+        if (cleaned.length < 5) return false;
+        if (/[0-9@#$%^&*()_+=\[\]{};:"\\|<>/?~]/.test(cleaned)) return false;
+        const words = cleaned.split(" ").filter(Boolean);
+        if (words.length < 2) return false;
+        const substantialWords = words.filter(w => w.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g, "").length >= 2);
+        return substantialWords.length >= 2;
+    },
+
+    // Máscara progressiva de WhatsApp brasileiro: (92) 99999-9999
+    formatBrazilPhoneTyping(rawPhone) {
+        let d = String(rawPhone || "").replace(/\D/g, "");
+        if (d.length > 11 && d.startsWith("55")) d = d.slice(2);
+        d = d.slice(0, 11);
+        if (d.length > 10) return d.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+        if (d.length > 6) return d.replace(/(\d{2})(\d{4})(\d{1,4})/, "($1) $2-$3");
+        if (d.length > 2) return d.replace(/(\d{2})(\d{1,5})/, "($1) $2");
+        if (d.length > 0) return `(${d}`;
+        return "";
+    },
+
+    // Valida telefone/WhatsApp brasileiro (DDD válido + 10 ou 11 dígitos, sem repetidos)
+    isValidBrazilPhone(rawPhone) {
+        let d = String(rawPhone || "").replace(/\D/g, "");
+        if ((d.length === 12 || d.length === 13) && d.startsWith("55")) d = d.slice(2);
+        if (d.length !== 10 && d.length !== 11) return false;
+        if (/^(\d)\1+$/.test(d)) return false;
+        const validDdds = new Set([
+            "11","12","13","14","15","16","17","18","19",
+            "21","22","24","27","28",
+            "31","32","33","34","35","37","38",
+            "41","42","43","44","45","46","47","48","49",
+            "51","53","54","55",
+            "61","62","63","64","65","66","67","68","69",
+            "71","73","74","75","77","79",
+            "81","82","83","84","85","86","87","88","89",
+            "91","92","93","94","95","96","97","98","99"
+        ]);
+        const ddd = d.slice(0, 2);
+        if (!validDdds.has(ddd)) return false;
+        const subscriber = d.slice(2);
+        if (/^(\d)\1+$/.test(subscriber)) return false;
+        if (d.length === 11 && d.charAt(2) !== "9") return false;
+        return true;
+    },
+
     // Escape seguro para prevenção de XSS ao injetar texto dinâmico em templates HTML
     escapeHtml(str) {
         return String(str == null ? "" : str).replace(/[&<>"']/g, ch => ({
@@ -327,9 +481,11 @@ window.CourseBackend = {
         const cleanTel = (telefone || "").trim();
         const cleanSenha = (senha || "").trim();
 
-        if (cleanNome.length < 3) throw new Error("Informe seu nome completo.");
-        if (cleanCpf.length !== 11) throw new Error("Informe um CPF válido com 11 números.");
-        if (!cleanEmail.includes("@")) throw new Error("Informe um e-mail válido.");
+        const emailCheck = this.validateEmail(cleanEmail);
+        if (!this.isValidFullName(cleanNome)) throw new Error("Informe seu nome completo (nome e sobrenome, sem números).");
+        if (!this.isValidCpf(cleanCpf)) throw new Error("CPF inválido. Verifique os 11 números digitados.");
+        if (!emailCheck.valid) throw new Error(emailCheck.error);
+        if (!this.isValidBrazilPhone(cleanTel)) throw new Error("Informe um WhatsApp válido com DDD (ex.: (92) 99999-9999).");
         if (cleanSenha.length < 6) throw new Error("A senha deve ter pelo menos 6 caracteres.");
 
         let authUid = null;
@@ -366,6 +522,7 @@ window.CourseBackend = {
         const senhaHash = await this.gerarHashSenha(cleanSenha);
 
         // 2. Tenta via RPC ou grava diretamente em public.clientes (compatível com a Loja mesmo sem rodar SQL novo)
+        let rpcExecuted = false;
         try {
             const res = await this.supabaseRpc("curso_registrar_aluno", {
                 p_nome: cleanNome,
@@ -375,28 +532,39 @@ window.CourseBackend = {
                 p_senha: cleanSenha,
                 p_auth_uid: authUid
             });
-            if (res && res.ok && res.aluno) {
-                this.saveStudentSession(res.aluno);
-                return res.aluno;
+            if (res && typeof res === "object") {
+                rpcExecuted = true;
+                if (res.ok && res.aluno) {
+                    this.saveStudentSession(res.aluno);
+                    return res.aluno;
+                }
+                if (res.ok === false && res.erro) {
+                    throw new Error(res.erro);
+                }
             }
         } catch (e) {
-            // Fallback REST direto na tabela public.clientes da Loja
+            if (rpcExecuted) throw e;
+            // Fallback REST direto na tabela public.clientes da Loja apenas se a RPC não existir
         }
 
-        // 3. Grava/atualiza diretamente em public.clientes (mesma lógica das linhas 8868-8928 do app.py da Loja)
+        // 3. Grava diretamente em public.clientes (bloqueando sobrescrita de contas já cadastradas com senha!)
         let clienteId = null;
         const existentes = await this.supabaseSelect(
             "clientes",
-            `select=id,cpf_cnpj,email,tabela_preco&or=(email.eq.${encodeURIComponent(cleanEmail)},cpf_cnpj.eq.${encodeURIComponent(cleanCpf)},cpf_cnpj.eq.${encodeURIComponent(cpf.trim())})&limit=1`
+            `select=id,cpf_cnpj,email,senha,tabela_preco&or=(email.eq.${encodeURIComponent(cleanEmail)},cpf_cnpj.eq.${encodeURIComponent(cleanCpf)},cpf_cnpj.eq.${encodeURIComponent(cpf.trim())})&limit=1`
         ).catch(() => []);
 
         if (existentes && existentes.length > 0) {
-            clienteId = existentes[0].id;
+            const existente = existentes[0];
+            if (existente.senha && String(existente.senha).trim() !== "") {
+                throw new Error("Já existe uma conta cadastrada com este CPF ou E-mail. Use a aba 'Já tenho Conta' para entrar.");
+            }
+            clienteId = existente.id;
             await this.supabasePatch("clientes", `id=eq.${clienteId}`, {
                 auth_uid: authUid || undefined,
                 nome: cleanNome,
-                cpf_cnpj: cleanCpf,
-                email: cleanEmail,
+                cpf_cnpj: existente.cpf_cnpj || cleanCpf,
+                email: existente.email || cleanEmail,
                 whatsapp: cleanTel,
                 senha: senhaHash
             });

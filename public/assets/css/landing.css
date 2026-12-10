@@ -918,3 +918,32 @@ p.subtitle {
         gap: 8px;
     }
 }
+
+/* Feedback de validação em tempo real (CPF, E-mail, WhatsApp, Nome) */
+.field-hint {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    min-height: 0;
+}
+.field-hint.ok {
+    color: #34d399;
+}
+.field-hint.err {
+    color: #f87171;
+}
+.field-hint .btn-fix-typo {
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.field-hint .btn-fix-typo:hover {
+    background: rgba(56, 189, 248, 0.28);
+}

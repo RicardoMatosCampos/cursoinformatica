@@ -179,6 +179,17 @@
         e.preventDefault();
         const form = e.target;
         const formData = new FormData(form);
+
+        // Valida e-mail quando preenchido nos formulários de lead, depoimento e FAQ
+        const rawEmail = String(formData.get('email') || '').trim();
+        if (rawEmail && window.CourseBackend && window.CourseBackend.validateEmail) {
+            const check = window.CourseBackend.validateEmail(rawEmail);
+            if (!check.valid) {
+                showToast(check.error, true);
+                return;
+            }
+        }
+
         const submitBtn = form.querySelector('button[type="submit"]');
         const originalBtnText = submitBtn ? submitBtn.innerText : '';
 
@@ -233,10 +244,105 @@
             form.addEventListener('submit', handleSubmit);
         });
 
+        const setHint = (hintEl, type, text, suggestion = '', inputEl = null) => {
+            if (!hintEl) return;
+            hintEl.className = `field-hint${type ? ' ' + type : ''}`;
+            if (!text) {
+                hintEl.textContent = '';
+                return;
+            }
+            hintEl.textContent = text;
+            if (suggestion && inputEl) {
+                const fixBtn = document.createElement('button');
+                fixBtn.type = 'button';
+                fixBtn.className = 'btn-fix-typo';
+                fixBtn.textContent = 'Corrigir';
+                fixBtn.addEventListener('click', () => {
+                    inputEl.value = suggestion;
+                    inputEl.dispatchEvent(new Event('blur'));
+                });
+                hintEl.appendChild(fixBtn);
+            }
+        };
+
+        const regNomeInput = document.getElementById('reg-nome-input');
+        const regNomeHint = document.getElementById('reg-nome-hint');
+        if (regNomeInput && window.CourseBackend) {
+            regNomeInput.addEventListener('blur', () => {
+                const val = regNomeInput.value.trim();
+                if (!val) return setHint(regNomeHint, '', '');
+                if (window.CourseBackend.isValidFullName(val)) {
+                    setHint(regNomeHint, 'ok', '✓ Nome completo válido');
+                } else {
+                    setHint(regNomeHint, 'err', 'Digite nome e sobrenome (sem números).');
+                }
+            });
+        }
+
         const regCpfInput = document.getElementById('reg-cpf-input');
+        const regCpfHint = document.getElementById('reg-cpf-hint');
         if (regCpfInput && window.CourseBackend) {
             regCpfInput.addEventListener('input', (e) => {
                 e.target.value = window.CourseBackend.formatCpfTyping(e.target.value);
+                const digits = e.target.value.replace(/\D/g, '');
+                if (digits.length === 11) {
+                    if (window.CourseBackend.isValidCpf(digits)) {
+                        setHint(regCpfHint, 'ok', '✓ CPF válido');
+                    } else {
+                        setHint(regCpfHint, 'err', 'CPF inválido. Confira os números.');
+                    }
+                } else {
+                    setHint(regCpfHint, '', '');
+                }
+            });
+            regCpfInput.addEventListener('blur', () => {
+                const digits = regCpfInput.value.replace(/\D/g, '');
+                if (digits.length > 0 && digits.length < 11) {
+                    setHint(regCpfHint, 'err', 'CPF incompleto (11 números).');
+                }
+            });
+        }
+
+        const regTelInput = document.getElementById('reg-tel-input');
+        const regTelHint = document.getElementById('reg-tel-hint');
+        if (regTelInput && window.CourseBackend) {
+            regTelInput.addEventListener('input', (e) => {
+                e.target.value = window.CourseBackend.formatBrazilPhoneTyping(e.target.value);
+                const digits = e.target.value.replace(/\D/g, '');
+                if (digits.length >= 10) {
+                    if (window.CourseBackend.isValidBrazilPhone(digits)) {
+                        setHint(regTelHint, 'ok', '✓ WhatsApp válido');
+                    } else {
+                        setHint(regTelHint, 'err', 'DDD ou número de WhatsApp inválido.');
+                    }
+                } else {
+                    setHint(regTelHint, '', '');
+                }
+            });
+            regTelInput.addEventListener('blur', () => {
+                const digits = regTelInput.value.replace(/\D/g, '');
+                if (digits.length > 0 && !window.CourseBackend.isValidBrazilPhone(digits)) {
+                    setHint(regTelHint, 'err', 'Informe DDD + número válido.');
+                }
+            });
+        }
+
+        const regEmailInput = document.getElementById('reg-email-input');
+        const regEmailHint = document.getElementById('reg-email-hint');
+        if (regEmailInput && window.CourseBackend) {
+            const checkEmailField = () => {
+                const val = regEmailInput.value.trim();
+                if (!val) return setHint(regEmailHint, '', '');
+                const res = window.CourseBackend.validateEmail(val);
+                if (res.valid) {
+                    setHint(regEmailHint, 'ok', '✓ E-mail válido');
+                } else {
+                    setHint(regEmailHint, 'err', res.error, res.suggestion, regEmailInput);
+                }
+            };
+            regEmailInput.addEventListener('blur', checkEmailField);
+            regEmailInput.addEventListener('input', () => {
+                if (regEmailHint && regEmailHint.classList.contains('err')) checkEmailField();
             });
         }
 

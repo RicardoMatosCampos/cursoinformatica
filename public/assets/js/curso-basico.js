@@ -11,7 +11,7 @@ const basicCourseData = {
                 {
                     id: "1-1",
                     title: "Aula 1: O que é Informática e a História dos Computadores",
-                    duration: "Leitura (15 min)",
+                    duration: "Leitura (20 min)",
                     videoUrl: "https://www.youtube.com/embed/PMjH2tb2oqs",
                     attachmentUrl: "https://drive.google.com/drive/folders/1CuHTB-k4KFvEUGbm7L8-jZk599XTN3ZV?usp=sharing",
                     quiz: [
@@ -25,403 +25,1441 @@ const basicCourseData = {
                             ],
                             correctAnswer: 1,
                             explanation: "A Informática é a ciência que trata do processamento automático da informação usando computadores."
+                        },
+                        {
+                            question: "Quando você digita uma conta na calculadora, ela calcula internamente e exibe o resultado na tela. Qual é a ordem correta desse ciclo básico?",
+                            options: [
+                                "Saída → Entrada → Processamento",
+                                "Processamento → Saída → Entrada",
+                                "Entrada → Processamento → Saída",
+                                "Armazenamento → Internet → Saída"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Todo computador segue o ciclo: Entrada (você envia os dados), Processamento (a máquina calcula/interpreta) e Saída (mostra o resultado útil)."
+                        },
+                        {
+                            question: "Qual instrumento antigo de madeira com fios e bolinhas é considerado o 'avô' dos computadores?",
+                            options: [
+                                "A Máquina de Pascal (Pascalina)",
+                                "O Ábaco",
+                                "O ENIAC",
+                                "O Transistor"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O Ábaco (cerca de 2400 a.C.) é considerado o primeiro instrumento de auxílio ao cálculo da história."
+                        },
+                        {
+                            question: "Qual foi a principal característica da 1ª Geração dos computadores (como o famoso ENIAC)?",
+                            options: [
+                                "Eram leves, cabiam na mochila e usavam Inteligência Artificial",
+                                "Usavam chips de silício e já tinham tela sensível ao toque",
+                                "Ocupavam salas inteiras, pesavam dezenas de toneladas e usavam válvulas de vidro",
+                                "Funcionavam apenas com engrenagens de madeira sem eletricidade"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "A 1ª Geração (1940–1956) utilizava milhares de válvulas eletrônicas, ocupava salas inteiras e consumia enorme quantidade de energia."
+                        },
+                        {
+                            question: "Qual geração trouxe os microprocessadores que tornaram possíveis os PCs (computadores pessoais) e notebooks dentro de casa?",
+                            options: [
+                                "1ª Geração (Válvulas)",
+                                "2ª Geração (Transistores)",
+                                "4ª Geração (Microprocessadores)",
+                                "Era Mecânica (Engrenagens)"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Na 4ª Geração (a partir de 1971), os microprocessadores baratearam e miniaturizaram o computador, levando os PCs para dentro das casas."
                         }
                     ],
                     content: `<h2>📘 Apostila – Aula 1</h2>
 <h3>Tema: O que é Informática? E a História dos Computadores</h3>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🧩 Parte 1 – O que é Informática, afinal?</h3>
-<p>Se você parar para pensar, a tecnologia domina o nosso dia a dia, mas poucas pessoas sabem o que a palavra Informática realmente significa. Ela é a junção de duas palavras: <strong>Informação + Automática</strong>.</p>
-<p>Na prática, a informática é a ciência que utiliza máquinas eletrônicas (os computadores) para receber dados, processá-los automaticamente e entregar um resultado útil. O computador não pensa sozinho; ele precisa de instruções exatas para facilitar a nossa vida.</p>
-<p><strong>A Informática no seu Cotidiano:</strong> Você já usa a informática muito mais do que imagina. Veja alguns exemplos práticos:</p>
-<ul>
-    <li><strong>Na comunicação:</strong> Quando você usa o celular para mandar uma mensagem no WhatsApp ou fazer uma chamada de vídeo.</li>
-    <li><strong>Nas finanças:</strong> Ao usar o aplicativo do banco para fazer um Pix, pagar contas ou fazer compras em lojas virtuais.</li>
-    <li><strong>No trabalho:</strong> Quando uma empresa usa um sistema para registrar vendas ou o Excel para organizar o estoque de mercadorias.</li>
-</ul>
+<p>Se você parar para pensar, a tecnologia domina o nosso dia a dia, mas poucas pessoas sabem o que a palavra <strong>Informática</strong> realmente significa. Ela é a junção de duas palavras: <strong>Informação + Automática</strong>.</p>
+<p>Na prática, a informática é a ciência que utiliza máquinas eletrônicas (os computadores) para receber dados, processá-los automaticamente e entregar um resultado útil. O computador não pensa sozinho; ele segue instruções exatas para facilitar a nossa vida.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-visual-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-arrows-spin"></i> Como o Computador Funciona na Prática (O Ciclo Básico)</div>
+    <p class="lesson-visual-lead">Todo computador — do caixa do supermercado ao seu celular — funciona sempre em <strong>3 etapas simples</strong>. Pense em uma calculadora:</p>
+    <div class="lesson-cycle-grid">
+        <div class="lesson-cycle-step">
+            <div class="lesson-cycle-badge">1. ENTRADA</div>
+            <div class="lesson-cycle-icon"><i class="fa-solid fa-keyboard"></i></div>
+            <strong>Você envia os dados</strong>
+            <span>Ex.: digita <code>25 + 15</code> no teclado ou toca na tela.</span>
+        </div>
+        <div class="lesson-cycle-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="lesson-cycle-step">
+            <div class="lesson-cycle-badge">2. PROCESSAMENTO</div>
+            <div class="lesson-cycle-icon"><i class="fa-solid fa-microchip"></i></div>
+            <strong>A máquina calcula</strong>
+            <span>O processador interpreta o pedido e faz a conta em milésimos de segundo.</span>
+        </div>
+        <div class="lesson-cycle-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="lesson-cycle-step">
+            <div class="lesson-cycle-badge">3. SAÍDA</div>
+            <div class="lesson-cycle-icon"><i class="fa-solid fa-desktop"></i></div>
+            <strong>Entrega o resultado</strong>
+            <span>Mostra o número <code>40</code> na tela (ou imprime um comprovante).</span>
+        </div>
+    </div>
+</div>
+
+<p><strong>A Informática no seu Cotidiano:</strong> Você já usa a informática muito mais do que imagina. Veja os 4 pilares presentes no dia a dia:</p>
+<div class="lesson-daily-grid">
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon green"><i class="fa-brands fa-whatsapp"></i></div>
+        <div>
+            <strong>Comunicação</strong>
+            <p>Enviar mensagens, áudios e chamadas de vídeo pelo WhatsApp ou e-mail.</p>
+        </div>
+    </div>
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon blue"><i class="fa-solid fa-building-columns"></i></div>
+        <div>
+            <strong>Finanças &amp; Pix</strong>
+            <p>Pagar boletos, conferir saldo e transferir dinheiro em segundos pelo app do banco.</p>
+        </div>
+    </div>
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon amber"><i class="fa-solid fa-cart-shopping"></i></div>
+        <div>
+            <strong>Compras Online</strong>
+            <p>Pesquisar preços, pedir delivery e comprar em lojas virtuais sem sair de casa.</p>
+        </div>
+    </div>
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon purple"><i class="fa-solid fa-table"></i></div>
+        <div>
+            <strong>Trabalho &amp; Estudo</strong>
+            <p>Registrar vendas, montar currículos no Word e organizar estoques em planilhas.</p>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-1-cotidiano" data-clip-label="Parte 1 — Informática no Cotidiano (WhatsApp, Pix, Compras e Trabalho)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🖥️ Parte 2 – Antes dos Computadores Modernos</h3>
-<p>O ser humano sempre buscou formas de facilitar cálculos e organizar informações. Muito antes de existirem telas e teclados, a "computação" já acontecia de forma mecânica.</p>
-<ul>
-    <li><strong>O Ábaco (2400 a.C.):</strong> Considerado o "avô" dos computadores, era um instrumento de madeira com fios e bolinhas, inventado na Ásia, usado para fazer contagens e cálculos rápidos.</li>
-    <li><strong>A Máquina de Pascal ou "Pascalina" (1642):</strong> Criada pelo matemático Blaise Pascal, foi uma das primeiras calculadoras mecânicas do mundo, capaz de realizar somas e subtrações através de engrenagens.</li>
-    <li><strong>A Máquina de Leibniz (1673):</strong> Uma evolução da Pascalina, essa máquina já conseguia realizar cálculos mais complexos, como multiplicações e divisões.</li>
-</ul>
+<p>O ser humano sempre buscou formas de facilitar cálculos e organizar informações. Muito antes de existirem telas, mouses e teclados, a "computação" já acontecia de forma <strong>mecânica</strong>:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-timeline-grid">
+    <div class="lesson-timeline-card">
+        <span class="lesson-timeline-year">~ 2400 a.C.</span>
+        <div class="lesson-timeline-icon"><i class="fa-solid fa-calculator"></i></div>
+        <h4>O Ábaco</h4>
+        <p>Considerado o <strong>"avô" dos computadores</strong>, era um instrumento de madeira com fios e bolinhas, inventado na Ásia, usado para contagens e cálculos comerciais rápidos.</p>
+    </div>
+    <div class="lesson-timeline-card">
+        <span class="lesson-timeline-year">1642</span>
+        <div class="lesson-timeline-icon"><i class="fa-solid fa-gears"></i></div>
+        <h4>Máquina de Pascal ("Pascalina")</h4>
+        <p>Criada pelo matemático <strong>Blaise Pascal</strong>, foi uma das primeiras calculadoras mecânicas do mundo, capaz de realizar somas e subtrações usando engrenagens.</p>
+    </div>
+    <div class="lesson-timeline-card">
+        <span class="lesson-timeline-year">1673</span>
+        <div class="lesson-timeline-icon"><i class="fa-solid fa-sliders"></i></div>
+        <h4>Máquina de Leibniz</h4>
+        <p>Uma grande evolução da Pascalina: além de somar e subtrair, já conseguia realizar cálculos mais complexos, como <strong>multiplicações e divisões</strong>.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-1-mecanicos" data-clip-label="Parte 2 — Antes dos Computadores (Ábaco, Pascalina e Leibniz)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🧠 Parte 3 – As 5 Gerações dos Computadores</h3>
-<p>A evolução da informática é dividida em "gerações". Cada geração é marcada por uma grande invenção que fez os computadores ficarem menores, mais rápidos e mais baratos.</p>
-<ul>
-    <li><strong>1ª Geração (1940 – 1956) - A Era das Válvulas:</strong> Os primeiros computadores eram gigantes. O famoso ENIAC ocupava uma sala inteira, pesava 30 toneladas e usava milhares de válvulas de vidro (parecidas com lâmpadas). Eles esquentavam muito, consumiam uma energia absurda e eram usados apenas para cálculos militares.</li>
-    <li><strong>2ª Geração (1956 – 1963) - A Chegada dos Transistores:</strong> As válvulas gigantes foram substituídas pelos transistores. Isso mudou tudo! Os computadores diminuíram de tamanho, tornaram-se muito mais rápidos e começaram a ser usados por grandes empresas, não apenas pelo exército.</li>
-    <li><strong>3ª Geração (1964 – 1971) - Os Circuitos Integrados (Chips):</strong> Aqui nasceram os "chips" de silício. Em um único chip pequeno, era possível colocar milhares de transistores. Foi nessa geração que os computadores começaram a ter monitores e teclados, tornando-se peças fundamentais para conquistas históricas, como a chegada do homem à Lua.</li>
-    <li><strong>4ª Geração (1971 – Presente) - Os Microprocessadores:</strong> É a era em que vivemos hoje. Os chips ficaram tão potentes e baratos que surgiram os PCs (Computadores Pessoais) e os notebooks. O computador saiu das grandes empresas e foi para dentro das nossas casas.</li>
-    <li><strong>5ª Geração (Presente e Futuro) - Inteligência Artificial e Conectividade:</strong> A quinta geração é marcada por máquinas que "aprendem". É a era da Inteligência Artificial, do reconhecimento de voz, da computação em nuvem e dos smartphones. Hoje, um celular no seu bolso é milhares de vezes mais potente do que os computadores que levaram o homem à Lua.</li>
-</ul>
+<p>A evolução da informática moderna é dividida em <strong>5 gerações</strong>. Cada geração foi marcada por uma grande invenção que deixou os computadores <strong>menores, mais rápidos e mais acessíveis</strong>:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-generations-list">
+    <div class="lesson-gen-item">
+        <div class="lesson-gen-badge">1ª Geração<small>1940 – 1956</small></div>
+        <div class="lesson-gen-body">
+            <strong>A Era das Válvulas</strong>
+            <p>Os primeiros computadores eram gigantes. O famoso <strong>ENIAC</strong> ocupava uma sala inteira, pesava 30 toneladas e usava milhares de válvulas de vidro (parecidas com lâmpadas). Esquentavam muito, gastavam energia absurda e eram usados para cálculos militares e científicos.</p>
+        </div>
+    </div>
+    <div class="lesson-gen-item">
+        <div class="lesson-gen-badge">2ª Geração<small>1956 – 1963</small></div>
+        <div class="lesson-gen-body">
+            <strong>A Chegada dos Transistores</strong>
+            <p>As válvulas gigantes foram substituídas pelos <strong>transistores</strong>. Os computadores diminuíram muito de tamanho, ficaram mais rápidos e começaram a entrar nas grandes empresas e bancos.</p>
+        </div>
+    </div>
+    <div class="lesson-gen-item">
+        <div class="lesson-gen-badge">3ª Geração<small>1964 – 1971</small></div>
+        <div class="lesson-gen-body">
+            <strong>Os Circuitos Integrados (Chips)</strong>
+            <p>Nasceram os <strong>chips de silício</strong>, colocando milhares de transistores em uma peça do tamanho de uma unha. Foi nessa fase que surgiram monitores e teclados — e a computação ajudou a levar o homem à Lua (missão Apollo 11).</p>
+        </div>
+    </div>
+    <div class="lesson-gen-item">
+        <div class="lesson-gen-badge">4ª Geração<small>1971 – Presente</small></div>
+        <div class="lesson-gen-body">
+            <strong>Os Microprocessadores (Era do PC)</strong>
+            <p>Os chips ficaram tão potentes e baratos que nasceram os <strong>Computadores Pessoais (PCs)</strong> e os notebooks. Pela primeira vez, o computador saiu das grandes corporações e entrou nas nossas casas e escritórios.</p>
+        </div>
+    </div>
+    <div class="lesson-gen-item highlight">
+        <div class="lesson-gen-badge">5ª Geração<small>Hoje e Futuro</small></div>
+        <div class="lesson-gen-body">
+            <strong>Inteligência Artificial e Conectividade</strong>
+            <p>A geração atual é marcada por máquinas que aprendem e se conectam em tempo real: <strong>smartphones, computação em nuvem, assistentes de voz e Inteligência Artificial</strong> trabalhando a favor da nossa produtividade.</p>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-1-geracoes" data-clip-label="Parte 3 — Evolução das 5 Gerações (ENIAC encolhendo até o Smartphone)"></div>
+
+<div class="lesson-didyouknow-box">
+    <div class="lesson-didyouknow-head">
+        <span class="lesson-didyouknow-pill"><i class="fa-solid fa-bolt"></i> VOCÊ SABIA?</span>
+        <h4>Comparação de Escala: 1946 vs. Hoje</h4>
+    </div>
+    <div class="lesson-scale-compare">
+        <div class="lesson-scale-card old">
+            <div class="lesson-scale-icon"><i class="fa-solid fa-server"></i></div>
+            <strong>ENIAC (1946)</strong>
+            <ul>
+                <li>⚖️ Pesava cerca de <strong>30 toneladas</strong></li>
+                <li>🏠 Ocupava <strong>uma sala inteira</strong> (~180 m²)</li>
+                <li>⚡ Consumia energia equivalente a um pequeno bairro</li>
+            </ul>
+        </div>
+        <div class="lesson-scale-vs">VS</div>
+        <div class="lesson-scale-card modern">
+            <div class="lesson-scale-icon"><i class="fa-solid fa-mobile-screen-button"></i></div>
+            <strong>Smartphone Atual</strong>
+            <ul>
+                <li>🪶 Pesa <strong>menos de 200 gramas</strong></li>
+                <li>✋ Cabe perfeitamente na <strong>palma da mão</strong></li>
+                <li>🚀 É <strong>milhões de vezes mais rápido</strong> (e supera os PCs da Apollo 11!)</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-1-ia" data-clip-label="Parte 3 — 5ª Geração (Inteligência Artificial e Aplicativos Modernos)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color);">
     <h3 style="margin-top: 0;">💡 Para Refletir (Atividade Prática)</h3>
-    <p style="margin-bottom: 0;">Imagine que você foi convidado a explicar para uma criança de 8 anos o que é um computador e para que ele serve, usando apenas exemplos do dia a dia. Como você explicaria? Anote no seu caderno e prepare-se para compartilhar com a turma!</p>
+    <p style="margin-bottom: 0;">Imagine que você foi convidado a explicar para uma criança de 8 anos o que é um computador e como funciona o ciclo <strong>Entrada → Processamento → Saída</strong> usando apenas exemplos do dia a dia. Como você explicaria? Anote no seu caderno e depois responda ao <strong>Mini-Quiz de Fixação</strong> logo abaixo!</p>
 </div>`
                 },
                 {
                     id: "1-2",
                     title: "Aula 2: Componentes Físicos (Hardware e Periféricos)",
-                    duration: "Leitura (15 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/XVJTGhz4o-Y",
+                    quiz: [
+                        {
+                            question: "O que define o Hardware de um computador?",
+                            options: [
+                                "Apenas os programas e aplicativos instalados no Windows",
+                                "Toda a parte física do computador — tudo aquilo que você pode ver e tocar",
+                                "Somente a conexão de internet e o Wi-Fi",
+                                "Apenas os arquivos salvos na nuvem"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Hardware é toda a parte física (teclado, monitor, cabos, placas e peças internas). Já os programas são chamados de Software."
+                        },
+                        {
+                            question: "Qual é a diferença correta entre Gabinete e CPU?",
+                            options: [
+                                "São exatamente a mesma coisa, apenas nomes diferentes para a caixa do PC",
+                                "O Gabinete é a memória RAM e a CPU é o cabo de energia",
+                                "O Gabinete é a caixa externa que protege as peças; a CPU (Processador) é o 'cérebro' que fica lá dentro",
+                                "A CPU fica fora do computador e o Gabinete é o monitor"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "A caixa metálica onde ficam as peças chama-se Gabinete. A CPU (Unidade Central de Processamento) é o processador instalado sobre a placa-mãe."
+                        },
+                        {
+                            question: "Qual é a principal diferença entre Memória RAM e HD/SSD?",
+                            options: [
+                                "A RAM guarda os arquivos temporariamente enquanto o PC está ligado; o HD/SSD guarda tudo de forma permanente",
+                                "A RAM é mais lenta que o HD e guarda fotos para sempre mesmo com o PC desligado",
+                                "O SSD apaga todos os arquivos quando você desliga o computador",
+                                "Não existe diferença: os dois têm exatamente a mesma função"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "A Memória RAM funciona como uma mesa de trabalho temporária (esvazia ao desligar), enquanto o HD e o SSD são o arquivo permanente onde ficam Windows, fotos e documentos."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Aula 2</h2>
 <h3>Tema: Componentes de um Computador (Hardware e Periféricos)</h3>
-<p>Na primeira aula, vimos o que é a informática e como ela evoluiu. Hoje, vamos "abrir o capô" e entender do que um computador é feito.</p>
+<p>Na primeira aula, vimos o que é a informática e como ela evoluiu. Hoje, vamos <strong>"abrir o capô"</strong> e entender na prática do que um computador é feito.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🧩 Parte 1 – O que é Hardware?</h3>
-<p>Na informática, dividimos tudo em duas grandes categorias: Hardware e Software. Hoje o nosso foco é o Hardware.</p>
-<ul>
-    <li><strong>Hardware:</strong> É toda a parte física do computador. Em resumo, é tudo aquilo que você pode ver e tocar.</li>
-    <li><strong>Exemplos:</strong> A tela, o teclado, os cabos e até as placas que ficam escondidas dentro do computador.</li>
-</ul>
+<p>Na informática, dividimos tudo em duas grandes categorias: <strong>Hardware</strong> (parte física) e <strong>Software</strong> (programas). Hoje o nosso foco é o Hardware.</p>
+<div class="lesson-daily-grid">
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon blue"><i class="fa-solid fa-microchip"></i></div>
+        <div>
+            <strong>Hardware = Parte Física</strong>
+            <p>É tudo aquilo que você pode <strong>ver e tocar</strong>: monitor, teclado, mouse, cabos e todas as placas dentro do computador.</p>
+        </div>
+    </div>
+    <div class="lesson-daily-card">
+        <div class="lesson-daily-icon purple"><i class="fa-solid fa-window-maximize"></i></div>
+        <div>
+            <strong>Software = Parte Lógica</strong>
+            <p>São os programas, aplicativos e o próprio Windows que dão instruções para o Hardware trabalhar.</p>
+        </div>
+    </div>
+</div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🖥️ Parte 2 – O Gabinete e seus "Órgãos Vitais"</h3>
-<p>A maior confusão para quem está começando é chamar aquela "caixa" grande do computador de CPU. O nome correto da caixa é <strong>Gabinete</strong>. A CPU é apenas uma das peças que ficam lá dentro.</p>
-<p>Vamos conhecer os 5 componentes principais que ficam protegidos dentro do gabinete. Pense neles como o corpo humano:</p>
-<ol>
-    <li><strong>Placa-mãe (O Esqueleto e Sistema Nervoso):</strong> É a maior placa do computador. O papel dela é conectar todas as outras peças para que elas conversem entre si.</li>
-    <li><strong>Processador ou CPU (O Cérebro):</strong> CPU significa Unidade Central de Processamento. É a peça mais importante. Ele é quem faz todos os cálculos e obedece aos seus comandos.</li>
-    <li><strong>Memória RAM (A Mesa de Trabalho):</strong> É uma memória temporária e super-rápida. Quando você abre um programa, ele é colocado na RAM para o processador trabalhar. Atenção: Quando você desliga o PC, tudo que estava na RAM é apagado.</li>
-    <li><strong>HD e SSD (O Arquivo ou Guarda-roupas):</strong> É aqui que as suas fotos, vídeos e o próprio Windows ficam guardados para sempre (armazenamento permanente). O HD é o modelo mais antigo e mecânico. O SSD é a tecnologia moderna, muito mais rápida, que faz o computador ligar em segundos.</li>
-    <li><strong>Fonte de Energia (O Coração):</strong> Ela recebe a energia da tomada e distribui na voltagem correta para todas as peças não queimarem.</li>
-</ol>
+<p>A maior confusão para quem está começando é chamar aquela "caixa" grande do computador de CPU. O nome correto da caixa é <strong>Gabinete</strong>. A <strong>CPU (Processador)</strong> é apenas uma das peças que ficam protegidas lá dentro.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="hw-xray-box" id="hw-xray-widget">
+    <div class="lesson-visual-title"><i class="fa-solid fa-x-ray"></i> Raio-X Interativo do Gabinete</div>
+    <p class="lesson-visual-lead">Clique em cada peça interna abaixo para descobrir sua função e a analogia com o <strong>corpo humano</strong>:</p>
+    <div class="hw-xray-layout">
+        <div class="hw-cabinet-diagram" role="tablist" aria-label="Componentes internos do gabinete">
+            <div class="hw-cabinet-frame">
+                <div class="hw-cabinet-topbar">
+                    <span>GABINETE (VISÃO INTERNA)</span>
+                    <span class="hw-led-dot"></span>
+                </div>
+                <div class="hw-cabinet-parts">
+                    <button type="button" class="hw-part-node active" data-xray-part="placamae">
+                        <span class="hw-part-icon"><i class="fa-solid fa-diagram-project"></i></span>
+                        <span class="hw-part-label"><strong>Placa-mãe</strong><small>Esqueleto</small></span>
+                    </button>
+                    <button type="button" class="hw-part-node" data-xray-part="cpu">
+                        <span class="hw-part-icon"><i class="fa-solid fa-microchip"></i></span>
+                        <span class="hw-part-label"><strong>CPU (Processador)</strong><small>Cérebro</small></span>
+                    </button>
+                    <button type="button" class="hw-part-node" data-xray-part="ram">
+                        <span class="hw-part-icon"><i class="fa-solid fa-memory"></i></span>
+                        <span class="hw-part-label"><strong>Memória RAM</strong><small>Mesa de Trabalho</small></span>
+                    </button>
+                    <button type="button" class="hw-part-node" data-xray-part="storage">
+                        <span class="hw-part-icon"><i class="fa-solid fa-hard-drive"></i></span>
+                        <span class="hw-part-label"><strong>HD / SSD</strong><small>Arquivo</small></span>
+                    </button>
+                    <button type="button" class="hw-part-node" data-xray-part="fonte">
+                        <span class="hw-part-icon"><i class="fa-solid fa-bolt"></i></span>
+                        <span class="hw-part-label"><strong>Fonte de Energia</strong><small>Coração</small></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="hw-xray-detail" id="hw-xray-detail">
+            <div class="hw-xray-analogy-pill" id="hw-xray-analogy">🦴 Analogia: O Esqueleto e Sistema Nervoso</div>
+            <h4 id="hw-xray-name">Placa-mãe (Motherboard)</h4>
+            <p id="hw-xray-desc">É a maior placa do computador. O papel dela é sustentar e conectar todas as outras peças (processador, memória, SSD e cabos) para que elas conversem entre si em harmonia.</p>
+            <div class="hw-xray-tip" id="hw-xray-tip">💡 <strong>Na prática:</strong> É nela também que ficam ligadas as portas USB, de vídeo e de rede atrás do computador.</div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-2-gabinete" data-clip-label="Parte 2 — Raio-X do Gabinete (Componentes Internos)"></div>
+
+<div class="hw-storage-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-scale-balanced"></i> Comparativo Visual: RAM vs. Armazenamento &amp; HD vs. SSD</div>
+    <div class="lesson-daily-grid" style="margin-top: 12px; margin-bottom: 18px;">
+        <div class="lesson-daily-card">
+            <div class="lesson-daily-icon amber"><i class="fa-solid fa-memory"></i></div>
+            <div>
+                <strong>Memória RAM (Temporária)</strong>
+                <p>É a <strong>mesa de trabalho</strong>: guarda apenas o que está aberto agora. Quanto maior a RAM, mais abas e programas abrem sem travar. <em>Ao desligar o PC, ela esvazia.</em></p>
+            </div>
+        </div>
+        <div class="lesson-daily-card">
+            <div class="lesson-daily-icon green"><i class="fa-solid fa-hard-drive"></i></div>
+            <div>
+                <strong>HD / SSD (Permanente)</strong>
+                <p>É o <strong>arquivo / guarda-roupas</strong>: guarda o Windows, fotos, documentos e programas <em>mesmo com o computador desligado</em>.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hw-sim-box" id="hw-boot-simulator">
+        <div class="hw-sim-header">
+            <div>
+                <h4>🚀 Simulador: Inicialização do Windows (HD vs. SSD)</h4>
+                <p>Veja na prática a diferença entre um <strong>HD mecânico antigo</strong> (~45 segundos) e um <strong>SSD moderno</strong> (~8 segundos):</p>
+            </div>
+            <div class="hw-sim-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-sim-boot">
+                    <i class="fa-solid fa-play"></i> Simular Inicialização do Windows
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-sim-reset" style="display: none;">
+                    <i class="fa-solid fa-rotate-left"></i> Reiniciar
+                </button>
+            </div>
+        </div>
+
+        <div class="hw-sim-tracks">
+            <div class="hw-sim-track">
+                <div class="hw-sim-track-top">
+                    <span><i class="fa-solid fa-compact-disc" style="color: #f59e0b;"></i> <strong>HD Tradicional</strong> (disco mecânico)</span>
+                    <span class="hw-sim-time" id="sim-hd-time">0s / 45s</span>
+                </div>
+                <div class="hw-sim-bar-bg">
+                    <div class="hw-sim-bar-fill hd" id="sim-hd-bar" style="width: 0%;"></div>
+                </div>
+                <div class="hw-sim-status" id="sim-hd-status">Pronto para iniciar o teste...</div>
+            </div>
+
+            <div class="hw-sim-track">
+                <div class="hw-sim-track-top">
+                    <span><i class="fa-solid fa-bolt" style="color: #10b981;"></i> <strong>SSD Moderno</strong> (chip eletrônico)</span>
+                    <span class="hw-sim-time" id="sim-ssd-time">0s / 8s</span>
+                </div>
+                <div class="hw-sim-bar-bg">
+                    <div class="hw-sim-bar-fill ssd" id="sim-ssd-bar" style="width: 0%;"></div>
+                </div>
+                <div class="hw-sim-status" id="sim-ssd-status">Pronto para iniciar o teste...</div>
+            </div>
+        </div>
+        <div class="hw-sim-result" id="sim-boot-result" style="display: none;"></div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-2-hd-ssd" data-clip-label="Parte 2 — Comparativo HD vs. SSD na Prática"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>⌨️ Parte 3 – Os Periféricos</h3>
-<p>Os componentes do gabinete fazem o trabalho pesado, mas eles precisam se comunicar com você. Para isso, usamos os Periféricos (equipamentos que ficam na "periferia", ou seja, do lado de fora). Eles se dividem em três tipos:</p>
-<ul>
-    <li><strong>1. Periféricos de Entrada (Mandam informações para o PC):</strong>
-        <ul>
-            <li>Teclado: Para digitar textos e dar comandos.</li>
-            <li>Mouse: Para guiar a setinha e clicar na tela.</li>
-            <li>Microfone e Câmera (Webcam): Para enviar sua voz e imagem.</li>
-        </ul>
-    </li>
-    <li><strong>2. Periféricos de Saída (Mostram o resultado para você):</strong>
-        <ul>
-            <li>Monitor: A tela onde você enxerga tudo.</li>
-            <li>Impressora: Passa o documento digital para o papel físico.</li>
-            <li>Caixas de som / Fones de ouvido: Onde você escuta o áudio.</li>
-        </ul>
-    </li>
-    <li><strong>3. Periféricos de Entrada e Saída (Armazenamento Portátil):</strong> São aqueles que fazem as duas coisas: você pode salvar arquivos neles ou copiar arquivos deles para o computador.
-        <ul>
-            <li>Exemplos: Pen drives, HDs externos e cartões de memória do celular.</li>
-        </ul>
-    </li>
-</ul>
+<p>Os componentes do gabinete fazem o trabalho pesado, mas precisam se comunicar com você. Para isso usamos os <strong>Periféricos</strong> (equipamentos do lado de fora). Navegue pelas 3 categorias abaixo:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="hw-tabs-box" id="hw-periph-tabs">
+    <div class="hw-tabs-nav" role="tablist">
+        <button type="button" class="hw-tab-btn active" data-periph-tab="entrada">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            <span>1. Entrada</span>
+        </button>
+        <button type="button" class="hw-tab-btn" data-periph-tab="saida">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>2. Saída</span>
+        </button>
+        <button type="button" class="hw-tab-btn" data-periph-tab="misto">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>3. Entrada e Saída</span>
+        </button>
+    </div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color);">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas Comuns</h3>
-    <p>Antes de chamar um técnico, você mesmo pode resolver falhas simples no dia a dia conferindo alguns detalhes:</p>
-    <ul>
-        <li><strong>O computador não liga de jeito nenhum:</strong>
-            <p style="margin-bottom: 8px;"><em>O que fazer:</em> Verifique o básico. O cabo de energia está bem encaixado atrás do gabinete e na tomada? O filtro de linha (régua) está com o botão aceso?</p>
-        </li>
-        <li><strong>O teclado ou o mouse não responde:</strong>
-            <p style="margin-bottom: 8px;"><em>O que fazer:</em> Siga o cabo e veja se ele está bem conectado na entrada USB. Se estiver, tire e coloque em uma porta USB diferente.</p>
-        </li>
-        <li><strong>O computador liga, faz barulho, mas o monitor não dá imagem:</strong>
-            <p style="margin-bottom: 0;"><em>O que fazer:</em> Veja se o monitor está ligado na tomada. Depois, confira o cabo de vídeo (geralmente azul, preto ou com ponta HDMI) e certifique-se de que ele está bem parafusado ou encaixado tanto no monitor quanto no gabinete.</p>
-        </li>
-    </ul>
+    <div class="hw-tab-panel active" data-periph-panel="entrada">
+        <h4>1. Periféricos de Entrada (Enviam informações PARA o computador)</h4>
+        <p>Tudo que você usa para dar comandos, digitar texto, clicar ou enviar áudio e imagem para dentro do PC:</p>
+        <div class="hw-periph-items">
+            <div class="hw-periph-chip"><i class="fa-solid fa-keyboard"></i> <strong>Teclado</strong> — digitar textos e atalhos</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-computer-mouse"></i> <strong>Mouse</strong> — mover o cursor e clicar</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-microphone"></i> <strong>Microfone</strong> — enviar sua voz</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-camera"></i> <strong>Webcam</strong> — capturar vídeo e fotos</div>
+        </div>
+    </div>
+
+    <div class="hw-tab-panel" data-periph-panel="saida">
+        <h4>2. Periféricos de Saída (Mostram o resultado DO computador para você)</h4>
+        <p>Equipamentos que exibem na tela, reproduzem em áudio ou imprimem no papel o resultado do processamento:</p>
+        <div class="hw-periph-items">
+            <div class="hw-periph-chip"><i class="fa-solid fa-desktop"></i> <strong>Monitor</strong> — exibe imagens e textos</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-print"></i> <strong>Impressora</strong> — passa o digital para o papel</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-volume-high"></i> <strong>Caixas de Som</strong> — reproduz músicas e alertas</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-headphones"></i> <strong>Fone de Ouvido</strong> — áudio individual</div>
+        </div>
+    </div>
+
+    <div class="hw-tab-panel" data-periph-panel="misto">
+        <h4>3. Periféricos de Entrada e Saída (Fazem as duas vias)</h4>
+        <p>Permitem tanto <strong>enviar dados para o computador</strong> quanto <strong>receber/salvar dados dele</strong>:</p>
+        <div class="hw-periph-items">
+            <div class="hw-periph-chip"><i class="fa-brands fa-usb"></i> <strong>Pen Drive</strong> — grava e lê arquivos</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-hard-drive"></i> <strong>HD Externo</strong> — backup portátil de grande volume</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-sd-card"></i> <strong>Cartão de Memória</strong> — fotos e arquivos móveis</div>
+            <div class="hw-periph-chip"><i class="fa-solid fa-mobile-screen"></i> <strong>Tela Touchscreen</strong> — exibe imagem e recebe toque</div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-challenge-box" id="hw-periph-challenge">
+    <div class="hw-challenge-top">
+        <div>
+            <span class="hw-challenge-pill"><i class="fa-solid fa-gamepad"></i> MINI-DESAFIO PRÁTICO</span>
+            <h4>Classifique o Periférico</h4>
+        </div>
+        <div class="hw-challenge-score" id="hw-ch-counter">Item 1 de 6 • Pontos: 0</div>
+    </div>
+    <div class="hw-challenge-stage" id="hw-ch-stage">
+        <div class="hw-challenge-item-icon" id="hw-ch-icon"><i class="fa-solid fa-desktop"></i></div>
+        <div class="hw-challenge-item-name" id="hw-ch-name">Monitor</div>
+        <p class="hw-challenge-prompt">Este equipamento é de Entrada, Saída ou Entrada e Saída?</p>
+        <div class="hw-challenge-btns" id="hw-ch-btns">
+            <button type="button" class="hw-ch-btn" data-ch-answer="entrada"><i class="fa-solid fa-right-to-bracket"></i> Entrada</button>
+            <button type="button" class="hw-ch-btn" data-ch-answer="saida"><i class="fa-solid fa-right-from-bracket"></i> Saída</button>
+            <button type="button" class="hw-ch-btn" data-ch-answer="misto"><i class="fa-solid fa-arrows-left-right"></i> Entrada e Saída</button>
+        </div>
+        <div class="hw-challenge-feedback" id="hw-ch-feedback" style="display: none;"></div>
+        <div style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="hw-ch-next" style="display: none;">Próximo Item <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-secondary btn-sm" id="hw-ch-restart" style="display: none;"><i class="fa-solid fa-rotate-left"></i> Jogar Novamente</button>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-2-perifericos" data-clip-label="Parte 3 — Periféricos de Entrada, Saída e Armazenamento"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido Interativo: Resolução de Problemas Comuns</div>
+    <p class="lesson-visual-lead">Clique no sintoma abaixo para abrir o passo a passo e vá marcando cada verificação feita:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-power-off" style="color: #f87171;"></i> O computador não liga de jeito nenhum</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Verifique se o cabo de energia está bem firme na tomada da parede e atrás do gabinete.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Confira se o filtro de linha (régua) está ligado e com a luz indicadora acesa.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Olhe atrás da fonte do gabinete se a chave liga/desliga (<code>I / O</code>) está na posição <strong>I (Ligado)</strong>.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-computer-mouse" style="color: #fbbf24;"></i> O teclado ou o mouse não responde</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Siga o cabo até o gabinete e confirme se o conector USB está totalmente encaixado.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Desconecte e teste em <strong>outra porta USB</strong> (de preferência na parte traseira do gabinete).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se for sem fio, confira se o botão embaixo do mouse está ligado e se as pilhas têm carga.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-display" style="color: #60a5fa;"></i> O PC liga e faz barulho, mas o monitor não dá imagem</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Confirme se o monitor está ligado na tomada e se a luzinha de energia dele está acesa.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Verifique o cabo de vídeo (HDMI, VGA azul ou DisplayPort) bem encaixado no monitor e no gabinete.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Aperte o botão <strong>Input / Source</strong> do monitor para checar se está na entrada correta (ex.: HDMI 1).</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "1-3",
                     title: "Aula 3: O Passo a Passo Físico (Ligar, Desligar, Conexões e Energia)",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/z4MeP18LUnI",
+                    quiz: [
+                        {
+                            question: "Qual é a forma correta e segura de desligar o computador no dia a dia?",
+                            options: [
+                                "Puxar o cabo de energia diretamente da tomada para economizar tempo",
+                                "Desligar o botão do filtro de linha (régua) com o Windows aberto",
+                                "Salvar os arquivos, abrir o Menu Iniciar, clicar no ícone de energia e escolher Desligar",
+                                "Apertar o botão Reset atrás ou na frente do gabinete"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Desligar pelo Menu Iniciar permite que o Windows feche programas e salve dados internos com segurança, evitando corromper o sistema."
+                        },
+                        {
+                            question: "No painel de áudio (conectores P2) e rede atrás do gabinete, qual associação de cor e função está CORRETA?",
+                            options: [
+                                "P2 Verde = Fone de ouvido / Caixas de som • P2 Rosa = Microfone • RJ45 = Cabo de Internet",
+                                "P2 Verde = Cabo de Internet • P2 Rosa = Monitor • RJ45 = Fone de ouvido",
+                                "P2 Rosa = Energia elétrica • P2 Verde = Impressora • RJ45 = Mouse",
+                                "Todos os cabos têm o mesmo formato e podem ser encaixados em qualquer porta"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "No padrão universal de cores P2, o verde é saída de som (fones/caixas), o rosa é entrada de microfone e a porta RJ45 recebe o cabo de rede (internet)."
+                        },
+                        {
+                            question: "Sobre proteção elétrica (Filtro de Linha, Estabilizador e Nobreak de 600 VA), qual afirmação é VERDADEIRA?",
+                            options: [
+                                "Todo PC moderno precisa obrigatoriamente de um estabilizador antigo para não queimar",
+                                "Podemos ligar qualquer impressora a laser em um nobreak de 600 VA sem nenhum problema",
+                                "O filtro de linha protege contra picos de energia e nunca se deve ligar impressora a laser em nobreak de 600 VA",
+                                "Nobreak serve apenas para aumentar a velocidade da internet Wi-Fi"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Fontes ATX modernas dispensam estabilizadores antigos; já um nobreak de 600 VA suporta PC + monitor, mas o pico de energia de uma impressora a laser causa sobrecarga e pode queimar o nobreak."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Aula 3</h2>
 <h3>Tema: Ligar, Desligar e Conectar – Primeiros Passos com o Computador</h3>
-<p>Chegou o momento de colocar a mão na massa! Antes de começarmos a mexer nos programas, precisamos entender como o computador se comunica com a energia elétrica e com os seus periféricos. Ligar e desligar a máquina do jeito certo é o primeiro passo para evitar falhas e não perder seus arquivos.</p>
+<p>Chegou o momento de colocar a mão na massa! Antes de começarmos a mexer nos programas, precisamos entender como o computador se comunica com a energia elétrica e com os seus periféricos. <strong>Ligar e desligar do jeito certo</strong> é o primeiro passo para evitar falhas e proteger seus arquivos.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>🖥️ Parte 1 – Como Ligar o Computador Corretamente</h3>
-<p>Ligar o computador parece simples, mas exige atenção aos detalhes:</p>
-<ol>
-    <li><strong>Confira a Energia:</strong> Antes de apertar qualquer botão, verifique se o cabo de energia está bem conectado à tomada, ao filtro de linha (régua) ou ao nobreak, e se esses equipamentos estão ligados.</li>
-    <li><strong>O Botão Power:</strong> Localize no gabinete (ou no notebook) o botão principal, geralmente identificado pelo símbolo universal de Liga/Desliga (🔵 ⏻).</li>
-    <li><strong>Paciência na Inicialização:</strong> Após apertar o botão, aguarde. O Sistema Operacional (como o Windows ou Linux) precisa de alguns segundos ou minutos para carregar todos os programas e a Área de Trabalho. Não saia clicando antes da tela estar completamente pronta.</li>
-</ol>
+<h3>🔋 Partes 1 e 2 – Ligar e Desligar com Segurança</h3>
+<p>Alterne entre as duas abas abaixo para dominar a rotina correta ao começar e ao encerrar o uso do computador:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="hw-tabs-box" id="p3-power-tabs">
+    <div class="p3-power-nav" role="tablist">
+        <button type="button" class="hw-tab-btn active" data-p3-tab="ligar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+            <span>Ligar com Segurança</span>
+        </button>
+        <button type="button" class="hw-tab-btn" data-p3-tab="desligar">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span>Desligar com Segurança</span>
+        </button>
+    </div>
 
-<h3>📴 Parte 2 – Como Desligar com Segurança</h3>
-<p>NUNCA puxe o computador da tomada e evite desligar direto no botão do gabinete. Cortar a energia de uma vez pode corromper (estragar) o Windows e fazer você perder seus arquivos.</p>
-<ol>
-    <li><strong>Salve seu Trabalho:</strong> Feche todos os programas e salve seus documentos.</li>
-    <li><strong>O Jeito Certo:</strong> Use o mouse. Vá até o Menu Iniciar, clique no botão de energia e selecione Desligar. A máquina fará o encerramento seguro sozinha.</li>
-    <li><strong>A Exceção (Travamento):</strong> Só use o botão físico Power (segurando ele apertado por alguns segundos) se o computador travar completamente e o mouse não mexer de jeito nenhum.</li>
-</ol>
+    <div class="hw-tab-panel active" data-p3-panel="ligar">
+        <div class="p3-steps-list">
+            <div class="p3-step-card">
+                <div class="p3-step-num">1</div>
+                <div class="p3-step-body">
+                    <strong>Confira a Energia</strong>
+                    <p>Antes de apertar qualquer botão, verifique se o cabo de energia está bem conectado à tomada, ao filtro de linha (régua) ou ao nobreak, e se esses equipamentos estão ligados.</p>
+                </div>
+            </div>
+            <div class="p3-step-card">
+                <div class="p3-step-num">2</div>
+                <div class="p3-step-body">
+                    <strong>Aperte o Botão Power (⏻)</strong>
+                    <p>Localize no gabinete (ou no notebook) o botão principal com o símbolo universal de Liga/Desliga e dê apenas <strong>um clique suave</strong>.</p>
+                </div>
+            </div>
+            <div class="p3-step-card">
+                <div class="p3-step-num">3</div>
+                <div class="p3-step-body">
+                    <strong>Tenha Paciência na Inicialização</strong>
+                    <p>Aguarde o Sistema Operacional (Windows ou Linux) carregar completamente a Área de Trabalho e os ícones antes de sair clicando nos programas.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+    <div class="hw-tab-panel" data-p3-panel="desligar">
+        <div class="p3-alert-danger">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div>
+                <strong>NUNCA puxe o computador da tomada!</strong>
+                <p>Cortar a energia de uma vez (ou desligar direto na régua) pode corromper o Windows, danificar o HD/SSD e fazer você perder documentos não salvos.</p>
+            </div>
+        </div>
 
-<h3>🔌 Parte 3 – Conhecendo os Botões e Conexões Físicas</h3>
-<p>Atrás do gabinete e nas laterais do notebook, existem várias portas. Cada cabo tem um formato único e só entra no lugar certo. Não force!</p>
-<ul>
-    <li><strong>Botão Power:</strong> Liga e desliga a máquina.</li>
-    <li><strong>Botão Reset:</strong> Um botão menor usado para forçar a reinicialização em caso de travamento grave. Use com muita cautela.</li>
-    <li><strong>Portas USB:</strong> Entradas retangulares usadas para quase tudo (pen drives, teclado, mouse, cabo de celular).</li>
-    <li><strong>Porta HDMI ou VGA:</strong> É por aqui que a imagem vai para o monitor ou projetor.</li>
-    <li><strong>Porta de Rede (RJ45):</strong> Entrada parecida com a de telefone, usada para conectar a internet via cabo (que é mais rápida e estável que o Wi-Fi).</li>
-    <li><strong>Entradas de Áudio (P2):</strong> Conectores redondos e coloridos para fone de ouvido, caixas de som (geralmente verde) e microfone (geralmente rosa).</li>
-    <li><strong>Porta de Energia:</strong> Onde entra o cabo da fonte (no gabinete) ou o carregador (no notebook).</li>
-</ul>
+        <div class="p3-steps-list">
+            <div class="p3-step-card">
+                <div class="p3-step-num">1</div>
+                <div class="p3-step-body">
+                    <strong>Salve e Feche seus Programas</strong>
+                    <p>Salve seus textos, planilhas e trabalhos abertos antes de encerrar o computador.</p>
+                </div>
+            </div>
+            <div class="p3-step-card">
+                <div class="p3-step-num">2</div>
+                <div class="p3-step-body">
+                    <strong>Desligue pelo Menu Iniciar (O Jeito Certo)</strong>
+                    <p>Clique no <strong>Menu Iniciar</strong> → clique no ícone de <strong>Energia (⏻)</strong> → selecione <strong>Desligar</strong>. Aguarde a tela e as luzes do gabinete apagarem sozinhas.</p>
+                </div>
+            </div>
+        </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>⚡ Parte 4 – Proteção: Estabilizadores, Nobreaks e Filtros de Linha</h3>
-<p>A energia que chega da rua pode oscilar e queimar suas peças. Veja como proteger seu equipamento:</p>
-<ul>
-    <li><strong>Filtro de Linha (A Régua):</strong> É a opção mais barata e eficiente. Ele protege contra picos de energia (se vier uma carga forte, o fusível dele queima e salva o PC) e permite ligar vários aparelhos.</li>
-    <li><strong>Estabilizador (O Mito):</strong> Ele tenta regular pequenas variações de energia. Porém, hoje em dia é cada vez menos recomendado. As fontes modernas dos computadores (Fontes ATX) já fazem essa correção de forma automática e muito mais rápida. Usar um estabilizador antigo pode até forçar a fonte do PC.</li>
-    <li><strong>Nobreak (UPS):</strong> É uma "bateria externa". Quando falta luz, ele apita e mantém o computador ligado por alguns minutos, dando tempo para você salvar tudo e desligar com segurança.</li>
-</ul>
-
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0; color: #f59e0b;">💡 Atenção Máxima com o Nobreak (Capacidade em kVA)</h3>
-    <p style="margin-bottom: 0;">Um nobreak de baixa potência (ex: 600 VA) suporta apenas o computador e o monitor. <strong>NUNCA ligue impressoras multifuncionais ou a laser nele!</strong> O pico de energia que a impressora puxa ao aquecer o papel pode desarmar, queimar o nobreak ou destruir a bateria dele.</p>
+        <div class="p3-alert-warning">
+            <i class="fa-solid fa-bolt"></i>
+            <div>
+                <strong>Exceção (Travamento Total):</strong>
+                <p>Só segure o botão físico <strong>Power</strong> apertado por 5 segundos se o computador travar completamente e nem o mouse nem o teclado responderem de jeito nenhum.</p>
+            </div>
+        </div>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="1-3-ligar-desligar" data-clip-label="Partes 1 e 2 — Ligar e Desligar com Segurança"></div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido de Solução de Problemas (Troubleshooting)</h3>
-    <p>Se algo der errado no dia a dia, verifique estes pontos antes de chamar um técnico:</p>
-    <ul>
-        <li><strong>O computador não liga de jeito nenhum:</strong> Verifique se a régua ou filtro de linha está ligado na tomada e com o botão aceso.</li>
-        <li><strong>O computador reinicia sozinho em dias de chuva:</strong> Verifique se ele está ligado direto na tomada sem proteção. Picos de energia causam isso.</li>
-        <li><strong>O nobreak apita e desliga quando mando imprimir:</strong> Sobrecarga! Tire a impressora do nobreak e ligue-a em um filtro de linha separado.</li>
-    </ul>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🔌 Parte 3 – Painel de Botões e Conexões Físicas</h3>
+<p>Atrás do gabinete e nas laterais do notebook existem várias portas. <strong>Cada cabo tem um formato único e só entra no lugar certo — nunca force!</strong> Clique em cada conector abaixo para inspecionar:</p>
+
+<div class="p3-ports-box" id="p3-ports-widget">
+    <div class="p3-ports-grid" role="tablist" aria-label="Conexões físicas do computador">
+        <button type="button" class="p3-port-btn active" data-p3-port="power">
+            <span class="p3-port-icon blue"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span>
+            <strong>Power</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="reset">
+            <span class="p3-port-icon amber"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span>
+            <strong>Reset</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="usb">
+            <span class="p3-port-icon indigo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><line x1="7" y1="11" x2="17" y2="11"/></svg></span>
+            <strong>USB</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="video">
+            <span class="p3-port-icon cyan"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polygon points="4 8 20 8 18 16 6 16 4 8"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+            <strong>HDMI / VGA</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="rj45">
+            <span class="p3-port-icon purple"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="14" rx="2"/><path d="M8 18v2h8v-2"/><line x1="8" y1="8" x2="8" y2="11"/><line x1="12" y1="8" x2="12" y2="11"/><line x1="16" y1="8" x2="16" y2="11"/></svg></span>
+            <strong>Rede RJ45</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="p2verde">
+            <span class="p3-port-icon p2-green"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
+            <strong>P2 Verde</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="p2rosa">
+            <span class="p3-port-icon p2-pink"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></span>
+            <strong>P2 Rosa</strong>
+        </button>
+        <button type="button" class="p3-port-btn" data-p3-port="energia">
+            <span class="p3-port-icon red"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+            <strong>Energia</strong>
+        </button>
+    </div>
+
+    <div class="p3-port-detail" id="p3-port-detail">
+        <div class="p3-port-badge" id="p3-port-badge">🔵 Botão Frontal / Lateral</div>
+        <h4 id="p3-port-name">Botão Power (Liga / Desliga)</h4>
+        <p id="p3-port-desc">É o botão principal usado para ligar o computador ou notebook. Evite usá-lo para desligar no dia a dia — use apenas em caso de travamento total.</p>
+        <div class="hw-xray-tip" id="p3-port-cable">🔌 <strong>O que encaixa aqui:</strong> Nenhum cabo — é um botão físico com o símbolo <code>⏻</code>.</div>
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Para o Aluno)</h3>
+<div class="lesson-clip-slot" data-clip-slot="1-3-conexoes" data-clip-label="Parte 3 — Painel de Conexões (USB, HDMI, RJ45 e P2)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>⚡ Parte 4 – Proteção Elétrica: Filtro de Linha, Estabilizador e Nobreak</h3>
+<p>A energia elétrica da rua pode oscilar e queimar peças caras. Compare as 3 opções antes de ligar seu computador na tomada:</p>
+
+<div class="p3-energy-grid">
+    <div class="p3-energy-card recommended">
+        <span class="p3-energy-pill ok"><i class="fa-solid fa-circle-check"></i> Recomendado</span>
+        <div class="p3-energy-icon ok"><i class="fa-solid fa-plug-circle-check"></i></div>
+        <h4>Filtro de Linha (Régua)</h4>
+        <p>A opção mais <strong>barata e eficiente</strong> para o dia a dia. Protege contra surtos e picos de energia (se vier uma descarga forte, o fusível/disjuntor desarma e salva seu PC) e permite ligar vários aparelhos.</p>
+    </div>
+
+    <div class="p3-energy-card avoid">
+        <span class="p3-energy-pill bad"><i class="fa-solid fa-ban"></i> Evite usar</span>
+        <div class="p3-energy-icon bad"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h4>Estabilizador ("O Mito")</h4>
+        <p><strong>Não é mais recomendado!</strong> As fontes modernas (Fontes ATX) já corrigem variações de energia automaticamente muito mais rápido. Um estabilizador antigo pode até <strong>forçar e estragar</strong> a fonte do PC.</p>
+    </div>
+
+    <div class="p3-energy-card max">
+        <span class="p3-energy-pill pro"><i class="fa-solid fa-shield-halved"></i> Proteção Máxima</span>
+        <div class="p3-energy-icon pro"><i class="fa-solid fa-car-battery"></i></div>
+        <h4>Nobreak (UPS)</h4>
+        <p>Funciona como uma <strong>bateria externa inteligente</strong>. Quando acaba a luz, ele apita e mantém o computador ligado por alguns minutos para você salvar tudo e desligar sem perder nada.</p>
+    </div>
+</div>
+
+<div class="p3-nobreak-sim" id="p3-nobreak-sim">
+    <div class="p3-nobreak-head">
+        <div>
+            <span class="hw-challenge-pill" style="background: rgba(245, 158, 11, 0.16); color: #fde68a;"><i class="fa-solid fa-bolt"></i> MINI-SIMULADOR DE CARGA</span>
+            <h4>Teste o Alerta do Nobreak (600 VA)</h4>
+            <p>Um nobreak residencial comum (600 VA) tem limite de potência. Clique nos botões abaixo para testar o que acontece:</p>
+        </div>
+    </div>
+    <div class="p3-nobreak-btns">
+        <button type="button" class="p3-nb-btn safe" data-nb-test="pc">
+            <i class="fa-solid fa-desktop"></i> Ligar PC + Monitor
+        </button>
+        <button type="button" class="p3-nb-btn danger" data-nb-test="laser">
+            <i class="fa-solid fa-print"></i> Ligar Impressora a Laser
+        </button>
+    </div>
+    <div class="p3-nobreak-screen" id="p3-nb-screen">
+        <div class="p3-nb-status-row">
+            <span class="p3-nb-led" id="p3-nb-led"></span>
+            <strong id="p3-nb-title">Nobreak 600 VA em espera — escolha um teste acima</strong>
+        </div>
+        <div class="hw-sim-bar-bg" style="margin: 10px 0;">
+            <div class="hw-sim-bar-fill ssd" id="p3-nb-bar" style="width: 15%;"></div>
+        </div>
+        <p class="p3-nb-desc" id="p3-nb-desc">Clique em um dos equipamentos acima para simular o consumo elétrico real na saída do nobreak.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-3-energia" data-clip-label="Parte 4 — Filtro de Linha, Estabilizador e Nobreak"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido de Solução de Problemas (Troubleshooting)</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar o passo a passo e marque cada item verificado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-power-off" style="color: #f87171;"></i> O computador não liga de jeito nenhum</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Verifique se a régua ou filtro de linha está ligado na tomada e com o botão aceso.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Confira se o cabo de força está bem encaixado na traseira do gabinete.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Teste outro aparelho (como um carregador de celular) na mesma tomada para confirmar se há energia.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-cloud-bolt" style="color: #fbbf24;"></i> O computador reinicia sozinho em dias de chuva</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Verifique se o PC está ligado direto na tomada sem filtro de linha de qualidade (picos causam reinício).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se houver um estabilizador antigo ligado, remova-o e substitua por um bom filtro de linha ou nobreak.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Em tempestades fortes com raios, salve seus arquivos, desligue pelo Menu Iniciar e tire o cabo da tomada.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-bell" style="color: #f87171;"></i> O nobreak apita e desliga quando mando imprimir</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Identifique o motivo: <strong>Sobrecarga!</strong> Impressoras a laser/multifuncionais puxam pico alto ao aquecer o papel.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Desconecte imediatamente o cabo de energia da impressora da saída do nobreak.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Ligue a impressora em um <strong>filtro de linha separado</strong>, deixando o nobreak exclusivo para o PC e monitor.</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color); margin-top: 22px;">
+    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Reflexão no Caderno)</h3>
     <ol style="margin-bottom: 0;">
         <li><strong>Tabela de Proteção:</strong> No seu caderno, faça uma tabela simples comparando: Filtro de Linha, Estabilizador e Nobreak, destacando a função de cada um.</li>
-        <li><strong>Discussão em Grupo:</strong> Qual desses equipamentos você usaria na sua casa ou no seu local de trabalho? Por quê?</li>
-        <li><strong>Relato Rápido:</strong> Escreva em 5 linhas um problema que você já viu, viveu ou ouviu falar envolvendo energia elétrica e aparelhos eletrônicos.</li>
+        <li><strong>Escolha Prática:</strong> Qual desses equipamentos você usaria na sua casa ou no seu local de trabalho? Por quê?</li>
+        <li><strong>Relato Rápido:</strong> Escreva em 5 linhas um problema que você já viu, viveu ou ouviu falar envolvendo energia elétrica e aparelhos eletrônicos — e depois responda ao <strong>Mini-Quiz de Fixação</strong> abaixo!</li>
     </ol>
 </div>`
                 },
                 {
                     id: "1-4",
                     title: "Aula 4: O que é Sistema Operacional e a Evolução do Windows",
-                    duration: "Leitura (25 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/pDsQwqYrtos",
+                    quiz: [
+                        {
+                            question: "Qual é o papel principal do Sistema Operacional (SO) em um computador ou celular?",
+                            options: [
+                                "Substituir o cabo de energia elétrica quando falta luz",
+                                "Atuar como 'gerente' e 'tradutor', fazendo a ponte entre os cliques do usuário e as peças físicas (Hardware)",
+                                "Servir apenas para editar textos e planilhas no escritório",
+                                "Aumentar fisicamente o tamanho do monitor"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O Sistema Operacional traduz os cliques e comandos do usuário em instruções elétricas que o processador e a memória executam."
+                        },
+                        {
+                            question: "Qual comparação entre Windows, Linux e macOS está CORRETA?",
+                            options: [
+                                "Linux é pago e exclusivo da Apple; macOS é gratuito de código aberto",
+                                "Windows é o mais popular no mercado corporativo (pago/licenciado); Linux é gratuito e de código aberto; macOS é exclusivo dos computadores Apple",
+                                "Todos os programas feitos para Windows rodam exatamente iguais no macOS sem nenhuma diferença",
+                                "Android e iOS são sistemas exclusivos de computadores de mesa antigos"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Windows domina o mercado de trabalho, Linux é livre/gratuito (excelente também para PCs antigos e servidores) e macOS é exclusivo dos Macs da Apple."
+                        },
+                        {
+                            question: "Na evolução histórica do Windows, qual marco está associado CORRETAMENTE à sua versão?",
+                            options: [
+                                "Windows 95 trouxe o famoso Botão Iniciar; Windows 11 é o padrão atual com Menu Iniciar centralizado",
+                                "Windows 11 foi lançado em 1995 e não tem integração com a internet",
+                                "Windows XP foi considerado inutilizável e ninguém nunca usou",
+                                "Windows Vista era famoso por ser mais leve que o Linux em PCs antigos"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "O Windows 95 revolucionou ao criar o Botão Iniciar, e o Windows 11 (2021) é o padrão atual focado em produtividade e nuvem."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Aula 4</h2>
 <h3>Tema: Sistemas Operacionais e a Evolução do Windows</h3>
-<p>Nas aulas passadas, entendemos como o computador funciona fisicamente (o Hardware). Mas, se você ligar as peças sem nenhum programa dentro, a máquina não fará nada. Para que o computador ganhe "vida", precisamos de um software principal. É aqui que entra o Sistema Operacional.</p>
+<p>Nas aulas passadas, entendemos como o computador funciona fisicamente (o Hardware). Mas, se você ligar as peças sem nenhum programa dentro, a máquina não fará nada. Para que o computador ganhe "vida", precisamos do software principal: o <strong>Sistema Operacional (SO)</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🧩 Parte 1 – O que é um Sistema Operacional (SO)?</h3>
-<p>O Sistema Operacional é o programa mais importante de qualquer dispositivo. Ele é o grande "gerente" ou "tradutor" da máquina.</p>
-<p>O hardware (processador, memória) só entende a linguagem elétrica. Você, usuário, entende cliques, janelas e pastas. O Sistema Operacional faz essa ponte: ele recebe o seu clique no mouse e traduz isso em uma ordem para o processador abrir um programa, organizar um arquivo ou acessar a internet.</p>
-<p><strong>📌 Principais tipos de SO usados atualmente:</strong></p>
-<ul>
-    <li><strong>Windows (Microsoft):</strong> É o mais popular do mundo. Quase todas as empresas e computadores pessoais usam. Ele é pago (requer uma licença).</li>
-    <li><strong>Linux:</strong> É um sistema de código aberto (totalmente livre e gratuito). É muito seguro e usado por profissionais de TI, servidores de internet e também em PCs pessoais mais antigos para dar "vida nova" a eles.</li>
-    <li><strong>macOS:</strong> É o sistema da Apple, exclusivo dos computadores Mac (iMac, MacBook). É muito famoso por seu design e estabilidade.</li>
-    <li><strong>Sistemas Mobile:</strong> Nossos celulares também são computadores e têm seus próprios sistemas! Os gigantes são o Android (do Google, presente na maioria dos celulares) e o iOS (exclusivo do iPhone e iPad).</li>
-</ul>
+<p>O Sistema Operacional é o programa mais importante de qualquer dispositivo. Ele é o grande <strong>"gerente" e "tradutor"</strong> da máquina: traduz seus cliques em ordens para o hardware.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>🖥️ Parte 2 – A Evolução do Windows</h3>
-<p>Como o Windows é o padrão exigido no mercado de trabalho, vamos conhecer a "árvore genealógica" dele. A Microsoft lançou várias versões ao longo do tempo, cada vez mais modernas:</p>
-<ul>
-    <li><strong>Windows 95 (1995):</strong> Uma revolução! Foi a primeira versão a trazer o famoso Botão Iniciar.</li>
-    <li><strong>Windows 98:</strong> Trouxe mais estabilidade e foi o responsável por popularizar o uso da internet nas casas.</li>
-    <li><strong>Windows XP (2001):</strong> Um dos sistemas mais amados e utilizados da história. Muito fácil de usar e com a clássica tela de fundo verde.</li>
-    <li><strong>Windows Vista (2007):</strong> Trouxe muitas melhorias gráficas (janelas transparentes), mas era considerado muito "pesado" e travava em computadores mais simples.</li>
-    <li><strong>Windows 7 (2009):</strong> Rápido, estável e seguro. Foi um sucesso absoluto e ainda é lembrado com carinho por muitas empresas.</li>
-    <li><strong>Windows 8 e 8.1 (2012):</strong> Uma mudança radical. A Microsoft tirou o Menu Iniciar clássico e colocou uma tela cheia de blocos coloridos, pensada para telas sensíveis ao toque (tablets).</li>
-    <li><strong>Windows 10 (2015):</strong> Voltou com o Menu Iniciar e unificou a experiência para PCs e notebooks. É um sistema robusto e com longo tempo de suporte.</li>
-    <li><strong>Windows 11 (2021):</strong> O padrão atual! Tem um design moderno, com o Menu Iniciar centralizado (parecido com celulares), focado em produtividade e forte integração com a nuvem (internet).</li>
-</ul>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Sistema (Troubleshooting)</h3>
-    <p>No dia a dia, você pode se deparar com alguns desafios de Software. Veja como resolver:</p>
-    <ul>
-        <li><strong>O computador é muito antigo e o Windows 11 não quer instalar:</strong>
-            <p style="margin-bottom: 8px;"><em>O que aconteceu:</em> O Windows 11 exige peças mais modernas e seguras.</p>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Para computadores antigos, a alternativa é instalar o Windows 10 ou usar um sistema Linux, que é mais leve e fará a máquina voltar a ser rápida.</p>
-        </li>
-        <li><strong>Baixei um programa, mas o computador diz que ele é incompatível:</strong>
-            <p style="margin-bottom: 8px;"><em>O que aconteceu:</em> Alguns softwares são exclusivos. Um programa feito para Windows não roda no macOS (Apple) e vice-versa. É preciso baixar a versão correta para o seu sistema.</p>
-        </li>
-        <li><strong>O Windows 8 não tem o botão de Desligar no lugar de sempre:</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Como o Windows 8 mudou o visual, para desligar é necessário levar o mouse até o canto direito da tela (para abrir a Charms bar), clicar em Configurações e só então em Desligar.</p>
-        </li>
-        <li><strong>O Windows está atualizando e pede "Não desligue o computador":</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Nunca desligue! O sistema está mexendo em arquivos vitais. Se você desligar, o sistema corrompe e o computador pode não ligar mais.</p>
-        </li>
-    </ul>
+<div class="lesson-visual-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-bridge"></i> A Ponte do Sistema Operacional</div>
+    <p class="lesson-visual-lead">Veja como o seu comando viaja do clique até a execução real dentro da máquina:</p>
+    <div class="p4-bridge-grid">
+        <div class="p4-bridge-node">
+            <div class="p4-bridge-icon user"><i class="fa-solid fa-hand-pointer"></i></div>
+            <strong>1. Usuário</strong>
+            <span>Você clica no mouse, toca na tela ou abre uma pasta.</span>
+        </div>
+        <div class="p4-bridge-flow" aria-hidden="true">
+            <span class="p4-flow-dot"></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+        <div class="p4-bridge-node center">
+            <span class="p4-bridge-tag">TRADUTOR / GERENTE</span>
+            <div class="p4-bridge-icon os"><i class="fa-solid fa-gears"></i></div>
+            <strong>2. Sistema Operacional</strong>
+            <span>Interpreta seu clique e traduz em instruções para a máquina.</span>
+        </div>
+        <div class="p4-bridge-flow" aria-hidden="true">
+            <span class="p4-flow-dot"></span>
+            <i class="fa-solid fa-arrow-right"></i>
+        </div>
+        <div class="p4-bridge-node">
+            <div class="p4-bridge-icon hw"><i class="fa-solid fa-microchip"></i></div>
+            <strong>3. Hardware</strong>
+            <span>Processador e Memória RAM executam a tarefa e mostram o resultado.</span>
+        </div>
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Para o Aluno)</h3>
+<p><strong>📌 Os 4 principais tipos de Sistemas Operacionais usados atualmente:</strong></p>
+<div class="p4-os-grid">
+    <div class="p4-os-card win">
+        <div class="p4-os-top">
+            <span class="p4-os-svg win"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 5.5L10.5 4.4V11.5H3V5.5ZM11.5 4.25L21 3V11.5H11.5V4.25ZM3 12.5H10.5V19.6L3 18.5V12.5ZM11.5 12.5H21V21L11.5 19.75V12.5Z"/></svg></span>
+            <span class="p4-os-badge win">Mais Popular</span>
+        </div>
+        <h4>Windows (Microsoft)</h4>
+        <p>O padrão do mercado de trabalho e dos computadores pessoais. É um sistema comercial (requer licença paga) e possui a maior compatibilidade de programas e jogos.</p>
+    </div>
+
+    <div class="p4-os-card linux">
+        <div class="p4-os-top">
+            <span class="p4-os-svg linux"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+            <span class="p4-os-badge linux">Gratuito / Código Aberto</span>
+        </div>
+        <h4>Linux</h4>
+        <p>Totalmente livre, gratuito e muito seguro. Muito usado por profissionais de TI, servidores de internet e excelente para dar <strong>"vida nova" a PCs antigos</strong>.</p>
+    </div>
+
+    <div class="p4-os-card mac">
+        <div class="p4-os-top">
+            <span class="p4-os-svg mac"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></span>
+            <span class="p4-os-badge mac">Exclusivo Apple</span>
+        </div>
+        <h4>macOS (Apple)</h4>
+        <p>Sistema exclusivo dos computadores Mac (iMac e MacBook). Muito conhecido pelo design refinado, alta estabilidade e uso em criação/edição.</p>
+    </div>
+
+    <div class="p4-os-card mobile">
+        <div class="p4-os-top">
+            <span class="p4-os-svg mobile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+            <span class="p4-os-badge mobile">Smartphones</span>
+        </div>
+        <h4>Mobile (Android &amp; iOS)</h4>
+        <p>Nossos celulares também são computadores! O <strong>Android</strong> (Google) equipa a maioria dos aparelhos, enquanto o <strong>iOS</strong> é exclusivo de iPhones e iPads.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-4-so-ponte" data-clip-label="Parte 1 — O que é um Sistema Operacional (Windows, Linux, macOS e Mobile)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🖥️ Parte 2 – Linha do Tempo Interativa: A Evolução do Windows</h3>
+<p>Como o Windows é o sistema mais cobrado no mercado de trabalho, clique em cada versão abaixo para explorar a evolução histórica do sistema:</p>
+
+<div class="p4-timeline-box" id="p4-win-timeline">
+    <div class="p4-win-nav" role="tablist" aria-label="Versões históricas do Windows">
+        <button type="button" class="p4-win-btn active" data-win-ver="95"><strong>95</strong><small>1995</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="98"><strong>98</strong><small>1998</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="xp"><strong>XP</strong><small>2001</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="vista"><strong>Vista</strong><small>2007</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="7"><strong>7</strong><small>2009</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="8"><strong>8 / 8.1</strong><small>2012</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="10"><strong>10</strong><small>2015</small></button>
+        <button type="button" class="p4-win-btn" data-win-ver="11"><strong>11</strong><small>2021</small></button>
+    </div>
+
+    <div class="p4-win-stage" id="p4-win-stage">
+        <div class="p4-win-stage-top">
+            <span class="p4-win-year-pill" id="p4-win-year">Ano: 1995</span>
+            <span class="p4-win-tag-pill" id="p4-win-tag">🚀 Trouxe o Botão Iniciar</span>
+        </div>
+        <h4 id="p4-win-title">Windows 95</h4>
+        <p id="p4-win-desc">Uma verdadeira revolução na história da informática! Foi a primeira versão a trazer o famoso <strong>Botão Iniciar</strong> e a Barra de Tarefas, moldando como usamos computadores até hoje.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-4-evolucao-windows" data-clip-label="Parte 2 — Evolução Visual do Windows (95 até Windows 11)"></div>
+
+<div class="hw-challenge-box" id="p4-so-challenge">
+    <div class="hw-challenge-top">
+        <div>
+            <span class="hw-challenge-pill"><i class="fa-solid fa-compass"></i> MINI-DESAFIO PRÁTICO</span>
+            <h4>Qual Sistema Operacional Escolher?</h4>
+        </div>
+        <div class="hw-challenge-score" id="p4-ch-counter">Cenário 1 de 3 • Pontos: 0</div>
+    </div>
+    <div class="hw-challenge-stage">
+        <div class="hw-challenge-item-icon" id="p4-ch-icon"><i class="fa-solid fa-recycle"></i></div>
+        <div class="hw-challenge-item-name" id="p4-ch-scenario">Reviver um PC antigo que está lento</div>
+        <p class="hw-challenge-prompt">Qual é a melhor escolha de Sistema Operacional para este caso?</p>
+        <div class="hw-challenge-btns">
+            <button type="button" class="hw-ch-btn" data-so-answer="windows"><i class="fa-brands fa-windows"></i> Windows</button>
+            <button type="button" class="hw-ch-btn" data-so-answer="linux"><i class="fa-brands fa-linux"></i> Linux</button>
+            <button type="button" class="hw-ch-btn" data-so-answer="macos"><i class="fa-brands fa-apple"></i> macOS</button>
+        </div>
+        <div class="hw-challenge-feedback" id="p4-ch-feedback" style="display: none;"></div>
+        <div style="margin-top: 14px;">
+            <button type="button" class="btn btn-primary btn-sm" id="p4-ch-next" style="display: none;">Próximo Cenário <i class="fa-solid fa-arrow-right"></i></button>
+            <button type="button" class="btn btn-secondary btn-sm" id="p4-ch-restart" style="display: none;"><i class="fa-solid fa-rotate-left"></i> Refazer Desafio</button>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-4-escolha-so" data-clip-label="Parte 2 — Qual SO escolher na prática"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Sistema (Troubleshooting)</div>
+    <p class="lesson-visual-lead">Clique no problema para abrir a solução e marque cada passo conferido:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-clock-rotate-left" style="color: #60a5fa;"></i> O computador é antigo e o Windows 11 não quer instalar</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Entenda o motivo: o Windows 11 exige peças e chips de segurança (TPM 2.0) mais modernos.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Alternativa recomendada: manter o <strong>Windows 10</strong> ou instalar um sistema <strong>Linux</strong> leve para devolver rapidez à máquina.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-file-circle-xmark" style="color: #fbbf24;"></i> Baixei um programa, mas o computador diz que é incompatível</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Verifique qual sistema você está usando: programas feitos para Windows (<code>.exe</code>) não rodam nativamente no macOS (Apple) e vice-versa.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Volte ao site oficial do programa e baixe a versão específica para o seu Sistema Operacional.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-magnifying-glass" style="color: #a78bfa;"></i> O Windows 8 não tem o botão de Desligar no lugar de sempre</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Leve o ponteiro do mouse até o <strong>canto superior ou inferior direito</strong> da tela para abrir a barra lateral (Charms Bar).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique em <strong>Configurações</strong> → ícone <strong>Liga/Desliga</strong> → <strong>Desligar</strong>.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item p4-acc-danger open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> O Windows está atualizando: "Não desligue o computador"</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <div class="p3-alert-danger" style="margin-bottom: 6px;">
+                    <i class="fa-solid fa-hand"></i>
+                    <div>
+                        <strong>ATENÇÃO MÁXIMA: NUNCA DESLIGUE DURANTE A ATUALIZAÇÃO!</strong>
+                        <p>O Windows está substituindo arquivos vitais do sistema. Desligar à força ou tirar da tomada nesse momento pode corromper o sistema e impedir o PC de ligar novamente.</p>
+                    </div>
+                </div>
+                <label class="hw-check-item"><input type="checkbox"> <span>Mantenha o computador ou notebook conectado na tomada para não acabar a bateria no meio do processo.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Aguarde pacientemente até a tela de login ou desligamento terminar sozinha (ele pode reiniciar 1 ou 2 vezes).</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color); margin-top: 22px;">
+    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Para o Caderno)</h3>
     <p><strong>📝 Tarefa Prática no Caderno:</strong></p>
     <ol style="margin-bottom: 0;">
         <li><strong>Linha do Tempo:</strong> Monte a sua própria linha do tempo da evolução do Windows, destacando as principais versões e uma característica marcante de cada uma.</li>
         <li><strong>Comparação:</strong> Escreva, em 5 linhas, a principal diferença entre o Windows, o Linux e o macOS.</li>
-        <li><strong>Debate em Grupo:</strong> Qual sistema operacional você acha mais adequado para (A) Trabalhar em um escritório, (B) Reviver um computador velho e (C) Jogar games modernos? Explique o porquê.</li>
+        <li><strong>Debate / Reflexão:</strong> Qual sistema operacional você acha mais adequado para (A) Trabalhar em um escritório, (B) Reviver um computador velho e (C) Jogar games modernos? Explique o porquê — e responda ao <strong>Mini-Quiz de Fixação</strong> logo abaixo!</li>
     </ol>
 </div>`
                 },
                 {
                     id: "1-5",
                     title: "Aula 5: O Ambiente Digital (Área de Trabalho, Menus e Janelas)",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/J3ICWsc_hcU",
+                    quiz: [
+                        {
+                            question: "Qual é a principal diferença entre Minimizar (—) e Fechar (✕) uma janela do Windows?",
+                            options: [
+                                "Não existe diferença: os dois apagam o programa do computador",
+                                "Minimizar apenas esconde a janela na Barra de Tarefas mantendo o programa aberto; Fechar encerra o programa de vez",
+                                "Fechar apenas diminui o tamanho da tela e Minimizar desliga o computador",
+                                "Minimizar envia o arquivo para a Lixeira automaticamente"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Quando você minimiza, o programa continua rodando em segundo plano na Barra de Tarefas; já o 'X' encerra o aplicativo."
+                        },
+                        {
+                            question: "Para que serve a Barra de Tarefas localizada na parte inferior da tela do Windows?",
+                            options: [
+                                "Apenas para mudar a cor do Papel de Parede",
+                                "Mostrar o Menu Iniciar, os programas abertos no momento (para alternar entre eles) e a área do relógio/notificações",
+                                "Guardar apenas fotos antigas excluídas da Lixeira",
+                                "Substituir o mouse quando ele para de funcionar"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "A Barra de Tarefas centraliza o Menu Iniciar, os aplicativos abertos/fixados e o relógio/som/internet no canto direito."
+                        },
+                        {
+                            question: "Você precisa abrir um programa (como a Calculadora ou o Word), mas o ícone dele não está na Área de Trabalho. O que fazer?",
+                            options: [
+                                "Reinstalar o Windows inteiro do zero",
+                                "Comprar um computador novo porque o programa sumiu",
+                                "Abrir o Menu Iniciar e digitar o nome do programa na barra de pesquisa",
+                                "Puxar o cabo de energia da tomada para o ícone reaparecer"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "A Área de Trabalho exibe apenas atalhos. Todos os programas instalados podem ser encontrados rapidamente pela pesquisa do Menu Iniciar."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Aula 5</h2>
 <h3>Tema: Área de Trabalho, Menus e Janelas Principais do Windows</h3>
-<p>Chegou a hora de olharmos para a tela e assumirmos o controle! Nas aulas passadas, entendemos como o computador funciona por dentro. Agora, vamos explorar a interface visual do Windows, que foi desenhada para ser o seu ambiente de trabalho digital.</p>
+<p>Chegou a hora de olharmos para a tela e assumirmos o controle! Nas aulas passadas, entendemos como o computador funciona por dentro. Agora, vamos explorar a interface visual do Windows, desenhada para ser o seu <strong>ambiente de trabalho digital</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>🖥️ Parte 1 – A Área de Trabalho (Desktop)</h3>
-<p>Quando você liga o computador e o sistema termina de carregar, a primeira tela que aparece é a <strong>Área de Trabalho (ou Desktop)</strong>. A ideia da Microsoft foi imitar uma mesa de escritório real.</p>
-<p>Veja o que encontramos em cima dessa "mesa":</p>
-<ul>
-    <li><strong>Papel de Parede:</strong> É a imagem de fundo da tela. Pode ser uma paisagem, o logotipo da empresa ou uma foto pessoal. É totalmente personalizável.</li>
-    <li><strong>Ícones:</strong> São os pequenos desenhos na tela. Eles funcionam como atalhos rápidos para abrir seus programas, pastas e arquivos mais importantes.</li>
-    <li><strong>Barra de Tarefas:</strong> É a barra comprida que geralmente fica na parte de baixo da tela. Ela mostra os programas que estão abertos no momento.</li>
-    <li><strong>Relógio e Área de Notificação:</strong> Fica no canto inferior direito. É onde você confere a hora, a data, controla o volume do som e verifica se está conectado à internet.</li>
-</ul>
+<h3>🖥️ Parte 1 – Mini Área de Trabalho Interativa (Desktop)</h3>
+<p>Quando você liga o computador e o sistema termina de carregar, a primeira tela que aparece é a <strong>Área de Trabalho (Desktop)</strong> — inspirada em uma mesa de escritório real. Clique em cada região da tela simulada abaixo para explorar:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="p5-desktop-box" id="p5-desktop-widget">
+    <div class="p5-desktop-screen">
+        <!-- Hotspot 1: Papel de Parede -->
+        <button type="button" class="p5-hotspot-wallpaper active" data-desk-part="wallpaper" title="Clique para ver: Papel de Parede">
+            <span class="p5-hs-tag">🖼️ Papel de Parede</span>
+        </button>
 
-<h3>📂 Parte 2 – O Menu Iniciar</h3>
-<p>No canto da Barra de Tarefas (ou no meio, dependendo da versão do Windows), existe um botão com o desenho de quatro quadradinhos. Esse é o <strong>Menu Iniciar</strong>, o ponto central e o "coração" do Windows.</p>
-<p>Ele é o seu painel de controle e permite:</p>
-<ol>
-    <li>Abrir programas que estão instalados, mas não têm atalho na tela inicial.</li>
-    <li>Pesquisar rapidamente por arquivos, documentos ou aplicativos.</li>
-    <li>Acessar as Configurações do sistema (para mudar a senha, o papel de parede, etc.).</li>
-    <li>Desligar ou reiniciar o computador de forma segura.</li>
-</ol>
+        <!-- Hotspot 2: Ícones -->
+        <button type="button" class="p5-hotspot-icons" data-desk-part="icons" title="Clique para ver: Ícones">
+            <span class="p5-mini-icon"><i class="fa-solid fa-folder" style="color:#fbbf24;"></i><small>Docs</small></span>
+            <span class="p5-mini-icon"><i class="fa-solid fa-trash-can" style="color:#94a3b8;"></i><small>Lixeira</small></span>
+            <span class="p5-mini-icon"><i class="fa-solid fa-globe" style="color:#60a5fa;"></i><small>Chrome</small></span>
+        </button>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+        <!-- Barra inferior simulada -->
+        <div class="p5-mock-taskbar-wrap">
+            <!-- Hotspot 3: Barra de Tarefas -->
+            <button type="button" class="p5-hotspot-taskbar" data-desk-part="taskbar" title="Clique para ver: Barra de Tarefas">
+                <span class="p5-tb-win"><i class="fa-brands fa-windows"></i></span>
+                <span class="p5-tb-search"><i class="fa-solid fa-magnifying-glass"></i> Pesquisar</span>
+                <span class="p5-tb-app"><i class="fa-solid fa-folder-open" style="color:#fbbf24;"></i></span>
+                <span class="p5-tb-app"><i class="fa-solid fa-file-word" style="color:#60a5fa;"></i></span>
+            </button>
+            <!-- Hotspot 4: Relógio e Área de Notificação -->
+            <button type="button" class="p5-hotspot-tray" data-desk-part="tray" title="Clique para ver: Relógio e Notificações">
+                <i class="fa-solid fa-wifi"></i>
+                <i class="fa-solid fa-volume-high"></i>
+                <span>14:30</span>
+            </button>
+        </div>
+    </div>
 
-<h3>🪟 Parte 3 – Trabalhando com Janelas do Windows</h3>
-<p>Sempre que você abre um programa, arquivo ou pasta, ele aparece dentro de um quadrado na tela chamado <strong>Janela</strong> (é por isso que o sistema se chama Windows).</p>
-<p>Você pode ter várias janelas abertas ao mesmo tempo. Para controlá-las, olhe para o canto superior direito de qualquer janela. Você verá três botões mágicos:</p>
-<ul>
-    <li><strong>➖ Minimizar (O Traço):</strong> Reduz a janela e a esconde na Barra de Tarefas. O programa não fecha, apenas "desce" para não atrapalhar a visão.</li>
-    <li><strong>▢ Maximizar / Restaurar (O Quadrado):</strong> Aumenta a janela para ocupar a tela inteira. Se ela já estiver grande, clicar nele fará a janela voltar ao tamanho menor (Restaurar).</li>
-    <li><strong>❌ Fechar (O X vermelho):</strong> Encerra o programa de vez.</li>
-</ul>
+    <div class="p5-desk-pills">
+        <button type="button" class="p5-desk-pill active" data-desk-part="wallpaper">1. Papel de Parede</button>
+        <button type="button" class="p5-desk-pill" data-desk-part="icons">2. Ícones</button>
+        <button type="button" class="p5-desk-pill" data-desk-part="taskbar">3. Barra de Tarefas</button>
+        <button type="button" class="p5-desk-pill" data-desk-part="tray">4. Relógio e Notificações</button>
+    </div>
+
+    <div class="p3-port-detail" style="margin-top: 14px;">
+        <div class="p3-port-badge" id="p5-desk-badge">🖼️ Fundo Personalizável</div>
+        <h4 id="p5-desk-title">Papel de Parede (Wallpaper)</h4>
+        <p id="p5-desk-desc">É a imagem de fundo da tela inicial do Windows. Pode ser uma paisagem, o logotipo da empresa ou uma foto pessoal — totalmente personalizável sem afetar seus arquivos.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-5-area-trabalho" data-clip-label="Parte 1 — Conhecendo a Área de Trabalho na Prática"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>📂 Parte 2 – O Menu Iniciar (O Coração do Windows)</h3>
+<p>Na Barra de Tarefas existe o botão com quatro quadradinhos: o <strong>Menu Iniciar</strong>. Ele é o ponto central para controlar quase tudo no seu PC:</p>
+
+<div class="p4-os-grid">
+    <div class="p4-os-card win">
+        <div class="p4-os-top">
+            <span class="p4-os-svg win"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <span class="p4-os-badge win">Função 1</span>
+        </div>
+        <h4>Abrir Programas</h4>
+        <p>Lista todos os aplicativos instalados no computador, mesmo aqueles que não têm ícone de atalho na Área de Trabalho.</p>
+    </div>
+    <div class="p4-os-card linux">
+        <div class="p4-os-top">
+            <span class="p4-os-svg linux"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <span class="p4-os-badge linux">Função 2</span>
+        </div>
+        <h4>Pesquisar Rapidamente</h4>
+        <p>Basta abrir o Menu Iniciar e começar a digitar o nome de um arquivo, documento ou programa para encontrá-lo na hora.</p>
+    </div>
+    <div class="p4-os-card mac">
+        <div class="p4-os-top">
+            <span class="p4-os-svg mac"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+            <span class="p4-os-badge mac">Função 3</span>
+        </div>
+        <h4>Configurações</h4>
+        <p>Permite trocar o papel de parede, conectar no Wi-Fi, ajustar som, criar senha e configurar impressoras.</p>
+    </div>
+    <div class="p4-os-card mobile">
+        <div class="p4-os-top">
+            <span class="p4-os-svg mobile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg></span>
+            <span class="p4-os-badge mobile">Função 4</span>
+        </div>
+        <h4>Desligar ou Reiniciar</h4>
+        <p>O caminho oficial e seguro para encerrar ou reiniciar o sistema sem risco de corromper seus arquivos.</p>
+    </div>
+</div>
+
+<div class="p5-search-sim" id="p5-start-search">
+    <div class="p5-search-label"><i class="fa-solid fa-magnifying-glass"></i> Simulação Rápida — Barra de Pesquisa do Windows</div>
+    <div class="p5-search-input-wrap">
+        <i class="fa-brands fa-windows" style="color:#60a5fa;"></i>
+        <input type="text" id="p5-search-input" placeholder="Digite para testar (ex.: Word, Calculadora, Bloco, Config)..." autocomplete="off">
+    </div>
+    <div class="p5-search-chips">
+        <button type="button" class="p5-chip" data-search-fill="Calculadora">Calculadora</button>
+        <button type="button" class="p5-chip" data-search-fill="Bloco de Notas">Bloco de Notas</button>
+        <button type="button" class="p5-chip" data-search-fill="Word">Word</button>
+        <button type="button" class="p5-chip" data-search-fill="Configurações">Configurações</button>
+    </div>
+    <div class="p5-search-result" id="p5-search-result">
+        <i class="fa-solid fa-lightbulb" style="color:#fbbf24;"></i> Experimente digitar ou clicar em um dos botões acima para ver como o Windows encontra programas na hora!
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="1-5-menu-iniciar" data-clip-label="Parte 2 — Usando o Menu Iniciar e Pesquisa do Windows"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🪟 Parte 3 – Simulador Real de Janela do Windows</h3>
+<p>Sempre que você abre um programa ou pasta, ele aparece dentro de uma <strong>Janela</strong> (daí o nome <em>Windows</em>). Teste na prática os <strong>3 botões mágicos</strong> no canto superior direito da janela abaixo:</p>
+
+<div class="p5-win-sim-container" id="p5-window-sim">
+    <div class="p5-win-stage" id="p5-win-stage">
+        <div class="p5-mock-window" id="p5-mock-window">
+            <div class="p5-win-titlebar">
+                <span class="p5-win-title"><i class="fa-solid fa-file-lines" style="color:#60a5fa;"></i> Bloco de Notas - Teste</span>
+                <div class="p5-win-controls">
+                    <button type="button" class="p5-wc-btn min" id="p5-btn-min" title="Minimizar (—)" aria-label="Minimizar">─</button>
+                    <button type="button" class="p5-wc-btn max" id="p5-btn-max" title="Maximizar / Restaurar (▢)" aria-label="Maximizar ou Restaurar">▢</button>
+                    <button type="button" class="p5-wc-btn close" id="p5-btn-close" title="Fechar (✕)" aria-label="Fechar">✕</button>
+                </div>
+            </div>
+            <div class="p5-win-menubar">
+                <span>Arquivo</span><span>Editar</span><span>Formatar</span><span>Exibir</span>
+            </div>
+            <textarea class="p5-win-editor" rows="4" aria-label="Área de texto de teste do Bloco de Notas">Olá! Esta é uma janela de teste do Windows.
+Experimente clicar nos botões ─ (Minimizar), ▢ (Maximizar/Restaurar) e ✕ (Fechar) ali no canto superior direito!</textarea>
+        </div>
+
+        <div class="p5-win-closed-state" id="p5-win-closed-state" style="display: none;">
+            <i class="fa-regular fa-window-maximize" style="font-size: 32px; color: #94a3b8; margin-bottom: 8px;"></i>
+            <p id="p5-closed-msg">A janela foi fechada!</p>
+            <button type="button" class="btn btn-primary btn-sm" id="p5-btn-reopen">
+                <i class="fa-solid fa-rotate-right"></i> Reabrir Bloco de Notas
+            </button>
+        </div>
+    </div>
+
+    <!-- Mini Barra de Tarefas do simulador -->
+    <div class="p5-sim-taskbar">
+        <span class="p5-sim-tb-start"><i class="fa-brands fa-windows"></i></span>
+        <button type="button" class="p5-sim-tb-item active" id="p5-tb-notepad">
+            <i class="fa-solid fa-file-lines"></i> Bloco de Notas - Teste
+        </button>
+        <span class="p5-sim-tb-hint" id="p5-win-status-msg">Janela aberta no tamanho normal. Clique em ─, ▢ ou ✕ para testar!</span>
+    </div>
+</div>
+
 <div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 16px;">
-    <p style="margin-bottom: 0;"><strong>💡 Como organizar sua tela:</strong> Você pode clicar e segurar o topo de uma janela para arrastá-la pela tela. Para alternar entre um programa e outro, basta clicar no ícone correspondente na Barra de Tarefas lá embaixo.</p>
+    <p style="margin-bottom: 0;"><strong>💡 Como organizar sua tela:</strong> No computador real, você também pode clicar e segurar a barra superior da janela para arrastá-la pela tela e alternar entre programas abertos clicando nos ícones da Barra de Tarefas.</p>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="1-5-janelas" data-clip-label="Parte 3 — Minimizando, Maximizando e Fechando Janelas"></div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Solução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Não encontro o ícone de um programa na Área de Trabalho!</strong>
-            <p style="margin-bottom: 16px;"><em>Solução:</em> Não se desespere. Clique no botão Iniciar e digite o nome do programa na barra de pesquisa. Ele vai aparecer!</p>
-        </li>
-        <li><strong>A janela ficou tão grande que cobriu a tela toda e não acho meus outros programas.</strong>
-            <p style="margin-bottom: 16px;"><em>Solução:</em> Vá até o canto superior direito e clique no botão Restaurar (▢). A janela vai encolher e você verá sua tela novamente.</p>
-        </li>
-        <li><strong>Fechei uma janela (❌) sem querer e não sei como reabrir.</strong>
-            <p style="margin-bottom: 0;"><em>Solução:</em> Vá até o Menu Iniciar, pesquise o nome do programa (ex: Word, Calculadora) e clique para abrir novamente.</p>
-        </li>
-    </ul>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Solução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar a solução e marque cada passo realizado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-magnifying-glass" style="color: #60a5fa;"></i> Não encontro o ícone de um programa na Área de Trabalho!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Não se preocupe: nem todo programa instalado cria atalho na Área de Trabalho.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique no <strong>Menu Iniciar</strong> e digite o nome do programa na barra de pesquisa — ele aparecerá na hora!</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-regular fa-window-restore" style="color: #fbbf24;"></i> A janela cobriu a tela toda e não acho meus outros programas</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Vá ao canto superior direito da janela e clique em <strong>Restaurar (▢)</strong> para devolvê-la ao tamanho menor.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Ou olhe para a <strong>Barra de Tarefas</strong> na parte inferior e clique no ícone do outro programa aberto.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-circle-xmark" style="color: #f87171;"></i> Fechei uma janela (✕) sem querer e não sei reabrir</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique no <strong>Menu Iniciar</strong>, digite o nome do programa (ex.: Word, Calculadora, Bloco de Notas) e clique para abrir novamente.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Dica: programas como o Word mantêm uma lista de <em>Arquivos Recentes</em> para você retomar de onde parou.</span></label>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
+<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color); margin-top: 22px;">
     <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
     <p><strong>📝 Mão na massa:</strong></p>
     <ol style="margin-bottom: 0;">
-        <li>Abra um programa no computador (ex: o Bloco de Notas).</li>
+        <li>Abra um programa no seu computador (ex.: o <strong>Bloco de Notas</strong> ou a <strong>Calculadora</strong>).</li>
         <li>Teste os três botões de controle: minimize para a barra de tarefas, maximize para a tela toda e depois feche no "X".</li>
-        <li>Em Duplas: Abram dois programas diferentes. Simulem o uso alternando entre eles clicando na Barra de Tarefas.</li>
-        <li>No Caderno: Relate em 5 linhas o que você achou mais interessante sobre a Área de Trabalho e os Menus.</li>
+        <li>Abra dois programas diferentes ao mesmo tempo e pratique alternar entre eles clicando na Barra de Tarefas.</li>
+        <li>No Caderno: relate em 5 linhas o que você achou mais útil sobre a Área de Trabalho e os Menus — e responda ao <strong>Mini-Quiz de Fixação</strong> logo abaixo!</li>
     </ol>
 </div>`
                 },
                 {
                     id: "fix-1",
                     title: "Atividade de Fixação: Módulo 1",
-                    duration: "Prática (5 min)",
+                    duration: "Prática & Revisão (15 min)",
                     videoUrl: "",
                     quiz: [
                         {
                             isFixacao: true,
                             question: "Qual destes é o componente considerado o 'cérebro' do computador?",
-                            options: ["Memória RAM", "Disco Rígido (HD)", "Processador (CPU)", "Placa Mãe"],
+                            options: ["Memória RAM", "Disco Rígido (HD)", "Processador (CPU)", "Placa-Mãe"],
                             correctAnswer: 2,
-                            explanation: "O Processador (CPU) executa todos os cálculos e instruções do sistema."
+                            explanation: "O Processador (CPU) é o cérebro da máquina: executa bilhões de cálculos por segundo e obedece às instruções do sistema.",
+                            reviewHint: "Dica: reveja a Aula 2 (Hardware) na seção de Revisão em Vídeo acima."
                         },
                         {
                             isFixacao: true,
                             question: "Qual é o significado essencial da palavra 'Informática'?",
                             options: ["Internet + Máquinas", "Informação + Automática", "Interação + Eletrônica", "Informação + Matemática"],
                             correctAnswer: 1,
-                            explanation: "A palavra Informática é a junção de Informação + Automática."
+                            explanation: "A palavra Informática nasce da junção de Informação + Automática (tratamento automático da informação por computadores).",
+                            reviewHint: "Dica: reveja a Aula 1 (História) na seção de Revisão em Vídeo acima."
                         },
                         {
                             isFixacao: true,
                             question: "Qual é a forma correta e segura de desligar o computador?",
                             options: ["Puxar o cabo da tomada", "Segurar o botão Power do gabinete por vários segundos", "Desligar direto no botão do filtro de linha", "Usar o botão de energia no Menu Iniciar"],
                             correctAnswer: 3,
-                            explanation: "Para não corromper arquivos, o computador deve ser desligado via Menu Iniciar."
+                            explanation: "Desligar pelo Menu Iniciar permite que o Windows feche todos os programas e arquivos vitais com segurança, evitando corromper o sistema.",
+                            reviewHint: "Dica: reveja a Aula 3 (Energia) na seção de Revisão em Vídeo acima."
                         },
                         {
                             isFixacao: true,
                             question: "Qual a principal função de um Sistema Operacional (como o Windows)?",
                             options: ["Proteger o computador contra vírus da internet", "Fazer a ponte (traduzir) entre o Hardware da máquina e você (usuário)", "Apenas acessar a internet e rodar vídeos", "Evitar que as peças físicas esquentem muito"],
                             correctAnswer: 1,
-                            explanation: "O Sistema Operacional é o grande gerente que traduz as suas ordens para a máquina."
+                            explanation: "O Sistema Operacional atua como tradutor e gerente: recebe seus cliques e traduz em comandos que o processador e a memória executam.",
+                            reviewHint: "Dica: reveja a Aula 4 (Windows) na seção de Revisão em Vídeo acima."
                         },
                         {
                             isFixacao: true,
                             question: "O que acontece quando você clica no botão de Minimizar (o traço) de uma janela?",
                             options: ["A janela fecha e você perde tudo", "A janela aumenta para ocupar a tela toda", "O programa desinstala do computador", "A janela é escondida na Barra de Tarefas, sem fechar o programa"],
                             correctAnswer: 3,
-                            explanation: "Minimizar serve para guardar a janela na Barra de Tarefas para você continuar depois."
+                            explanation: "Minimizar apenas reduz a janela para a Barra de Tarefas mantendo o programa aberto para você voltar quando quiser.",
+                            reviewHint: "Dica: reveja a Aula 5 (Janelas) na seção de Revisão em Vídeo acima."
                         }
                     ],
-                    content: `<h2>🎯 Atividade de Fixação - Módulo 1</h2>
-<p>Responda as questões abaixo para testar seus conhecimentos. (Não vale XP)</p>
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-<h3>Revisão em Vídeo</h3>
-<p>Clique nas miniaturas abaixo para rever o conteúdo de qualquer aula do Módulo 1 e tirar suas dúvidas antes de responder:</p>
-<div class="video-grid">
-    <img src="https://img.youtube.com/vi/PMjH2tb2oqs/mqdefault.jpg" class="video-thumb" title="Aula 1" onclick="window.openVideoModal('https://www.youtube.com/embed/PMjH2tb2oqs?autoplay=1')">
-    <img src="https://img.youtube.com/vi/XVJTGhz4o-Y/mqdefault.jpg" class="video-thumb" title="Aula 2" onclick="window.openVideoModal('https://www.youtube.com/embed/XVJTGhz4o-Y?autoplay=1')">
-    <img src="https://img.youtube.com/vi/z4MeP18LUnI/mqdefault.jpg" class="video-thumb" title="Aula 3" onclick="window.openVideoModal('https://www.youtube.com/embed/z4MeP18LUnI?autoplay=1')">
-    <img src="https://img.youtube.com/vi/pDsQwqYrtos/mqdefault.jpg" class="video-thumb" title="Aula 4" onclick="window.openVideoModal('https://www.youtube.com/embed/pDsQwqYrtos?autoplay=1')">
-    <img src="https://img.youtube.com/vi/J3ICWsc_hcU/mqdefault.jpg" class="video-thumb" title="Aula 5" onclick="window.openVideoModal('https://www.youtube.com/embed/J3ICWsc_hcU?autoplay=1')">
+                    content: `<h2>🎯 Atividade de Fixação — Módulo 1</h2>
+<p>Chegou a hora de consolidar tudo o que você aprendeu no <strong>Módulo 1 (Introdução à Informática)</strong>! Revise os vídeos abaixo se precisar e responda às 5 questões para registrar sua nota.</p>
+
+<hr style="border-color: var(--border-color); margin: 24px 0;">
+
+<div id="review-videos-section" class="review-videos-section">
+    <h3><i class="fa-solid fa-film" style="color: #818cf8;"></i> Revisão Rápida em Vídeo (Módulo 1)</h3>
+    <p>Clique em qualquer card abaixo para abrir a aula correspondente e tirar dúvidas antes de responder:</p>
+    <div class="review-video-grid">
+        <button type="button" class="review-video-card" onclick="window.openVideoModal('https://www.youtube.com/embed/PMjH2tb2oqs?autoplay=1')">
+            <div class="review-thumb-wrap">
+                <img src="https://img.youtube.com/vi/PMjH2tb2oqs/mqdefault.jpg" alt="Aula 1: História">
+                <span class="review-play-overlay"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="review-video-meta">
+                <strong>Aula 1: História</strong>
+                <span>Informática e 5 Gerações</span>
+            </div>
+        </button>
+
+        <button type="button" class="review-video-card" onclick="window.openVideoModal('https://www.youtube.com/embed/XVJTGhz4o-Y?autoplay=1')">
+            <div class="review-thumb-wrap">
+                <img src="https://img.youtube.com/vi/XVJTGhz4o-Y/mqdefault.jpg" alt="Aula 2: Hardware">
+                <span class="review-play-overlay"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="review-video-meta">
+                <strong>Aula 2: Hardware</strong>
+                <span>Gabinete, Peças e Periféricos</span>
+            </div>
+        </button>
+
+        <button type="button" class="review-video-card" onclick="window.openVideoModal('https://www.youtube.com/embed/z4MeP18LUnI?autoplay=1')">
+            <div class="review-thumb-wrap">
+                <img src="https://img.youtube.com/vi/z4MeP18LUnI/mqdefault.jpg" alt="Aula 3: Energia">
+                <span class="review-play-overlay"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="review-video-meta">
+                <strong>Aula 3: Energia</strong>
+                <span>Ligar, Cabos e Nobreak</span>
+            </div>
+        </button>
+
+        <button type="button" class="review-video-card" onclick="window.openVideoModal('https://www.youtube.com/embed/pDsQwqYrtos?autoplay=1')">
+            <div class="review-thumb-wrap">
+                <img src="https://img.youtube.com/vi/pDsQwqYrtos/mqdefault.jpg" alt="Aula 4: Windows">
+                <span class="review-play-overlay"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="review-video-meta">
+                <strong>Aula 4: Windows</strong>
+                <span>Sistemas Operacionais</span>
+            </div>
+        </button>
+
+        <button type="button" class="review-video-card" onclick="window.openVideoModal('https://www.youtube.com/embed/J3ICWsc_hcU?autoplay=1')">
+            <div class="review-thumb-wrap">
+                <img src="https://img.youtube.com/vi/J3ICWsc_hcU/mqdefault.jpg" alt="Aula 5: Janelas">
+                <span class="review-play-overlay"><i class="fa-solid fa-play"></i></span>
+            </div>
+            <div class="review-video-meta">
+                <strong>Aula 5: Janelas</strong>
+                <span>Área de Trabalho e Menus</span>
+            </div>
+        </button>
+    </div>
 </div>`
                 }
             ]
@@ -435,576 +1473,1901 @@ const basicCourseData = {
                 {
                     id: "2-1",
                     title: "Aula 01: Organização de arquivos e pastas",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/RchK_zW1ZNc",
+                    quiz: [
+                        {
+                            question: "Qual é a principal diferença entre Copiar (Ctrl+C) e Recortar (Ctrl+X) um arquivo para outra pasta?",
+                            options: [
+                                "Copiar cria uma duplicata mantendo o original na pasta de origem; Recortar move o arquivo definitivamente para a pasta de destino",
+                                "Copiar apaga o arquivo original e Recortar faz duas cópias iguais",
+                                "Recortar envia o arquivo direto para a Lixeira sem chance de colar",
+                                "Não existe diferença: os dois apenas renomeiam o arquivo"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "Copiar funciona como tirar um xerox (fica nos dois lugares); Recortar tira da origem e leva definitivamente para o destino ao Colar (Ctrl+V)."
+                        },
+                        {
+                            question: "O que é uma Subpasta no Windows?",
+                            options: [
+                                "Um arquivo de texto do Bloco de Notas",
+                                "Uma pasta criada dentro de outra pasta para organizar assuntos mais específicos",
+                                "O ícone da Lixeira na Área de Trabalho",
+                                "Um programa usado apenas para acessar a internet"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Subpasta é uma pasta dentro de outra pasta (como uma pasta de papel 'Contas a Pagar' guardada dentro da gaveta 'Documentos')."
+                        },
+                        {
+                            question: "Você apagou uma pasta importante sem querer. Como recuperá-la com segurança se a Lixeira não foi esvaziada?",
+                            options: [
+                                "Formatando o disco rígido inteiro do computador",
+                                "Desligando o PC direto na tomada para voltar no tempo",
+                                "Abrindo a Lixeira na Área de Trabalho, clicando com o botão direito na pasta e escolhendo 'Restaurar' (ou apertando Ctrl+Z na hora)",
+                                "Criando outra pasta vazia com o mesmo nome"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Enquanto a Lixeira não for esvaziada, basta clicar com o botão direito sobre o item lá dentro e escolher Restaurar — ele volta ao local exato de origem."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 1</h2>
 <h3>Tema: Organização de Arquivos, Pastas e Subpastas</h3>
-<p>Neste módulo, vamos colocar a mão na massa e usar o Windows para organizar a nossa vida digital. Imagine que o seu computador é um grande escritório vazio. Se você jogar todos os seus papéis no chão, nunca vai achar o que precisa. O Windows oferece ferramentas perfeitas para organizar tudo isso: as <strong>Pastas</strong> e os <strong>Arquivos</strong>.</p>
+<p>Neste módulo, vamos colocar a mão na massa e usar o Windows para organizar a nossa vida digital. Imagine que o seu computador é um grande escritório vazio: se você jogar todos os papéis no chão, nunca vai achar nada. É para isso que existem as <strong>Pastas</strong>, <strong>Subpastas</strong> e os <strong>Arquivos</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>📁 Parte 1 – A Regra do Arquivo Físico (Entendendo a Lógica)</h3>
-<p>Para entender como o Windows organiza as coisas, basta pensar em um Gaveteiro de Escritório:</p>
-<ul>
-    <li><strong>O Arquivo de Aço (O Disco Rígido/HD):</strong> É a peça física onde tudo fica guardado.</li>
-    <li><strong>A Gaveta (A Pasta Principal):</strong> É onde você separa os grandes temas. Exemplo: Uma gaveta só para "Documentos" e outra só para "Fotos".</li>
-    <li><strong>As Pastas de Papel (As Subpastas):</strong> Dentro da gaveta de "Documentos", você pode ter uma pasta de papel só para "Contas a Pagar" e outra para "Contratos". Uma pasta dentro de outra pasta é chamada de Subpasta.</li>
-    <li><strong>As Folhas de Papel (Os Arquivos):</strong> São os documentos reais. Uma foto, um texto do Word, uma música ou uma planilha.</li>
-</ul>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 16px;">
-    <p style="margin-bottom: 0;"><strong>💡 Resumo:</strong> Os arquivos são as "folhas" (o conteúdo real). As pastas e subpastas são apenas os "recipientes" para guardar essas folhas de forma organizada.</p>
+<h3>📁 Parte 1 – Explorador de Gaveteiro Interativo (A Regra do Arquivo Físico)</h3>
+<p>Para nunca mais confundir pasta com arquivo, pense em um <strong>Gaveteiro de Escritório</strong>. Clique em cada nível abaixo para expandir e ver o que está guardado dentro:</p>
+
+<div class="m2-drawer-box" id="m2a1-drawer-widget">
+    <div class="m2-drawer-tree">
+        <button type="button" class="m2-tree-node lvl-1 active" data-drawer-lvl="1">
+            <span class="m2-tree-arrow"><i class="fa-solid fa-chevron-down"></i></span>
+            <i class="fa-solid fa-hard-drive" style="color: #60a5fa;"></i>
+            <span><strong>Disco Rígido / SSD (C:)</strong> <small>O Arquivo de Aço</small></span>
+            <span class="m2-kind-pill container">RECIPIENTE</span>
+        </button>
+
+        <div class="m2-tree-branch open" data-branch="1">
+            <button type="button" class="m2-tree-node lvl-2" data-drawer-lvl="2">
+                <span class="m2-tree-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                <i class="fa-solid fa-folder" style="color: #fbbf24;"></i>
+                <span><strong>Pasta "Documentos"</strong> <small>A Gaveta</small></span>
+                <span class="m2-kind-pill container">RECIPIENTE</span>
+            </button>
+
+            <div class="m2-tree-branch" data-branch="2">
+                <button type="button" class="m2-tree-node lvl-3" data-drawer-lvl="3">
+                    <span class="m2-tree-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                    <i class="fa-solid fa-folder-open" style="color: #f59e0b;"></i>
+                    <span><strong>Subpasta "Contas a Pagar"</strong> <small>Pasta de Papel</small></span>
+                    <span class="m2-kind-pill container">RECIPIENTE</span>
+                </button>
+
+                <div class="m2-tree-branch" data-branch="3">
+                    <button type="button" class="m2-tree-node lvl-4" data-drawer-lvl="4">
+                        <span class="m2-tree-arrow"><i class="fa-solid fa-file-pdf" style="color: #f87171;"></i></span>
+                        <span><strong>Arquivo "Conta_de_Luz.pdf"</strong> <small>A Folha de Papel</small></span>
+                        <span class="m2-kind-pill content">CONTEÚDO REAL</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="p3-port-detail" style="margin-top: 14px;">
+        <div class="p3-port-badge" id="m2a1-drawer-badge">📦 RECIPIENTE PRINCIPAL (Físico)</div>
+        <h4 id="m2a1-drawer-title">Disco Rígido / SSD — O Arquivo de Aço</h4>
+        <p id="m2a1-drawer-desc">É o grande móvel de aço do escritório onde absolutamente tudo fica armazenado de forma permanente. Clique na <strong>Pasta "Documentos"</strong> acima para abrir a primeira gaveta!</p>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>📂 Parte 2 – Como Criar e Renomear Pastas</h3>
-<p>Criar uma pasta nova é um dos comandos mais usados na informática e é muito simples.</p>
-<p><strong>Passo a passo para criar uma pasta:</strong></p>
-<ol>
-    <li>Vá para a Área de Trabalho (ou abra o Explorador de Arquivos).</li>
-    <li>Clique com o Botão Direito do mouse em qualquer espaço vazio.</li>
-    <li>No menu que aparecer, posicione a setinha sobre a palavra <strong>Novo</strong>.</li>
-    <li>Clique em <strong>Pasta</strong>.</li>
-    <li>Uma nova pasta amarela vai aparecer com o nome sublinhado em azul. Não clique fora! Digite imediatamente o nome que você deseja (Ex: Meus Documentos) e aperte a tecla <code>Enter</code> no teclado.</li>
-</ol>
-<p><strong>Como Renomear (Mudar o nome) de uma pasta:</strong> Se você errou o nome ou quer mudá-lo, não precisa apagar a pasta.</p>
-<ol>
-    <li>Clique com o Botão Direito em cima da pasta.</li>
-    <li>Escolha a opção <strong>Renomear</strong> (ou o ícone de um lápis, no Windows 11).</li>
-    <li>Digite o novo nome e aperte <code>Enter</code>.</li>
-</ol>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>✂️ Parte 3 – Copiar, Recortar e Colar (A Mágica do Windows)</h3>
-<p>Como fazemos para colocar um arquivo que está solto dentro de uma pasta? Usamos três comandos mágicos.</p>
-<ul>
-    <li><strong>📄 Copiar (Tirar um xerox):</strong> O computador cria uma cópia idêntica do arquivo. O original fica onde estava, e uma cópia vai para o novo lugar.</li>
-    <li><strong>✂️ Recortar (Mover de lugar):</strong> O computador tira o arquivo do lugar original e move definitivamente para o novo local.</li>
-    <li><strong>📋 Colar (Despejar):</strong> É o comando final. Depois de Copiar ou Recortar, você abre a pasta de destino, clica com o botão direito e escolhe "Colar" para o arquivo aparecer ali.</li>
-</ul>
-<p><strong>Os Atalhos de Teclado (Para trabalhar mais rápido):</strong> No escritório, profissionais ágeis usam o teclado em vez do mouse para essas ações:</p>
-<ul style="list-style-type: none; padding-left: 0;">
-    <li><kbd>Ctrl</kbd> + <kbd>C</kbd> : Copia</li>
-    <li><kbd>Ctrl</kbd> + <kbd>X</kbd> : Recorta</li>
-    <li><kbd>Ctrl</kbd> + <kbd>V</kbd> : Cola</li>
-</ul>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Fui criar uma pasta, mas cliquei fora sem querer e ela ficou com o nome "Nova Pasta".</strong>
-            <p style="margin-bottom: 16px;"><em>Solução:</em> Basta clicar com o botão direito sobre ela, escolher Renomear, digitar o nome correto e dar Enter.</p>
-        </li>
-        <li><strong>Recortei um arquivo importante, mas esqueci de colar na pasta certa. Perdi o arquivo?</strong>
-            <p style="margin-bottom: 16px;"><em>Solução:</em> Não. Enquanto você não "Colar", o arquivo original não some de onde estava. Pode voltar lá e fazer o processo novamente.</p>
-        </li>
-        <li><strong>Apaguei uma pasta sem querer!</strong>
-            <p style="margin-bottom: 0;"><em>Solução:</em> Calma! Se você não esvaziou a Lixeira, dê um duplo clique no ícone da Lixeira na Área de Trabalho, encontre sua pasta, clique com o botão direito nela e escolha Restaurar. Ela voltará exatamente para o lugar de onde sumiu.</p>
-        </li>
-    </ul>
+<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 14px;">
+    <p style="margin-bottom: 0;"><strong>💡 Regra de Ouro:</strong> Os <strong>arquivos</strong> são as "folhas" (o conteúdo real: foto, texto, planilha, PDF). As <strong>pastas e subpastas</strong> são apenas os "recipientes" para organizar essas folhas.</p>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Na sua Área de Trabalho, crie uma pasta principal chamada "Meu Curso de Informática".</li>
-        <li>Dê um duplo clique para abrir essa pasta. Lá dentro, crie três subpastas: Textos, Imagens e Planilhas.</li>
-        <li>Renomeie a pasta Textos para Documentos de Texto.</li>
-        <li>Desafio do Teclado: No Bloco de Notas, digite seu nome, selecione o texto, aperte <kbd>Ctrl</kbd> + <kbd>C</kbd> e depois aperte <kbd>Ctrl</kbd> + <kbd>V</kbd> cinco vezes seguidas para ver a mágica da cópia acontecer.</li>
-    </ol>
+<div class="lesson-clip-slot" data-clip-slot="2-1-gaveteiro" data-clip-label="Parte 1 — Analogia do Gaveteiro (Pastas, Subpastas e Arquivos)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>📂 Parte 2 – Como Criar e Renomear Pastas (Passo a Passo com Mouse)</h3>
+<p>Criar e renomear pastas são duas das tarefas mais usadas no dia a dia. Veja como fazer com o mouse:</p>
+
+<div class="lesson-daily-grid" style="margin-top: 14px;">
+    <div class="lesson-daily-card" style="flex-direction: column; gap: 8px;">
+        <strong style="font-size: 15px; color: #a5b4fc;"><i class="fa-solid fa-folder-plus"></i> Criar uma Nova Pasta</strong>
+        <ol style="padding-left: 18px; margin: 0; font-size: 13.2px; color: var(--text-secondary); line-height: 1.55;">
+            <li>Vá para a Área de Trabalho (ou abra o Explorador de Arquivos).</li>
+            <li>Clique com o <strong>Botão Direito</strong> em um espaço vazio.</li>
+            <li>Passe o mouse sobre <strong>Novo</strong> e clique em <strong>Pasta</strong>.</li>
+            <li>Digite o nome desejado (ex.: <em>Meus Documentos</em>) e aperte <kbd>Enter</kbd>.</li>
+        </ol>
+    </div>
+    <div class="lesson-daily-card" style="flex-direction: column; gap: 8px;">
+        <strong style="font-size: 15px; color: #34d399;"><i class="fa-solid fa-pen-to-square"></i> Renomear uma Pasta</strong>
+        <ol style="padding-left: 18px; margin: 0; font-size: 13.2px; color: var(--text-secondary); line-height: 1.55;">
+            <li>Não precisa apagar se errou o nome!</li>
+            <li>Clique com o <strong>Botão Direito</strong> em cima da pasta.</li>
+            <li>Escolha <strong>Renomear</strong> (ou o ícone de lápis no Windows 11).</li>
+            <li>Digite o novo nome correto e aperte <kbd>Enter</kbd>.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="m2-bonus-box" id="m2a1-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a1-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade</strong> <small>(Clique para revelar atalhos profissionais de teclado)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body" id="m2a1-bonus-body">
+        <p style="font-size: 13px; color: var(--text-secondary); margin: 0 0 12px 0;">Quando já estiver confortável com o mouse, use estes 4 truques usados por profissionais de escritório para ganhar muita velocidade:</p>
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>N</kbd></div>
+                <strong>Criar Pasta Instantânea</strong>
+                <span>Cria uma pasta nova na hora dentro de qualquer local sem clicar em menus.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>F2</kbd></div>
+                <strong>Renomear Sem Mouse</strong>
+                <span>Clique uma vez na pasta ou arquivo, aperte <code>F2</code>, digite e dê Enter.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>E</kbd></div>
+                <strong>Abrir Explorador Rápido</strong>
+                <span>Abre a janela de Pastas (Explorador de Arquivos) de qualquer tela.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Ctrl</kbd> + <kbd>Z</kbd></div>
+                <strong>Desfazer Erros na Hora</strong>
+                <span>Moveu, renomeou ou apagou sem querer? Aperte <code>Ctrl + Z</code> e tudo volta!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-1-atalhos" data-clip-label="Parte 2 — Criando Pastas e Atalhos de Produtividade"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>✂️ Parte 3 – Simulador Prático: Copiar vs. Recortar e Colar</h3>
+<p>Teste abaixo a diferença real entre <strong>Copiar</strong> (tirar um xerox) e <strong>Recortar</strong> (mover definitivamente de lugar):</p>
+
+<div class="m2-sim-box" id="m2a1-copycut-sim">
+    <div class="m2-sim-folders">
+        <div class="m2-folder-panel" id="m2-folder-a">
+            <div class="m2-folder-head"><i class="fa-solid fa-folder-open" style="color: #fbbf24;"></i> Pasta A — Origem</div>
+            <div class="m2-folder-body" id="m2-folder-a-body">
+                <div class="m2-file-chip" id="m2-file-origin"><i class="fa-solid fa-image" style="color: #60a5fa;"></i> <strong>Foto.jpg</strong></div>
+            </div>
+        </div>
+
+        <div class="m2-sim-arrow" id="m2-sim-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+
+        <div class="m2-folder-panel" id="m2-folder-b">
+            <div class="m2-folder-head"><i class="fa-solid fa-folder-open" style="color: #34d399;"></i> Pasta B — Destino</div>
+            <div class="m2-folder-body" id="m2-folder-b-body">
+                <span class="m2-empty-hint">(Pasta vazia)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="m2-sim-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="m2-btn-copy">
+            <i class="fa-regular fa-copy"></i> Copiar e Colar (Ctrl+C / Ctrl+V)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="m2-btn-cut" style="border-color: #f59e0b; color: #fde68a;">
+            <i class="fa-solid fa-scissors"></i> Recortar e Colar (Ctrl+X / Ctrl+V)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="m2-btn-reset">
+            <i class="fa-solid fa-rotate-left"></i> Resetar Simulação
+        </button>
+    </div>
+
+    <div class="m2-sim-feedback" id="m2-sim-feedback">
+        <i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Clique em <strong>Copiar e Colar</strong> ou <strong>Recortar e Colar</strong> acima para observar o que acontece com o arquivo <code>Foto.jpg</code>!
+    </div>
+</div>
+
+<div style="background-color: var(--bg-hover); padding: 15px 18px; border-radius: var(--border-radius); border-left: 4px solid #10b981; margin-top: 14px;">
+    <p style="margin-bottom: 0;"><strong>🖱️ Dica Bônus (Arrastar e Soltar):</strong> Você também pode mover um arquivo de uma pasta para outra clicando sobre ele com o <strong>botão esquerdo do mouse, segurando</strong>, arrastando até em cima da pasta de destino e soltando!</p>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-1-copiar-recortar" data-clip-label="Parte 3 — Copiar, Recortar, Colar e Arrastar Arquivos"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no sintoma para abrir a solução e marque cada passo verificado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-folder" style="color: #fbbf24;"></i> Fui criar uma pasta, cliquei fora e ficou "Nova Pasta"</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique com o botão direito sobre "Nova Pasta" e escolha <strong>Renomear</strong> (ou selecione e aperte <kbd>F2</kbd>).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Digite o nome correto e aperte <kbd>Enter</kbd> para confirmar.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-scissors" style="color: #60a5fa;"></i> Recortei um arquivo, mas esqueci de colar. Perdi o arquivo?</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Fique tranquilo! Enquanto você não der o comando <strong>Colar (Ctrl+V)</strong>, o arquivo original NÃO some da pasta de origem.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Basta voltar à pasta original, selecionar o arquivo e repetir o Recortar e Colar.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-trash-arrow-up" style="color: #34d399;"></i> Apaguei uma pasta importante sem querer!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Se acabou de apagar, aperte <kbd>Ctrl</kbd> + <kbd>Z</kbd> na hora para desfazer instantaneamente.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se já passou um tempo, dê duplo clique no ícone da <strong>Lixeira</strong> na Área de Trabalho.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Encontre a pasta, clique com o botão direito sobre ela e escolha <strong>Restaurar</strong> — ela volta para o lugar exato de onde saiu!</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-laptop-code" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/4</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Na sua Área de Trabalho, crie uma pasta principal chamada <strong>"Meu Curso de Informática"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Dê duplo clique para abrir essa pasta e crie lá dentro três subpastas: <strong>Textos</strong>, <strong>Imagens</strong> e <strong>Planilhas</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Renomeie a subpasta <em>Textos</em> para <strong>Documentos de Texto</strong> (teste com o mouse ou apertando <kbd>F2</kbd>).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>4. <strong>Desafio do Teclado:</strong> no Bloco de Notas, digite seu nome, selecione, aperte <kbd>Ctrl</kbd>+<kbd>C</kbd> e depois <kbd>Ctrl</kbd>+<kbd>V</kbd> cinco vezes seguidas — e finalize o <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-2",
                     title: "Aula 02: Criação e gerenciamento de subpastas",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/kTg9zJrnnOw",
+                    quiz: [
+                        {
+                            question: "Na hierarquia em árvore do Windows, você entrou em 'Empresa > RH > 2026' e quer voltar direto para 'Empresa'. Qual é o jeito mais prático?",
+                            options: [
+                                "Fechar toda a janela do Explorador e começar do zero na Área de Trabalho",
+                                "Clicar diretamente na palavra 'Empresa' na Barra de Endereços (caminho) no topo da janela",
+                                "Apagar a pasta 2026 para o Windows voltar sozinho",
+                                "Reiniciar o computador pelo Menu Iniciar"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "A Barra de Endereços funciona como um GPS clicável: basta clicar em qualquer pasta anterior do caminho para retornar direto a ela."
+                        },
+                        {
+                            question: "Na seleção múltipla de arquivos, qual é a diferença correta entre segurar Shift e segurar Ctrl?",
+                            options: [
+                                "Shift seleciona arquivos em sequência (do primeiro até o último clicado); Ctrl seleciona arquivos alternados (pingados) um a um",
+                                "Ctrl seleciona apenas arquivos em sequência; Shift apaga os arquivos selecionados",
+                                "Os dois fazem exatamente a mesma coisa que o atalho Ctrl + A",
+                                "Shift só funciona para imagens e Ctrl só funciona para documentos do Word"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "Shift marca todo o bloco em sequência (ex.: Foto 1 até Foto 4), enquanto Ctrl permite escolher arquivos salteados (ex.: Foto 1, 3 e 6)."
+                        },
+                        {
+                            question: "Você estava arrastando uma pasta inteira com o mouse e soltou sem querer no lugar errado. Qual atalho resolve o erro na hora?",
+                            options: [
+                                "Ctrl + A (Selecionar Tudo)",
+                                "Ctrl + C (Copiar)",
+                                "Ctrl + Z (Desfazer)",
+                                "F2 (Renomear)"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Ctrl + Z desfaz imediatamente a última ação no Windows, devolvendo a pasta exatamente para o lugar onde estava antes do arraste errado."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 2</h2>
 <h3>Tema: Criação e Gerenciamento Avançado de Subpastas</h3>
-<p>Na aula anterior, aprendemos que uma pasta serve para guardar arquivos. Mas o que acontece quando uma pasta fica cheia demais? A solução é criar "pastas dentro de pastas". A essas pastas internas damos o nome de <strong>Subpastas</strong>. Hoje, vamos dominar a arte de organizar informações como um verdadeiro profissional de escritório.</p>
+<p>Na aula anterior, aprendemos que uma pasta serve para guardar arquivos. Mas o que acontece quando uma pasta fica cheia demais? A solução é criar <strong>Subpastas</strong> ("pastas dentro de pastas") usando a lógica da árvore. Hoje vamos dominar a navegação como verdadeiros profissionais de escritório.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>🌳 Parte 1 – A Lógica da Árvore (Hierarquia de Pastas)</h3>
-<p>O Windows organiza os arquivos usando um sistema de <strong>Hierarquia</strong>, que funciona exatamente como os galhos de uma árvore.</p>
-<ul>
-    <li><strong>O Tronco (Pasta Principal):</strong> É o assunto geral. Exemplo: Pasta "Empresa".</li>
-    <li><strong>Os Galhos Maiores (Subpastas de Nível 1):</strong> Dividem o assunto principal. Exemplo: Subpastas "Financeiro", "RH" e "Vendas".</li>
-    <li><strong>Os Galhos Menores (Subpastas de Nível 2):</strong> Detalham ainda mais. Exemplo: Dentro de "Financeiro", criamos as subpastas "Ano 2025" e "Ano 2026".</li>
-    <li><strong>As Folhas (Os Arquivos):</strong> São os documentos finais, como a planilha de janeiro, que ficará guardada lá no final do caminho.</li>
-</ul>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 16px;">
-    <p style="margin-bottom: 0;"><strong>💡 A grande vantagem:</strong> Se o seu chefe pedir o "Recibo de Março de 2026 do RH", você não precisa procurar em 5.000 arquivos misturados. Você vai direto na "gaveta" certa!</p>
+<h3>🌳 Partes 1 e 2 – Hierarquia em Árvore &amp; Barra de Endereços (GPS)</h3>
+<p>O Windows organiza tudo em níveis — como <strong>Tronco (Pasta Principal) → Galhos (Subpastas) → Folhas (Arquivos)</strong> — e mostra onde você está na <strong>Barra de Endereços</strong> no topo da janela.</p>
+<p>Teste na prática no simulador abaixo: <strong>clique nas subpastas para entrar</strong> e depois <strong>clique em qualquer nome na Barra de Endereços</strong> (como <em>Empresa</em>) para voltar direto sem fechar a janela!</p>
+
+<div class="m2a2-explorer-box" id="m2a2-explorer-sim">
+    <div class="m2a2-address-bar">
+        <button type="button" class="m2a2-back-btn" id="m2a2-btn-back" title="Voltar pasta anterior (Alt + ←)">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div class="m2a2-breadcrumbs" id="m2a2-breadcrumbs" aria-label="Barra de Endereços"></div>
+    </div>
+
+    <div class="m2a2-folder-grid" id="m2a2-folder-grid"></div>
+
+    <div class="m2a2-explorer-tip" id="m2a2-explorer-tip">
+        <i class="fa-solid fa-compass" style="color: #60a5fa;"></i>
+        <span>Clique na pasta <strong>Empresa</strong> acima para entrar nos departamentos (Financeiro, RH e Vendas).</span>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>🗺️ Parte 2 – O Caminho do Arquivo (A Barra de Endereços)</h3>
-<p>Quando você entra em várias subpastas, como saber onde você está? O Windows tem um "GPS" para isso, chamado <strong>Barra de Endereços</strong>, que fica na parte de cima da janela.</p>
-<p>Se você abrir a pasta do RH do ano de 2026, a barra de endereços mostrará o Caminho do Arquivo assim:<br>
-<code>Este Computador > Área de Trabalho > Empresa > RH > 2026</code></p>
-<ul>
-    <li><strong>Dica de Navegação:</strong> Se você quiser voltar rapidamente para a pasta "Empresa", não precisa fechar a janela. Basta clicar na palavra "Empresa" lá na barra de endereços, e o Windows "volta" para a pasta anterior automaticamente!</li>
-</ul>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>🖱️ Parte 3 – Seleção Múltipla e "Arrastar e Soltar"</h3>
-<p>Trabalhar movendo um arquivo de cada vez demora muito. Veja como selecionar e mover dezenas de arquivos de uma só vez:</p>
-<ul>
-    <li><strong>Para selecionar vários arquivos em sequência:</strong> Clique no primeiro arquivo, segure a tecla <kbd>Shift</kbd> no teclado e clique no último arquivo. Todos do meio ficarão azuis (selecionados).</li>
-    <li><strong>Para selecionar arquivos alternados (pingados):</strong> Segure a tecla <kbd>Ctrl</kbd> no teclado e vá clicando apenas nos arquivos que você quer.</li>
-    <li><strong>Para selecionar TUDO de uma vez:</strong> Use o atalho mágico <kbd>Ctrl</kbd> + <kbd>A</kbd> (A de All, que significa "Tudo" em inglês).</li>
-</ul>
-<p><strong>Arrastar e Soltar (Drag and Drop):</strong> Em vez de usar o botão direito para "Recortar e Colar", você pode simplesmente clicar em um arquivo selecionado, segurar o botão do mouse apertado e arrastar o arquivo para dentro da subpasta desejada. Solte o botão e pronto, o arquivo foi movido!</p>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Arrastei uma pasta inteira para o lugar errado sem querer. E agora?</strong>
-            <p style="margin-bottom: 16px;"><em>A solução mágica:</em> Use o atalho <kbd>Ctrl</kbd> + <kbd>Z</kbd> (Desfazer). O Windows vai cancelar o seu último movimento e a pasta voltará para onde estava antes do erro.</p>
-        </li>
-        <li><strong>Tenho uma pasta "Fotos" e lá dentro criei uma subpasta "Fotos". O computador não deixa!</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> O Windows não permite que duas pastas tenham exatamente o mesmo nome dentro do mesmo lugar. Mude o nome para algo mais específico, como "Fotos de Viagem".</p>
-        </li>
-        <li><strong>Fui selecionar vários arquivos com o "Ctrl", mas acabei criando várias cópias deles na tela!</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Você arrastou os arquivos enquanto segurava o Ctrl (isso é um atalho para copiar). Dê um clique duplo na Lixeira ou aperte <kbd>Ctrl</kbd> + <kbd>Z</kbd> para desfazer e apagar as cópias indesejadas.</p>
-        </li>
-    </ul>
+<div style="background-color: var(--bg-hover); padding: 15px 18px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 14px;">
+    <p style="margin-bottom: 0;"><strong>💡 A grande vantagem:</strong> Se o seu chefe pedir o <em>"Recibo de Março de 2026 do RH"</em>, você não precisa caçar entre 5.000 arquivos misturados — vai direto em <code>Empresa &gt; RH &gt; 2026</code>!</p>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa - O Desafio da Organização:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Na sua Área de Trabalho, crie uma pasta principal chamada "Organização Pessoal".</li>
-        <li>Entre nela e crie três subpastas: "Finanças", "Estudos" e "Lazer".</li>
-        <li>Entre na pasta "Finanças" e crie duas subpastas: "Contas Pagas" e "Contas a Pagar".</li>
-        <li>Crie um arquivo de Bloco de Notas vazio com o nome "Conta de Luz". Usando o mouse, arraste esse arquivo para dentro da subpasta "Contas a Pagar".</li>
-    </ol>
+<div class="lesson-clip-slot" data-clip-slot="2-2-hierarquia-caminho" data-clip-label="Partes 1 e 2 — Hierarquia de Subpastas e Barra de Endereços"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🖱️ Parte 3 – Simulador de Seleção Múltipla e Arrastar e Soltar</h3>
+<p>Mover um arquivo por vez demora muito. Clique nos botões de simulação abaixo para visualizar na hora a diferença entre <kbd>Shift</kbd>, <kbd>Ctrl</kbd> e <kbd>Ctrl</kbd> + <kbd>A</kbd>:</p>
+
+<div class="m2a2-select-box" id="m2a2-select-sim">
+    <div class="m2a2-select-controls">
+        <button type="button" class="btn btn-primary btn-sm" data-sel-mode="shift">
+            <i class="fa-solid fa-bars-staggered"></i> Simular Shift (Sequência)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sel-mode="ctrl" style="border-color: #60a5fa; color: #93c5fd;">
+            <i class="fa-solid fa-hand-pointer"></i> Simular Ctrl (Alternados)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sel-mode="all" style="border-color: #10b981; color: #6ee7b7;">
+            <i class="fa-solid fa-check-double"></i> Simular Ctrl + A (Tudo)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-sel-mode="clear">
+            <i class="fa-solid fa-eraser"></i> Limpar
+        </button>
+    </div>
+
+    <div class="m2a2-files-grid" id="m2a2-files-grid">
+        <button type="button" class="m2a2-file-card" data-file-idx="1"><i class="fa-solid fa-image"></i><strong>Foto_01.jpg</strong></button>
+        <button type="button" class="m2a2-file-card" data-file-idx="2"><i class="fa-solid fa-image"></i><strong>Foto_02.jpg</strong></button>
+        <button type="button" class="m2a2-file-card" data-file-idx="3"><i class="fa-solid fa-image"></i><strong>Foto_03.jpg</strong></button>
+        <button type="button" class="m2a2-file-card" data-file-idx="4"><i class="fa-solid fa-image"></i><strong>Foto_04.jpg</strong></button>
+        <button type="button" class="m2a2-file-card" data-file-idx="5"><i class="fa-solid fa-image"></i><strong>Foto_05.jpg</strong></button>
+        <button type="button" class="m2a2-file-card" data-file-idx="6"><i class="fa-solid fa-image"></i><strong>Foto_06.jpg</strong></button>
+    </div>
+
+    <div class="m2-sim-feedback" id="m2a2-sel-feedback">
+        <i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Clique em um dos botões de simulação acima (ou clique diretamente nas fotos) para ver como o Windows destaca os arquivos selecionados!
+    </div>
+</div>
+
+<p style="margin-top: 14px;"><strong>Arrastar e Soltar (Drag and Drop):</strong> Depois de selecionar um ou vários arquivos, basta clicar sobre eles, segurar o botão esquerdo do mouse apertado, arrastar até em cima da subpasta de destino e soltar!</p>
+
+<div class="m2-bonus-box" id="m2a2-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a2-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade</strong> <small>(Dicas de Escritório — clique para abrir)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge win">Mouse</span></div>
+                <strong>Seleção por "Laço" (Quadrado Azul)</strong>
+                <span>Clique em um espaço branco vazio ao lado dos arquivos, segure o botão esquerdo e arraste o mouse desenhando um quadrado azul sobre todos os itens que deseja marcar.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Alt</kbd> + <kbd>←</kbd></div>
+                <strong>Voltar Pasta Instantaneamente</strong>
+                <span>Pressione <code>Alt + Seta para Esquerda</code> no Explorador de Arquivos para voltar à pasta anterior sem nem precisar encostar no mouse!</span>
+            </div>
+            <div class="m2-shortcut-card" style="grid-column: 1 / -1;">
+                <div class="m2-kbd-combo"><span class="p4-os-badge mobile">Regra de Ouro</span></div>
+                <strong>Nomes de Pastas Profissionais &amp; Caracteres Proibidos</strong>
+                <span>O Windows <strong>proíbe</strong> usar estes 9 caracteres em nomes de arquivos ou pastas: <code>/ \ : * ? " &lt; &gt; |</code> (por isso você nunca pode salvar uma pasta como <em>"03/2026"</em>).<br>
+                <strong>Truque de escritório:</strong> use datas no padrão <code>2026-01</code>, <code>2026-02</code>, <code>2026-03</code> (Ano-Mês) — assim o Windows ordena tudo automaticamente em ordem cronológica perfeita!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-2-selecao-atalhos" data-clip-label="Parte 3 — Seleção Múltipla (Shift, Ctrl, Ctrl+A) e Dicas de Nomes"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar a solução e marque cada passo realizado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-rotate-left" style="color: #60a5fa;"></i> Arrastei uma pasta inteira para o lugar errado sem querer!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Não clique em mais nada — aperte imediatamente <kbd>Ctrl</kbd> + <kbd>Z</kbd> (Desfazer).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>O Windows cancela o movimento e devolve a pasta inteira ao local exato de onde ela saiu.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-clone" style="color: #fbbf24;"></i> O Windows não deixa criar duas pastas com o mesmo nome no mesmo lugar</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Entenda a regra: dentro de uma mesma pasta, cada subpasta precisa ter um nome único.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Use um nome mais específico (ex.: em vez de duas pastas "Fotos", use <strong>"Fotos_2026-03"</strong> ou <strong>"Fotos de Viagem"</strong>).</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-regular fa-copy" style="color: #f87171;"></i> Fui selecionar vários arquivos com Ctrl e acabei criando várias cópias!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Isso acontece quando o mouse mexe um pouquinho enquanto você segura o <kbd>Ctrl</kbd> (atalho do Windows para duplicar).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Aperte <kbd>Ctrl</kbd> + <kbd>Z</kbd> na hora para desfazer as cópias acidentais (ou apague os arquivos com " - Cópia" no nome).</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final — O Desafio da Organização (Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-folder-tree" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/4</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Na Área de Trabalho, crie uma pasta principal chamada <strong>"Organização Pessoal"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Entre nela e crie três subpastas: <strong>"Finanças"</strong>, <strong>"Estudos"</strong> e <strong>"Lazer"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Entre na pasta <em>Finanças</em> e crie duas subpastas: <strong>"Contas Pagas"</strong> e <strong>"Contas a Pagar"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>4. Crie um arquivo de Bloco de Notas chamado <strong>"Conta de Luz"</strong>, arraste-o com o mouse para dentro de <em>Contas a Pagar</em> — e responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-3",
                     title: "Aula 03: Personalização do desktop e atalhos",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/O6W_3Jv1ihI",
+                    quiz: [
+                        {
+                            question: "O que acontece com o arquivo original quando você apaga um Atalho da Área de Trabalho (jogando-o na Lixeira)?",
+                            options: [
+                                "O arquivo original é apagado permanentemente junto com o atalho",
+                                "O Windows desinstala todos os programas do computador",
+                                "O arquivo original continua intacto e seguro na pasta onde está guardado — você apagou apenas o botão de acesso",
+                                "A pasta Documentos inteira é excluída automaticamente"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Regra de Ouro: o atalho é apenas um 'teletransporte' para o arquivo. Apagá-lo não apaga o documento original."
+                        },
+                        {
+                            question: "Qual detalhe visual no ícone permite reconhecer imediatamente que ele é um Atalho?",
+                            options: [
+                                "Uma pequena setinha azul (ou curva) no canto inferior esquerdo do ícone",
+                                "O ícone fica sempre piscando em vermelho",
+                                "O nome do arquivo desaparece completamente",
+                                "Ele só pode ficar dentro da Lixeira"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "Todo atalho no Windows exibe uma pequena setinha no canto inferior esquerdo do ícone indicando que aponta para o item original."
+                        },
+                        {
+                            question: "Todos os ícones da sua Área de Trabalho sumiram de uma vez. Como recuperá-los rapidamente?",
+                            options: [
+                                "Formatar o computador imediatamente porque todos os arquivos foram perdidos",
+                                "Clicar com o botão direito em um espaço vazio da Área de Trabalho > Exibir > marcar 'Mostrar ícones da área de trabalho'",
+                                "Puxar o cabo do monitor da tomada e ligar de novo",
+                                "Mudar o Papel de Parede para uma cor sólida branca"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Normalmente os ícones apenas foram ocultados acidentalmente. Reativar 'Mostrar ícones da área de trabalho' no menu Exibir resolve em segundos."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 3</h2>
 <h3>Tema: Personalização do Desktop e Atalhos</h3>
-<p>Imagine chegar no seu escritório e poder escolher a cor das paredes, o quadro que fica de frente para você e onde cada ferramenta de trabalho deve ficar. No Windows, você pode fazer exatamente isso! Hoje vamos aprender a deixar o computador com a sua "cara" e a criar atalhos para que você não perca tempo procurando seus programas favoritos.</p>
+<p>Imagine chegar ao seu escritório e poder escolher a cor das paredes, o visual da tela e deixar suas ferramentas favoritas ao alcance de um clique. No Windows, você pode fazer exatamente isso! Hoje vamos aprender a deixar o PC com a sua cara e muito mais produtivo.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>🎨 Parte 1 – A Estética (Papel de Parede e Cores)</h3>
-<p>A Área de Trabalho (Desktop) é o seu ambiente principal. Trabalhar olhando para uma imagem que você gosta ou com cores confortáveis ajuda na produtividade.</p>
-<p><strong>1. Trocando o Papel de Parede (Tela de Fundo):</strong></p>
-<ol>
-    <li>Vá para a Área de Trabalho (feche ou minimize todas as janelas).</li>
-    <li>Clique com o Botão Direito do mouse em um espaço vazio.</li>
-    <li>Escolha <strong>Personalizar</strong>.</li>
-    <li>Na tela de fundo, você pode escolher uma "Imagem" (e clicar em Procurar para usar uma foto sua) ou uma "Cor Sólida" (ótimo para evitar distrações no escritório).</li>
-</ol>
-<p><strong>2. O Modo Escuro (Descansando os olhos):</strong> Se você passa 8 horas por dia na frente do PC, a tela muito branca pode cansar a visão.</p>
-<ul>
-    <li>Ainda na tela de Personalização, clique em <strong>Cores</strong> no menu lateral.</li>
-    <li>Mude a opção "Escolher a cor" de Claro para <strong>Escuro</strong>. As janelas e menus ficarão com um fundo preto ou cinza escuro, muito mais confortável para ler textos longos!</li>
-</ul>
+<h3>🎨 Parte 1 – A Estética (Papel de Parede e Modo Escuro)</h3>
+<p>Trabalhar em um ambiente confortável visualmente melhora o foco e reduz o cansaço dos olhos.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-daily-grid" style="margin-top: 14px;">
+    <div class="lesson-daily-card" style="flex-direction: column; gap: 8px;">
+        <strong style="font-size: 14.8px; color: #a5b4fc;"><i class="fa-solid fa-image"></i> Tópico 1 — Trocando o Papel de Parede</strong>
+        <ol style="padding-left: 18px; margin: 0; font-size: 13.2px; color: var(--text-secondary); line-height: 1.55;">
+            <li>Vá para a Área de Trabalho (minimize as janelas).</li>
+            <li>Clique com o <strong>Botão Direito</strong> em um espaço vazio.</li>
+            <li>Escolha <strong>Personalizar</strong>.</li>
+            <li>Em <em>Tela de fundo</em>, escolha uma <strong>Imagem</strong> (ou clique em <em>Procurar</em> para usar uma foto sua) ou uma <strong>Cor Sólida</strong> corporativa.</li>
+        </ol>
+    </div>
+    <div class="lesson-daily-card" style="flex-direction: column; gap: 8px;">
+        <strong style="font-size: 14.8px; color: #fbbf24;"><i class="fa-solid fa-moon"></i> Tópico 2 — Ativando o Modo Escuro</strong>
+        <p style="font-size: 13.2px; color: var(--text-secondary); line-height: 1.55;">Se você passa muitas horas na frente do PC, telas muito brancas cansam a visão:</p>
+        <ul style="padding-left: 18px; margin: 0; font-size: 13.2px; color: var(--text-secondary); line-height: 1.55;">
+            <li>Na mesma janela de <strong>Personalizar</strong>, clique em <strong>Cores</strong> no menu lateral.</li>
+            <li>Mude <em>"Escolher seu modo"</em> de Claro para <strong>Escuro</strong> — janelas e menus ficam em tons escuros muito mais confortáveis!</li>
+        </ul>
+    </div>
+</div>
+
+<div class="m2a3-sim-box" id="m2a3-theme-sim">
+    <div class="lesson-visual-title"><i class="fa-solid fa-sliders"></i> Mini Simulador de Personalização do Windows</div>
+    <p class="lesson-visual-lead">Teste em tempo real trocar o <strong>Papel de Parede</strong> e alternar entre <strong>Modo Claro</strong> e <strong>Modo Escuro</strong>:</p>
+
+    <div class="m2a3-theme-controls">
+        <div class="m2a3-wp-btns">
+            <button type="button" class="m2a3-wp-btn active" data-wp="paisagem"><i class="fa-solid fa-mountain-sun"></i> Paisagem</button>
+            <button type="button" class="m2a3-wp-btn" data-wp="gradiente"><i class="fa-solid fa-wand-magic-sparkles"></i> Gradiente Moderno</button>
+            <button type="button" class="m2a3-wp-btn" data-wp="solida"><i class="fa-solid fa-briefcase"></i> Cor Sólida Corporativa</button>
+        </div>
+
+        <label class="m2a3-switch-wrap" for="m2a3-dark-switch">
+            <span class="m2a3-switch-label" id="m2a3-mode-text"><i class="fa-solid fa-moon"></i> Modo Escuro</span>
+            <span class="m2a3-switch">
+                <input type="checkbox" id="m2a3-dark-switch" checked>
+                <span class="m2a3-slider"></span>
+            </span>
+        </label>
+    </div>
+
+    <div class="m2a3-mock-screen wp-paisagem is-dark" id="m2a3-mock-screen">
+        <div class="m2a3-mock-win">
+            <div class="m2a3-mock-win-top">
+                <span><i class="fa-solid fa-gear"></i> Configurações — Personalização</span>
+                <span class="m2a3-mock-dots">─ ▢ ✕</span>
+            </div>
+            <div class="m2a3-mock-win-body">
+                <strong>Pré-visualização do Tema</strong>
+                <p id="m2a3-theme-hint">Modo Escuro ativo: menos brilho branco, ideal para leitura prolongada e uso à noite.</p>
+            </div>
+        </div>
+        <div class="m2a3-mock-tb">
+            <i class="fa-brands fa-windows" style="color:#60a5fa;"></i>
+            <span class="m2a3-mock-tb-pill"><i class="fa-solid fa-gear"></i> Configurações</span>
+            <span style="margin-left:auto; font-size:11px; opacity:0.85;">19:45</span>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-3-personalizacao" data-clip-label="Parte 1 — Personalização de Papel de Parede e Modo Escuro"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🔗 Parte 2 – O Poder dos Atalhos (A Setinha Azul)</h3>
-<p>Se você usa muito um arquivo (como uma planilha de clientes) que está guardado lá no fundo da gaveta (numa subpasta), não precisa abrir 5 pastas diferentes todos os dias para chegar nele. Você cria um Atalho.</p>
-<ul>
-    <li><strong>O que é um Atalho?</strong> É como um "teletransporte". O arquivo original continua guardado no lugar certo e seguro, mas você cria um botão na Área de Trabalho que leva você direto para ele. Todo atalho tem um desenho de uma pequena setinha azul no canto do ícone.</li>
-    <li><strong>Como criar um atalho na Área de Trabalho:</strong>
-        <ol style="margin-top: 8px;">
-            <li>Encontre o arquivo, pasta ou programa original.</li>
-            <li>Clique sobre ele com o Botão Direito.</li>
-            <li>Vá em <strong>Enviar para</strong> e clique em <strong>Área de Trabalho (criar atalho)</strong>. Pronto!</li>
-        </ol>
-    </li>
-</ul>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid #ef4444; margin-top: 16px;">
-    <p style="margin-bottom: 0;"><strong>🚨 Regra de Ouro:</strong> Apagar um atalho (jogar na Lixeira) NÃO apaga o arquivo original. Você está apenas jogando fora o botão de acesso.</p>
+<p>Um <strong>Atalho</strong> funciona como um "teletransporte": o arquivo original continua seguro na sua pasta, mas você cria um botão na Área de Trabalho para abri-lo em 1 segundo. <strong>Todo atalho tem uma pequena setinha azul no canto do ícone.</strong></p>
+<p><strong>Como criar um atalho:</strong> Clique com o <strong>Botão Direito</strong> no arquivo ou pasta original → <strong>Enviar para</strong> → <strong>Área de Trabalho (criar atalho)</strong>.</p>
+
+<div class="m2-sim-box" id="m2a3-shortcut-sim">
+    <div class="lesson-visual-title"><i class="fa-solid fa-shield-halved"></i> Simulador Interativo: Atalho vs. Arquivo Original</div>
+    <p class="lesson-visual-lead">Teste apagar o atalho abaixo para perder de vez o medo de deletar um atalho sem querer:</p>
+
+    <div class="m2-sim-folders">
+        <div class="m2-folder-panel" id="m2a3-orig-panel">
+            <div class="m2-folder-head"><i class="fa-solid fa-folder-open" style="color: #34d399;"></i> Pasta Documentos (Arquivo Original)</div>
+            <div class="m2-folder-body" id="m2a3-orig-body" style="flex-direction: column;">
+                <div class="m2-file-chip" id="m2a3-orig-file">
+                    <i class="fa-solid fa-file-excel" style="color: #34d399;"></i>
+                    <strong>Planilha_Clientes.xlsx</strong>
+                </div>
+                <span class="m2a3-safe-badge" id="m2a3-safe-badge" style="display: none;"><i class="fa-solid fa-circle-check"></i> INTACTO E SEGURO!</span>
+            </div>
+        </div>
+
+        <div class="m2-sim-arrow"><i class="fa-solid fa-link"></i></div>
+
+        <div class="m2-folder-panel" id="m2a3-desk-panel">
+            <div class="m2-folder-head"><i class="fa-solid fa-desktop" style="color: #60a5fa;"></i> Área de Trabalho (Atalho)</div>
+            <div class="m2-folder-body" id="m2a3-desk-body">
+                <div class="m2-file-chip m2a3-shortcut-chip" id="m2a3-shortcut-file">
+                    <span class="m2a3-icon-badge-wrap">
+                        <i class="fa-solid fa-file-excel" style="color: #34d399; font-size: 18px;"></i>
+                        <span class="m2a3-blue-arrow" title="Setinha azul de Atalho">↗</span>
+                    </span>
+                    <strong>Planilha_Clientes — Atalho</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="m2-sim-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a3-btn-del-sc" style="border-color: #ef4444; color: #fca5a5;">
+            <i class="fa-solid fa-trash-can"></i> Apagar Atalho (Jogar na Lixeira)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a3-btn-reset-sc">
+            <i class="fa-solid fa-rotate-left"></i> Restaurar Simulação
+        </button>
+    </div>
+
+    <div class="m2-sim-feedback" id="m2a3-sc-feedback">
+        <i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Repare na <strong>setinha azul (↗)</strong> no canto do ícone à direita. Clique em <strong>Apagar Atalho</strong> para ver o que acontece com o arquivo original!
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="2-3-atalhos" data-clip-label="Parte 2 — Como Criar e Reconhecer Atalhos (Setinha Azul)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>📌 Parte 3 – Fixando na Barra de Tarefas</h3>
-<p>A Área de Trabalho é boa, mas se você estiver com o Word aberto em tela cheia, não conseguirá ver seus atalhos. A forma mais profissional de acessar seus programas favoritos é "fixá-los" na Barra de Tarefas (a barra inferior da tela).</p>
-<ol>
-    <li>Abra o Menu Iniciar e procure o programa que você mais usa (Ex: Calculadora ou Google Chrome).</li>
-    <li>Clique sobre ele com o Botão Direito.</li>
-    <li>Escolha <strong>Fixar na barra de tarefas</strong>.</li>
-    <li>O ícone ficará preso lá embaixo para sempre. Você pode até clicar nele e arrastar para os lados para organizar a ordem dos botões!</li>
-</ol>
+<p>Mesmo com o Word ou o navegador aberto em tela cheia, a <strong>Barra de Tarefas</strong> continua sempre visível lá embaixo. Para fixar um programa: abra o <strong>Menu Iniciar</strong> → clique com o <strong>Botão Direito</strong> no programa → escolha <strong>Fixar na barra de tarefas</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a3-pin-box" id="m2a3-pin-sim">
+    <div class="lesson-visual-title"><i class="fa-solid fa-thumbtack"></i> Demonstração Interativa: Fixar Programas na Barra</div>
+    <p class="lesson-visual-lead">Clique nos botões abaixo para fixar (ou desafixar) aplicativos na Barra de Tarefas simulada e veja a numeração deles:</p>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Meus ícones da Área de Trabalho sumiram todos de uma vez!</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Alguém ocultou os ícones (às vezes esbarrando no mouse). Clique com o botão direito em um espaço vazio da Área de Trabalho > Exibir > e marque a opção Mostrar ícones da área de trabalho.</p>
-        </li>
-        <li><strong>Coloquei uma foto minha de Papel de Parede, mas ela ficou embaçada e cortada.</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> A foto é muito pequena para o tamanho da sua tela. Na tela de Personalização (onde você escolheu a foto), procure a opção "Escolher um ajuste" e mude de "Preencher" para Ajustar ou Centralizar.</p>
-        </li>
-        <li><strong>A Barra de Tarefas foi parar no lado direito ou no topo da tela!</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Clique com o botão direito sobre a Barra de Tarefas e desmarque a opção "Bloquear a barra de tarefas". Agora, clique nela, segure o botão do mouse apertado e arraste-a de volta para baixo. Depois, bloqueie novamente.</p>
-        </li>
-    </ul>
+    <div class="m2-sim-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-pin-app="calc"><i class="fa-solid fa-plus"></i> Fixar Calculadora</button>
+        <button type="button" class="btn btn-primary btn-sm" data-pin-app="browser"><i class="fa-solid fa-plus"></i> Fixar Navegador</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-pin-app="notes"><i class="fa-solid fa-plus"></i> Fixar Bloco de Notas</button>
+    </div>
+
+    <div class="m2a3-live-taskbar" id="m2a3-live-taskbar">
+        <span class="m2a3-tb-start"><i class="fa-brands fa-windows"></i></span>
+        <div class="m2a3-tb-pins" id="m2a3-tb-pins">
+            <span class="m2a3-pinned-app" title="Win + 1"><small>1</small><i class="fa-solid fa-folder" style="color:#fbbf24;"></i> Explorador</span>
+        </div>
+        <span class="m2a3-tb-clock">19:50</span>
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Altere o Papel de Parede do seu computador para uma imagem diferente da atual e mude o esquema de Cores para o "Modo Escuro".</li>
-        <li>Crie uma pasta chamada "Projetos" nos seus Meus Documentos. Em seguida, crie um Atalho dessa pasta na sua Área de Trabalho.</li>
-        <li>Encontre o programa Bloco de Notas no Menu Iniciar e fixe-o na sua Barra de Tarefas.</li>
-        <li>Feche todos os programas e exclua o atalho que você criou na Área de Trabalho (jogando-o na lixeira). Verifique se a pasta original "Projetos" sumiu dos Meus Documentos (Spoiler: não sumiu!).</li>
-    </ol>
+<div class="m2-bonus-box" id="m2a3-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a3-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade</strong> <small>(Truques de Desktop — clique para revelar)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>D</kbd></div>
+                <strong>Mostrar Área de Trabalho na Hora</strong>
+                <span>Minimiza TODAS as janelas abertas de uma vez só para você ver o Desktop. Aperte de novo e todas voltam!</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd></div>
+                <strong>Abrir Programas Fixados Sem Mouse</strong>
+                <span>Abre instantaneamente o 1º, 2º ou 3º programa fixado na Barra de Tarefas lá embaixo (conforme a ordem dos ícones!).</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Ctrl</kbd> + <code>Rodinha do Mouse</code></div>
+                <strong>Redimensionar Ícones do Desktop</strong>
+                <span>Na Área de Trabalho, segure <code>Ctrl</code> e gire a rodinha (Scroll) do mouse para aumentar ou diminuir o tamanho dos ícones na hora.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge mobile">🌙 Conforto Visual</span></div>
+                <strong>Ative a "Luz Noturna" do Windows</strong>
+                <span>Em <em>Configurações → Sistema → Tela → Luz Noturna</em>, o Windows aplica um filtro suave que reduz a luz azul e descansa os olhos à noite.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-3-barra-tarefas" data-clip-label="Parte 3 — Fixando Programas e Truques de Produtividade"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar o passo a passo e marque cada verificação feita:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-eye-slash" style="color: #f87171;"></i> Meus ícones da Área de Trabalho sumiram todos de uma vez!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Calma: seus arquivos não foram apagados — os ícones apenas foram ocultados acidentalmente.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique com o botão direito em um espaço vazio da Área de Trabalho → <strong>Exibir</strong> → marque <strong>Mostrar ícones da área de trabalho</strong>.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-image" style="color: #fbbf24;"></i> Coloquei uma foto de Papel de Parede, mas ficou embaçada ou cortada</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Isso ocorre quando a foto tem resolução menor que o monitor. Abra <strong>Personalizar → Tela de fundo</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Em <em>"Escolher um ajuste para a imagem"</em>, teste trocar de <strong>Preencher</strong> para <strong>Ajustar</strong> ou <strong>Centralizar</strong>.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-arrows-up-down-left-right" style="color: #60a5fa;"></i> A Barra de Tarefas foi parar na lateral ou no topo da tela!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique com o botão direito em um espaço vazio da Barra de Tarefas e desmarque <strong>Bloquear a barra de tarefas</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique na barra, segure o botão esquerdo apertado e arraste-a de volta para a parte inferior da tela.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique com o botão direito novamente e marque <strong>Bloquear a barra de tarefas</strong> para ela não sair do lugar.</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-wand-magic-sparkles" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/4</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Altere o <strong>Papel de Parede</strong> do seu computador e teste ativar o <strong>Modo Escuro</strong> em Personalização → Cores.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Crie uma pasta chamada <strong>"Projetos"</strong> dentro de <em>Documentos</em> e crie um <strong>Atalho</strong> dela na Área de Trabalho.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Encontre o <strong>Bloco de Notas</strong> no Menu Iniciar e fixe-o na sua <strong>Barra de Tarefas</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>4. Exclua o atalho da Área de Trabalho e confira que a pasta original <em>Projetos</em> continua intacta em Documentos — depois responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-4",
                     title: "Aula 04: Armazenamento Móvel (Uso Seguro de Pen Drives)",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/XOZEj7YUVTg",
+                    quiz: [
+                        {
+                            question: "Qual é a principal diferença entre um Pen Drive e um HD Externo?",
+                            options: [
+                                "O Pen Drive é compacto (memória Flash) ideal para documentos do dia a dia; o HD Externo é maior e tem altíssima capacidade para backups completos",
+                                "O Pen Drive só funciona sem energia elétrica e o HD Externo só salva arquivos de música",
+                                "O HD Externo não usa cabo USB e cabe dentro de uma carteira de bolso",
+                                "Não existe diferença: ambos têm sempre exatamente o mesmo tamanho e capacidade"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "Pen Drives são ultraportáteis para o dia a dia (textos, PDFs, fotos); já HDs Externos armazenam grandes volumes e backups inteiros."
+                        },
+                        {
+                            question: "Você arrastou um Atalho (com setinha azul) da Área de Trabalho para o Pen Drive e foi imprimir na gráfica. O que vai acontecer?",
+                            options: [
+                                "O documento abrirá ainda mais rápido no computador da gráfica",
+                                "O arquivo NÃO vai abrir, pois você copiou apenas o caminho/atalho e o documento original ficou no seu PC em casa",
+                                "A impressora puxa o arquivo automaticamente pela internet",
+                                "O Windows converte o atalho em PDF sozinho"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Nunca copie atalhos para o Pen Drive! Copie sempre o arquivo original (sem setinha azul) para que ele abra em qualquer computador."
+                        },
+                        {
+                            question: "Ao conectar o Pen Drive, apareceu o aviso: 'É necessário formatar o disco antes de usá-lo'. O que significa 'Formatar'?",
+                            options: [
+                                "Deixar o texto do currículo mais bonito e alinhado",
+                                "Aumentar a velocidade da porta USB do computador",
+                                "APAGAR TUDO o que está salvo dentro do Pen Drive — por isso nunca clique em Formatar se houver arquivos importantes!",
+                                "Ejetar o Pen Drive com segurança"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Formatar limpa completamente o disco. Se esse aviso surgir, clique em Cancelar e teste outra porta USB ou outro computador antes de qualquer coisa."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 4</h2>
 <h3>Tema: Armazenamento Móvel (Uso Seguro de Pen Drives e HDs Externos)</h3>
-<p>Até agora, aprendemos a organizar os arquivos dentro do nosso próprio computador. Mas e quando precisamos levar um documento importante para a gráfica, entregar um currículo em outro local ou simplesmente fazer um backup (cópia de segurança) das nossas fotos? Para isso, usamos o <strong>Armazenamento Móvel</strong>.</p>
+<p>Até agora, aprendemos a organizar arquivos dentro do nosso computador. Mas e quando precisamos levar um currículo para a gráfica, entregar uma apresentação ou fazer backup (cópia de segurança) das fotos? Para isso usamos o <strong>Armazenamento Móvel</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>💾 Parte 1 – O que são Pen Drives e HDs Externos?</h3>
-<p>Ambos servem para a mesma coisa: guardar arquivos fora do computador. A diferença está no tamanho físico e na capacidade.</p>
-<ul>
-    <li><strong>Pen Drive:</strong> É pequeno, leve e cabe no bolso. Usa memória "Flash" (como a do celular). É ideal para transportar arquivos do dia a dia, como textos, planilhas e algumas fotos.</li>
-    <li><strong>HD Externo:</strong> É literalmente um disco rígido (como o que existe dentro do computador) colocado em uma caixinha com um cabo USB. Ele é maior e tem uma capacidade gigantesca. É ideal para fazer o backup de todo o seu computador ou guardar milhares de vídeos pesados.</li>
-</ul>
+<h3>💾 Parte 1 – Pen Drive vs. HD Externo</h3>
+<p>Os dois guardam arquivos fora do computador e conectam via USB — compare o perfil ideal de cada um:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="p4-os-grid">
+    <div class="p4-os-card win">
+        <div class="p4-os-top">
+            <span class="p4-os-svg win"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="6" rx="1"/><path d="M5 8h14v10a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V8z"/><line x1="10" y1="5" x2="10" y2="5.01"/><line x1="14" y1="5" x2="14" y2="5.01"/></svg></span>
+            <span class="p4-os-badge win">Portátil / Dia a Dia</span>
+        </div>
+        <h4>Pen Drive (Memória Flash)</h4>
+        <p>Pequeno, leve e cabe no bolso ou chaveiro. Usa memória Flash (semelhante à do celular). Perfeito para levar <strong>currículos, PDFs, planilhas e fotos do dia a dia</strong>.</p>
+    </div>
 
-<h3>🔌 Parte 2 – Como Conectar e Encontrar o Pen Drive</h3>
-<p>Quando você espeta um Pen Drive ou HD Externo na porta USB do computador, o Windows reconhece o aparelho automaticamente.</p>
-<p><strong>Como acessar o que tem lá dentro:</strong></p>
-<ol>
-    <li>Conecte o aparelho na porta USB.</li>
-    <li>Abra o <strong>Explorador de Arquivos</strong> (a pastinha amarela que fica na Barra de Tarefas).</li>
-    <li>No menu lateral esquerdo, clique em <strong>Este Computador</strong>.</li>
-    <li>Procure na tela principal a seção "Unidades e Dispositivos". O seu Disco Local (C:) é o computador. O seu Pen Drive aparecerá ao lado dele, geralmente com o nome da marca (Ex: Kingston, SanDisk) e uma letra nova, como (E:) ou (F:).</li>
-    <li>Dê um clique duplo para entrar nele, como se fosse uma pasta normal!</li>
-</ol>
-
-<hr style="border-color: var(--border-color); margin: 32px 0;">
-
-<h3>🚚 Parte 3 – Copiando Arquivos (O Perigo dos Atalhos)</h3>
-<p>Para colocar um arquivo dentro do Pen Drive, usamos as regras que aprendemos na Aula 1 (Copiar e Colar).</p>
-<p>Você pode selecionar os arquivos no seu computador, apertar <kbd>Ctrl</kbd> + <kbd>C</kbd>, abrir a janela do Pen Drive e apertar <kbd>Ctrl</kbd> + <kbd>V</kbd>. Ou pode usar a função rápida:</p>
-<ul>
-    <li><strong>Enviar para:</strong> Clique com o botão direito no arquivo > vá em <strong>Enviar para</strong> > clique no nome do seu Pen Drive.</li>
-</ul>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid #ef4444; margin-top: 16px;">
-    <p style="margin-bottom: 0;"><strong>🚨 O Erro Mais Comum do Iniciante (Cuidado com o Atalho!):</strong> Nunca arraste um arquivo para o Pen Drive segurando o atalho da Área de Trabalho (aqueles ícones com uma setinha azul no canto). Se você fizer isso, estará copiando apenas o "caminho" e não o arquivo real. Quando você chegar em outro computador, o arquivo não vai abrir. Copie sempre o documento original!</p>
+    <div class="p4-os-card linux">
+        <div class="p4-os-top">
+            <span class="p4-os-svg linux"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="2" y1="14" x2="22" y2="14"/><circle cx="7" cy="17" r="1" fill="currentColor"/><circle cx="11" cy="17" r="1" fill="currentColor"/></svg></span>
+            <span class="p4-os-badge linux">Alta Capacidade / Backup Completo</span>
+        </div>
+        <h4>HD Externo (Unidade Portátil)</h4>
+        <p>É um disco de armazenamento em uma caixinha com cabo USB e <strong>capacidade gigantesca</strong> (500 GB, 1 TB ou mais). Ideal para fazer <strong>backup completo do PC</strong> e guardar milhares de vídeos.</p>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="2-4-pendrive-hd" data-clip-label="Parte 1 — Diferença entre Pen Drive e HD Externo"></div>
 
-<h3>🛑 Parte 4 – Remoção Segura (Como não perder tudo)</h3>
-<p>Este é o ponto mais importante da aula! NUNCA puxe o Pen Drive ou HD Externo do computador enquanto ele estiver em uso. O Windows pode estar gravando dados invisíveis nele. Se você puxar de uma vez, pode "queimar" o dispositivo ou corromper (estragar) os arquivos.</p>
-<p><strong>O Jeito Certo de Tirar o Pen Drive (Ejetar):</strong></p>
-<ol>
-    <li>Feche todos os arquivos ou fotos que você abriu diretamente do Pen Drive.</li>
-    <li>Vá até a <strong>Área de Notificação</strong> (no canto inferior direito, perto do relógio).</li>
-    <li>Procure o ícone de um Pen Drive pequenininho (se não estiver vendo, clique na setinha apontada para cima para mostrar os ícones ocultos).</li>
-    <li>Clique nesse ícone e escolha <strong>"Ejetar [Nome do Pen Drive]"</strong>.</li>
-    <li>Aguarde a mensagem na tela: <em>"O hardware pode ser removido com segurança"</em>. Agora sim, você pode puxar o cabo!</li>
-</ol>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<h3>🔌 Parte 2 – Como Conectar e Encontrar no "Este Computador"</h3>
+<p>Ao espetar o Pen Drive na porta USB, abra o <strong>Explorador de Arquivos → Este Computador</strong>. O computador é o <strong>Disco Local (C:)</strong> e o Pen Drive aparece automaticamente ao lado com uma nova letra (como <strong>E:</strong> ou <strong>F:</strong>).</p>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Coloquei o Pen Drive e apareceu uma mensagem: "É necessário formatar o disco antes de usá-lo". O que eu faço?</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> NÃO CLIQUE EM FORMATAR! Formatar significa APAGAR TUDO. Essa mensagem aparece quando o Pen Drive foi retirado incorretamente no passado e corrompeu. Tente ejetar, trocar de porta USB ou testar em outro computador.</p>
-        </li>
-        <li><strong>Tento ejetar o Pen Drive, mas o Windows diz: "O dispositivo está em uso".</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Você esqueceu alguma janela, arquivo de texto ou foto aberta que pertence ao Pen Drive. Feche tudo. Se ainda assim não der, desligue o computador completamente e só então retire o Pen Drive.</p>
-        </li>
-    </ul>
+<div class="m2a4-thispc-box" id="m2a4-thispc-sim">
+    <div class="m2a4-thispc-top">
+        <div>
+            <strong><i class="fa-solid fa-computer" style="color: #60a5fa;"></i> Este Computador — Unidades e Dispositivos</strong>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="m2a4-btn-plug">
+            <i class="fa-brands fa-usb"></i> 🔌 Simular Conexão do Pen Drive
+        </button>
+    </div>
+
+    <div class="m2a4-drives-grid" id="m2a4-drives-grid">
+        <div class="m2a4-drive-card">
+            <div class="m2a4-drive-icon pc"><i class="fa-solid fa-hard-drive"></i></div>
+            <div class="m2a4-drive-info">
+                <strong>Disco Local (C:)</strong>
+                <div class="m2a4-drive-bar"><div class="m2a4-drive-fill" style="width: 52%;"></div></div>
+                <small>114 GB livres de 237 GB (Seu Computador)</small>
+            </div>
+        </div>
+
+        <div class="m2a4-drive-card usb" id="m2a4-usb-drive" style="display: none;">
+            <div class="m2a4-drive-icon usb"><i class="fa-brands fa-usb"></i></div>
+            <div class="m2a4-drive-info">
+                <strong>Pen Drive SanDisk (E:)</strong>
+                <div class="m2a4-drive-bar"><div class="m2a4-drive-fill usb" style="width: 18%;"></div></div>
+                <small>26,2 GB livres de 32 GB • Nova letra atribuída!</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="m2-sim-feedback" id="m2a4-plug-feedback">
+        <i class="fa-solid fa-circle-info" style="color: #60a5fa;"></i> Por enquanto aparece apenas o disco interno do PC (<code>C:</code>). Clique em <strong>Simular Conexão do Pen Drive</strong> acima!
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Conecte um Pen Drive na porta USB.</li>
-        <li>Abra o "Este Computador" e descubra qual Letra (ex: E: ou F:) o Windows deu para ele.</li>
-        <li>Crie um arquivo de Bloco de Notas na sua Área de Trabalho com o nome "Teste de Backup".</li>
-        <li>Copie esse arquivo e Cole dentro do seu Pen Drive.</li>
-        <li>Feche a janela e faça o processo de Remoção Segura (Ejetar) antes de desconectar fisicamente.</li>
-    </ol>
+<div class="lesson-clip-slot" data-clip-slot="2-4-conectar-usb" data-clip-label="Parte 2 — Localizando o Pen Drive em Este Computador"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🚚 Parte 3 – Copiando Arquivos e o Perigo dos Atalhos</h3>
+<p>Para enviar arquivos ao Pen Drive, use <strong>Copiar e Colar</strong> (<kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd>) ou clique com o botão direito no arquivo → <strong>Enviar para → Nome do Pen Drive</strong>. Mas cuidado com o erro nº 1 dos iniciantes:</p>
+
+<div class="m2-sim-box" id="m2a4-grafica-sim">
+    <div class="lesson-visual-title"><i class="fa-solid fa-print"></i> Simulador: Teste na Gráfica — Arquivo Original vs. Atalho</div>
+    <p class="lesson-visual-lead">Imagine que você vai imprimir seu currículo na gráfica. Escolha qual item você colocou no Pen Drive e veja o resultado no PC da gráfica:</p>
+
+    <div class="m2-sim-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-grafica-test="atalho" style="border-color: #ef4444; color: #fca5a5;">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Levar o Atalho (com setinha azul ↗)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" data-grafica-test="original" style="background: #10b981;">
+            <i class="fa-solid fa-file-pdf"></i> Levar o Arquivo Original (Curriculo.pdf)
+        </button>
+    </div>
+
+    <div class="m2a4-grafica-screen" id="m2a4-grafica-screen">
+        <i class="fa-solid fa-desktop" style="color: #94a3b8;"></i>
+        <span>Escolha uma das opções acima para testar abrir o Pen Drive no computador da gráfica!</span>
+    </div>
+</div>
+
+<div class="m2-bonus-box" id="m2a4-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a4-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade e Segurança</strong> <small>(Nuvem, PCs Públicos e Ejeção Rápida)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge win">☁️ Nuvem</span></div>
+                <strong>Backup na Nuvem (Google Drive / OneDrive)</strong>
+                <span>Além do Pen Drive, salve cópias importantes na nuvem! Se o Pen Drive quebrar, queimar ou sumir, seus documentos continuam salvos e acessíveis até pelo celular.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge mobile">🛡️ Proteção</span></div>
+                <strong>Cuidado em Gráficas e PCs Públicos</strong>
+                <span>Computadores de uso público costumam ter vírus de Pen Drive. Evite clicar em arquivos desconhecidos lá e mantenha o antivírus do seu PC sempre ativo ao voltar para casa.</span>
+            </div>
+            <div class="m2-shortcut-card" style="grid-column: 1 / -1;">
+                <div class="m2-kbd-combo"><span class="p4-os-badge linux">⚡ Atalho Rápido</span></div>
+                <strong>Outro Jeito Fácil de Ejetar</strong>
+                <span>Não achou o ícone perto do relógio? Abra <strong>Este Computador</strong>, clique com o <strong>Botão Direito</strong> direto em cima do ícone do seu Pen Drive e escolha <strong>Ejetar</strong>!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-4-grafica-atalho" data-clip-label="Parte 3 — Erro do Atalho no Pen Drive e Dicas de Segurança"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🛑 Parte 4 – Simulador da Bandeja do Windows (Ejetar com Segurança)</h3>
+<p><strong>NUNCA puxe o Pen Drive da porta USB sem ejetar!</strong> Pratique o passo a passo real no canto direito da Barra de Tarefas simulada abaixo:</p>
+
+<div class="m2a4-eject-box" id="m2a4-eject-sim">
+    <div class="m2a4-eject-stage">
+        <div class="m2a4-eject-toast" id="m2a4-eject-toast" style="display: none;">
+            <i class="fa-solid fa-circle-check"></i>
+            <div>
+                <strong>✅ O hardware pode ser removido com segurança</strong>
+                <span>O dispositivo <em>Pen Drive SanDisk (E:)</em> já pode ser desconectado da porta USB com segurança.</span>
+            </div>
+        </div>
+
+        <div class="m2a4-usb-menu" id="m2a4-usb-menu" style="display: none;">
+            <div class="m2a4-usb-menu-title">Remover Hardware e Ejetar Mídia com Segurança</div>
+            <button type="button" class="m2a4-eject-action" id="m2a4-btn-do-eject">
+                <i class="fa-solid fa-eject"></i> Ejetar Pen Drive SanDisk (E:)
+            </button>
+        </div>
+
+        <div class="m2a4-hidden-tray" id="m2a4-hidden-tray" style="display: none;">
+            <span class="m2a4-tray-dummy"><i class="fa-solid fa-shield-halved" style="color:#60a5fa;"></i></span>
+            <button type="button" class="m2a4-usb-icon-btn pulse" id="m2a4-usb-tray-btn" title="Clique para Ejetar USB">
+                <i class="fa-brands fa-usb"></i>
+            </button>
+        </div>
+
+        <div class="m2a4-eject-guide" id="m2a4-eject-guide">
+            👉 <strong>Passo 1:</strong> Clique na setinha para cima <strong>(⌃)</strong> perto do relógio na barra abaixo para revelar o ícone de USB!
+        </div>
+    </div>
+
+    <div class="m2a4-mini-taskbar">
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a4-btn-replug" style="display: none; padding: 4px 10px; font-size: 11.5px;">
+            <i class="fa-solid fa-rotate-left"></i> Reconectar Pen Drive
+        </button>
+        <div class="m2a4-tray-right">
+            <button type="button" class="m2a4-chevron-btn pulse" id="m2a4-tray-toggle" title="Mostrar ícones ocultos">
+                <i class="fa-solid fa-chevron-up"></i>
+            </button>
+            <i class="fa-solid fa-wifi" style="color:#cbd5e1; font-size:12px;"></i>
+            <i class="fa-solid fa-volume-high" style="color:#cbd5e1; font-size:12px;"></i>
+            <span class="m2a4-clock">20:15</span>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-4-remocao-segura" data-clip-label="Parte 4 — Como Ejetar o Pen Drive com Segurança"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para abrir a solução e marque cada passo realizado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item p4-acc-danger open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Apareceu: "É necessário formatar o disco antes de usá-lo"</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <div class="p3-alert-danger" style="margin-bottom: 6px;">
+                    <i class="fa-solid fa-hand"></i>
+                    <div>
+                        <strong>NUNCA CLIQUE EM "FORMATAR" SE TIVER ARQUIVOS IMPORTANTES!</strong>
+                        <p>Formatar significa <strong>APAGAR TUDO</strong> o que existe dentro do Pen Drive. Esse aviso geralmente surge quando ele foi puxado sem ejetar no passado.</p>
+                    </div>
+                </div>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique imediatamente em <strong>Cancelar</strong> (ou feche o aviso no X).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Tente conectar o Pen Drive em <strong>outra porta USB</strong> (de preferência atrás do gabinete).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Teste em outro computador para recuperar os arquivos antes de pensar em formatar.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-lock" style="color: #fbbf24;"></i> Tento ejetar, mas o Windows diz: "O dispositivo está em uso"</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Feche todos os arquivos (Word, PDF, fotos) e janelas do Explorador que estejam mostrando o Pen Drive e tente ejetar de novo.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se continuar travado, desligue o computador completamente pelo Menu Iniciar e só então retire o Pen Drive.</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-brands fa-usb" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/5</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Conecte um Pen Drive na porta USB do computador.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Abra o <strong>Este Computador</strong> e descubra qual Letra (ex.: <code>E:</code> ou <code>F:</code>) o Windows deu para ele.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Crie um arquivo de Bloco de Notas na Área de Trabalho chamado <strong>"Teste de Backup"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>4. Copie esse arquivo original e Cole dentro do seu Pen Drive.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>5. Feche a janela, faça a <strong>Remoção Segura (Ejetar)</strong> antes de desconectar — e responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-5",
                     title: "Aula 05: Tipos de Arquivos e Extensões (PDF, JPG, DOCX)",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/o1FiPSv60aY",
+                    quiz: [
+                        {
+                            question: "Por que a Regra de Ouro recomenda enviar currículos e contratos sempre no formato .PDF?",
+                            options: [
+                                "Porque o PDF muda automaticamente as cores e o texto do documento",
+                                "Porque o PDF 'congela' a formatação e abre exatamente igual em qualquer computador ou celular",
+                                "Porque arquivos .docx não funcionam em nenhum computador com Windows",
+                                "Porque o PDF transforma textos em música .mp3"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O PDF preserva fontes, margens e layout idênticos em qualquer PC ou celular, evitando que seu currículo chegue bagunçado no RH."
+                        },
+                        {
+                            question: "Qual é a principal diferença visual entre uma imagem .JPG e uma imagem .PNG?",
+                            options: [
+                                "O .PNG suporta fundo transparente (muito usado em logotipos e selos), enquanto o .JPG usa fundo sólido (como fotos comuns)",
+                                "O .JPG serve apenas para áudios e o .PNG serve apenas para vídeos",
+                                "O .PNG só abre em celulares e o .JPG só abre em impressoras",
+                                "Não existe diferença alguma entre os dois formatos"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "O formato .PNG preserva alta nitidez e aceita fundo transparente (essencial para logotipos), já o .JPG é o padrão leve das fotos do dia a dia."
+                        },
+                        {
+                            question: "Você recebeu um e-mail com o título 'Veja as fotos da festa' e o anexo 'Fotos_da_Festa.exe'. O que isso indica?",
+                            options: [
+                                "É uma foto em altíssima resolução pronta para abrir",
+                                "É um documento PDF congelado para impressão",
+                                "É extremamente suspeito (provável vírus!), pois fotos terminam em .jpg/.png e .exe é um programa executável",
+                                "É um arquivo de música MP3 renomeado"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "Uma foto nunca termina em .exe! Arquivos .exe executam/instalam programas e são o principal disfarce usado para instalar vírus."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 5</h2>
 <h3>Tema: Tipos de Arquivos e Extensões (PDF, JPG, DOCX)</h3>
-<p>Você já percebeu que alguns arquivos têm o desenho do Word, outros parecem uma foto e outros abrem direto no navegador de internet? Como o Windows sabe qual programa usar para abrir cada coisa? Ele descobre isso lendo o "sobrenome" do arquivo, que na informática nós chamamos de <strong>Extensão</strong>.</p>
+<p>Como o Windows sabe se deve abrir um arquivo no Word, no visualizador de fotos ou no player de vídeo? Ele descobre lendo o <strong>"sobrenome"</strong> do arquivo, que na informática chamamos de <strong>Extensão</strong>.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>🏷️ Parte 1 – O "Nome e o Sobrenome" do Arquivo</h3>
-<p>Todo arquivo salvo no computador tem um nome (que você escolhe) e uma extensão (que o programa coloca automaticamente, separada por um ponto).</p>
-<ul>
-    <li><strong>Exemplo:</strong> <code>Curriculo.docx</code>
-        <ul style="margin-top: 8px;">
-            <li><strong>Nome:</strong> Curriculo (Você digitou).</li>
-            <li><strong>Extensão:</strong> .docx (O Windows sabe que isso é um documento de texto).</li>
-        </ul>
-    </li>
-</ul>
-<p>Se o arquivo não tiver esse "sobrenome", o Windows fica confuso, mostra um ícone de uma folha em branco e pergunta: <em>"Como você deseja abrir este arquivo?"</em></p>
+<h3>🏷️ Parte 1 – Anatomia Interativa do Arquivo (Nome e Sobrenome)</h3>
+<p>Todo arquivo tem um nome (que você escolhe) e uma extensão (separada por um ponto). <strong>Clique em cada parte</strong> abaixo e depois faça o teste de apagar a extensão!</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a5-anatomy-box" id="m2a5-anatomy-sim">
+    <div class="m2a5-file-preview">
+        <div class="m2a5-file-icon-big word" id="m2a5-big-icon">
+            <i class="fa-solid fa-file-word"></i>
+        </div>
+        <div class="m2a5-name-parts" id="m2a5-name-parts">
+            <button type="button" class="m2a5-part-btn name active" data-anat-part="nome">Curriculo</button>
+            <button type="button" class="m2a5-part-btn dot" data-anat-part="ponto" id="m2a5-dot-btn">.</button>
+            <button type="button" class="m2a5-part-btn ext" data-anat-part="ext" id="m2a5-ext-btn">docx</button>
+        </div>
+    </div>
 
-<h3>🗂️ Parte 2 – Os Principais Tipos de Arquivos do Dia a Dia</h3>
-<p>No ambiente de escritório, você vai lidar basicamente com quatro grandes famílias de arquivos. Conhecer a extensão deles é fundamental:</p>
-<p><strong>1. Arquivos de Texto e Documentos:</strong></p>
-<ul>
-    <li><code>.docx</code> : É o padrão do Microsoft Word. Usado para textos, relatórios e currículos editáveis.</li>
-    <li><code>.txt</code> : É o texto puro, criado pelo Bloco de Notas. Não aceita cores nem imagens, só letras.</li>
-    <li><code>.xlsx</code> : É o formato do Microsoft Excel. Usado para planilhas financeiras e tabelas.</li>
-</ul>
-<p><strong>2. O Rei dos Documentos: O formato .PDF</strong></p>
-<ul>
-    <li><code>.pdf</code> (Portable Document Format): É o formato universal. A grande mágica do PDF é que ele "congela" o documento. Se você fizer um currículo no Word e enviar para uma empresa em formato .docx, a formatação pode bagunçar no computador deles. Se você salvar como .pdf, o currículo abrirá perfeitamente em qualquer PC ou celular do mundo, sem sair do lugar.</li>
-</ul>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid var(--accent-color); margin-top: 16px; margin-bottom: 16px;">
-    <p style="margin-bottom: 0;"><strong>💡 Regra de ouro:</strong> Currículos e contratos sempre se enviam em PDF!</p>
-</div>
-<p><strong>3. Arquivos de Imagem (Fotos e Gráficos):</strong></p>
-<ul>
-    <li><code>.jpg</code> ou <code>.jpeg</code> : É o formato de foto mais famoso do mundo. Quase todas as fotos do seu celular e da internet estão nesse formato.</li>
-    <li><code>.png</code> : É uma imagem com mais qualidade e que suporta "fundo transparente" (muito usado em logotipos de empresas).</li>
-</ul>
-<p><strong>4. Arquivos de Áudio e Vídeo:</strong></p>
-<ul>
-    <li><code>.mp3</code> : Formato padrão de música e áudio.</li>
-    <li><code>.mp4</code> : Formato padrão de vídeo. É o que usamos no YouTube e nas câmeras dos celulares.</li>
-</ul>
+    <div class="m2a5-anat-explain" id="m2a5-anat-explain">
+        <strong style="color:#93c5fd;">📝 "Curriculo" — O Nome (escolhido por você)</strong>
+        <span>Você pode mudar o nome para o que quiser (ex.: <em>Curriculo_2026</em>), sem estragar o arquivo.</span>
+    </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+    <div class="m2a5-win-popup" id="m2a5-win-popup" style="display: none;">
+        <div class="m2a5-win-popup-head"><i class="fa-brands fa-windows" style="color:#60a5fa;"></i> Windows — Arquivo sem Extensão</div>
+        <div class="m2a5-win-popup-body">
+            <strong>❓ "Como você deseja abrir este arquivo?"</strong>
+            <p>Como o <code>.docx</code> foi apagado, o Windows perdeu o "sobrenome" do arquivo, trocou o ícone azul do Word por uma <strong>folha branca com interrogação</strong> e não sabe mais qual programa usar!</p>
+        </div>
+    </div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid #ef4444; margin-bottom: 24px;">
-    <h3 style="margin-top: 0; color: #ef4444;">⚠️ Parte 3 – Extensões Perigosas (Cuidado com os Vírus!)</h3>
-    <p>Como o Windows obedece às extensões, pessoas mal-intencionadas criam arquivos perigosos.</p>
-    <ul>
-        <li><code>.exe</code> (Executável): É o formato usado para instalar programas. <strong>Atenção:</strong> Se você receber um e-mail dizendo "Veja suas fotos da festa" e o arquivo terminar em <em>foto.exe</em>, não clique! Uma foto nunca será .exe. Isso é um vírus tentando ser instalado no seu computador.</li>
-    </ul>
+    <div class="m2-sim-actions" style="margin-top: 14px; margin-bottom: 0;">
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a5-btn-erase-ext" style="border-color: #f59e0b; color: #fde68a;">
+            <i class="fa-solid fa-flask"></i> 🧪 Testar: Apagar a Extensão (.docx)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="m2a5-btn-restore-ext" style="display: none;">
+            <i class="fa-solid fa-rotate-left"></i> Restaurar Extensão (.docx)
+        </button>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="2-5-anatomia" data-clip-label="Parte 1 — Anatomia do Arquivo e Extensões"></div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Fui renomear um arquivo, apaguei o finalzinho dele sem querer e agora o ícone ficou branco e não abre!</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Você apagou a extensão! Basta clicar com o botão direito, escolher Renomear e digitar o ponto e a extensão correta no final novamente (ex: adicionar o .jpg se for uma foto). O ícone voltará ao normal.</p>
-        </li>
-        <li><strong>Baixei um documento e ele não abre de jeito nenhum. Meu Windows está quebrado?</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Provavelmente não. Se você baixou um arquivo .pdf mas não tem nenhum leitor de PDF (ou um navegador de internet atualizado) instalado, o Windows não saberá como ler a informação. Você precisa instalar o programa certo para aquele "sobrenome".</p>
-        </li>
-    </ul>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🗂️ Parte 2 – As 4 Grandes Famílias de Arquivos</h3>
+<p>Navegue pelas 4 abas abaixo para dominar todas as extensões usadas no dia a dia de estudo e escritório:</p>
+
+<div class="hw-tabs-box" id="m2a5-ext-tabs">
+    <div class="m2a5-tabs-nav" role="tablist">
+        <button type="button" class="hw-tab-btn active" data-ext-tab="docs"><i class="fa-solid fa-file-word"></i><span>Texto &amp; Planilhas</span></button>
+        <button type="button" class="hw-tab-btn" data-ext-tab="pdf"><i class="fa-solid fa-crown" style="color:#fbbf24;"></i><span>O Rei: .PDF</span></button>
+        <button type="button" class="hw-tab-btn" data-ext-tab="img"><i class="fa-solid fa-image"></i><span>Imagens</span></button>
+        <button type="button" class="hw-tab-btn" data-ext-tab="media"><i class="fa-solid fa-film"></i><span>Áudio &amp; Vídeo</span></button>
+    </div>
+
+    <div class="hw-tab-panel active" data-ext-panel="docs">
+        <div class="m2a5-ext-grid">
+            <div class="m2a5-ext-card">
+                <span class="m2a5-ext-badge blue">.DOCX</span>
+                <strong>Microsoft Word</strong>
+                <p>Padrão mundial para textos, relatórios e currículos <strong>editáveis</strong>.</p>
+            </div>
+            <div class="m2a5-ext-card">
+                <span class="m2a5-ext-badge slate">.TXT</span>
+                <strong>Bloco de Notas</strong>
+                <p>Texto puro e superleve. Não aceita cores nem imagens — só letras e números.</p>
+            </div>
+            <div class="m2a5-ext-card">
+                <span class="m2a5-ext-badge green">.XLSX</span>
+                <strong>Microsoft Excel</strong>
+                <p>Formato padrão de planilhas financeiras, tabelas de estoque e fórmulas.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hw-tab-panel" data-ext-panel="pdf">
+        <div class="m2a5-pdf-hero">
+            <div class="m2a5-pdf-top">
+                <span class="m2a5-ext-badge red">.PDF</span>
+                <span class="p4-os-badge mobile">👑 O Rei dos Documentos</span>
+            </div>
+            <h4>Portable Document Format (Formato Universal)</h4>
+            <p>A grande mágica do <strong>.PDF</strong> é que ele <strong>"congela" o documento</strong>. Se você enviar um currículo em <code>.docx</code>, a formatação pode bagunçar no PC da empresa. Em <strong>.PDF</strong>, ele abre perfeito em qualquer computador ou celular do mundo!</p>
+            <div class="hw-xray-tip" style="margin-top: 10px;">💡 <strong>Regra de Ouro:</strong> Currículos, contratos, boletos e certificados sempre se enviam em <strong>.PDF</strong>!</div>
+        </div>
+    </div>
+
+    <div class="hw-tab-panel" data-ext-panel="img">
+        <div class="m2a5-img-compare">
+            <div class="m2a5-img-card">
+                <div class="m2a5-img-demo solid-bg">
+                    <span class="m2a5-demo-logo"><i class="fa-solid fa-laptop-code"></i> TagsInfor</span>
+                </div>
+                <span class="m2a5-ext-badge amber">.JPG / .JPEG</span>
+                <strong>Fundo Sólido (Fotos do Dia a Dia)</strong>
+                <p>Formato de foto mais popular da internet e dos celulares. Leve e ideal para fotografias, mas <strong>não tem transparência</strong> (fica com fundo branco/sólido).</p>
+            </div>
+
+            <div class="m2a5-img-card">
+                <div class="m2a5-img-demo checker-bg">
+                    <span class="m2a5-demo-logo transparent"><i class="fa-solid fa-laptop-code"></i> TagsInfor</span>
+                </div>
+                <span class="m2a5-ext-badge purple">.PNG</span>
+                <strong>Fundo Transparente (Logotipos &amp; Selos)</strong>
+                <p>Mantém alta nitidez e suporta <strong>fundo transparente</strong> (representado pelo quadriculado) — essencial para logotipos, selos e assinaturas!</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hw-tab-panel" data-ext-panel="media">
+        <div class="lesson-daily-grid" style="margin: 0;">
+            <div class="m2a5-ext-card">
+                <span class="m2a5-ext-badge cyan">.MP3</span>
+                <strong>Música e Áudio</strong>
+                <p>Formato universal de músicas, podcasts e gravações de voz leves.</p>
+            </div>
+            <div class="m2a5-ext-card">
+                <span class="m2a5-ext-badge indigo">.MP4</span>
+                <strong>Vídeos em Geral</strong>
+                <p>Formato padrão de videoaulas, YouTube, WhatsApp e câmeras de celular.</p>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Abra o Word (ou o WordPad) e digite: "Meu nome é [Seu Nome] e este é um teste de extensões."</li>
-        <li>Vá em Arquivo > Salvar Como. Salve na Área de Trabalho com o nome "Teste Word" (ele salvará como .docx ou .rtf).</li>
-        <li>Agora, vá novamente em Salvar Como, mas mude a opção "Tipo" para PDF. Salve na Área de Trabalho com o nome "Teste PDF".</li>
-        <li>Feche o programa. Vá até a Área de Trabalho, abra os dois arquivos e veja a diferença de como o Windows trata cada um deles!</li>
-    </ol>
+<div class="lesson-clip-slot" data-clip-slot="2-5-tipos" data-clip-label="Parte 2 — Principais Extensões (PDF, DOCX, JPG, PNG, MP4)"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>⚠️ Parte 3 – Extensões Perigosas &amp; Detector de Anexos Suspeitos</h3>
+<p>Como o Windows obedece às extensões, golpistas disfarçam vírus mudando o nome do arquivo, mas mantendo o final <strong><code>.exe</code> (Executável)</strong>. Teste seu olhar de segurança nos 3 anexos recebidos abaixo:</p>
+
+<div class="hw-challenge-box" id="m2a5-detector-sim" style="border-color: rgba(239, 68, 68, 0.45);">
+    <div class="hw-challenge-top">
+        <div>
+            <span class="hw-challenge-pill" style="background: rgba(239, 68, 68, 0.16); color: #fca5a5;"><i class="fa-solid fa-shield-virus"></i> SEGURANÇA DIGITAL NA PRÁTICA</span>
+            <h4>🛡️ Detector de Anexos Suspeitos</h4>
+        </div>
+        <div class="hw-challenge-score" id="m2a5-det-score">Analisados: 0 de 3</div>
+    </div>
+
+    <div class="m2a5-det-list">
+        <div class="m2a5-det-item" data-det-id="1" data-det-safe="true">
+            <div class="m2a5-det-info">
+                <i class="fa-solid fa-file-pdf" style="color: #f87171;"></i>
+                <div>
+                    <strong>Curriculo_Joao.pdf</strong>
+                    <small>Enviado por: João Silva (candidato esperado)</small>
+                </div>
+            </div>
+            <div class="m2a5-det-btns">
+                <button type="button" class="btn btn-primary btn-sm" data-det-act="open">Abrir</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-det-act="block">Bloquear (Suspeito)</button>
+            </div>
+            <div class="m2a5-det-fb" style="display: none;"></div>
+        </div>
+
+        <div class="m2a5-det-item" data-det-id="2" data-det-safe="false">
+            <div class="m2a5-det-info">
+                <i class="fa-solid fa-file-code" style="color: #fbbf24;"></i>
+                <div>
+                    <strong>Fotos_da_Festa.exe</strong>
+                    <small>E-mail desconhecido: "Clique aqui para ver suas fotos!"</small>
+                </div>
+            </div>
+            <div class="m2a5-det-btns">
+                <button type="button" class="btn btn-primary btn-sm" data-det-act="open">Abrir</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-det-act="block" style="border-color:#ef4444;color:#fca5a5;">Bloquear (Suspeito)</button>
+            </div>
+            <div class="m2a5-det-fb" style="display: none;"></div>
+        </div>
+
+        <div class="m2a5-det-item" data-det-id="3" data-det-safe="true">
+            <div class="m2a5-det-info">
+                <i class="fa-solid fa-image" style="color: #60a5fa;"></i>
+                <div>
+                    <strong>Comprovante.jpg</strong>
+                    <small>Enviado por: Cliente conhecido via WhatsApp</small>
+                </div>
+            </div>
+            <div class="m2a5-det-btns">
+                <button type="button" class="btn btn-primary btn-sm" data-det-act="open">Abrir</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-det-act="block">Bloquear (Suspeito)</button>
+            </div>
+            <div class="m2a5-det-fb" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<div class="m2-bonus-box" id="m2a5-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a5-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade e Segurança</strong> <small>(Extensões Ocultas, .ZIP/.RAR e Atalho F12)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card" style="grid-column: 1 / -1;">
+                <div class="m2-kbd-combo"><span class="p4-os-badge win">👁️ Segurança Profissional</span></div>
+                <strong>Como Mostrar Extensões Ocultas no Windows</strong>
+                <span>Abra o <strong>Explorador de Arquivos → Exibir → Mostrar → Extensões de nomes de arquivos</strong>. Isso evita cair em golpes de extensão dupla, como <code>foto.jpg.exe</code> (onde o Windows esconde o <code>.exe</code> se essa opção estiver desligada!).</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge mobile">.ZIP / .RAR</span></div>
+                <strong>A "Mala Digital" (Arquivos Compactados)</strong>
+                <span>Servem para juntar várias fotos ou documentos em um único pacote menor e mais leve para enviar de uma vez por e-mail ou WhatsApp.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>F12</kbd></div>
+                <strong>Salvar em PDF Rapidamente no Word</strong>
+                <span>Dentro do Word, aperte <code>F12</code> para abrir direto a tela <strong>Salvar Como</strong>, mude o Tipo para <strong>PDF</strong> e salve em 2 segundos!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-5-perigosas" data-clip-label="Parte 3 — Extensões Perigosas (.exe), .ZIP e Segurança"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar a solução e marque cada passo realizado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-regular fa-file" style="color: #fbbf24;"></i> Apaguei o finalzinho ao renomear e o ícone ficou branco e não abre!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Você apagou a extensão do arquivo sem querer! Clique com o botão direito sobre ele e escolha <strong>Renomear</strong> (ou aperte <kbd>F2</kbd>).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Digite novamente o ponto e a extensão correta no final (ex.: <code>.jpg</code> para foto, <code>.docx</code> para Word ou <code>.pdf</code>) e aperte <kbd>Enter</kbd> — o ícone voltará ao normal!</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-file-circle-question" style="color: #60a5fa;"></i> Baixei um documento e ele não abre de jeito nenhum!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Seu Windows não está quebrado: falta apenas instalar ou escolher o programa certo para aquela extensão (ex.: navegador ou leitor de PDF para arquivos <code>.pdf</code>).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Clique com o botão direito no arquivo → <strong>Abrir com</strong> → escolha o navegador (Chrome/Edge) ou o aplicativo compatível.</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-file-export" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/4</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Abra o Word (ou WordPad) e digite: <em>"Meu nome é [Seu Nome] e este é um teste de extensões."</em></span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Vá em <strong>Arquivo → Salvar Como</strong> (ou aperte <kbd>F12</kbd>) e salve na Área de Trabalho como <strong>"Teste Word"</strong> (<code>.docx</code>).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Salve novamente mudando o campo <strong>Tipo</strong> para <strong>PDF</strong> com o nome <strong>"Teste PDF"</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>4. Abra os dois arquivos na Área de Trabalho, compare como o Windows trata cada um — e responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-6",
                     title: "Aula 06: Configurações básicas do Windows",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/o1FiPSv60aY",
+                    quiz: [
+                        {
+                            question: "O que acontece se você tentar remover um programa apenas arrastando o ícone dele para a Lixeira?",
+                            options: [
+                                "O programa é completamente desinstalado e libera espaço no HD na hora",
+                                "Você apaga apenas o atalho; o programa continua instalado ocupando espaço no computador",
+                                "O Windows desinstala o programa automaticamente ao reiniciar",
+                                "Todos os arquivos pessoais da pasta Documentos também são apagados"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "Jogar o ícone na Lixeira apaga só o atalho! Para remover de verdade e liberar espaço, use Configurações → Aplicativos → Desinstalar."
+                        },
+                        {
+                            question: "Ao digitar, você aperta a tecla 'Ç' e aparece o símbolo ';'. Como corrigir rapidamente o padrão do teclado?",
+                            options: [
+                                "Formatar o computador e reinstalar o Windows do zero",
+                                "Clicar em 'ENG' perto do relógio (ou apertar Windows + Barra de Espaço) e voltar para Português (Brasil ABNT2)",
+                                "Jogar o ícone do Word na Lixeira",
+                                "Desconectar o cabo de rede RJ-45 do gabinete"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O layout mudou para inglês (ENG). Trocar para Português (Brasil ABNT2) perto do relógio ou apertando Windows + Espaço resolve na hora!"
+                        },
+                        {
+                            question: "Perto do relógio do Windows, como diferenciar o ícone de internet via Cabo (RJ-45) do ícone de Wi-Fi conectado?",
+                            options: [
+                                "Cabo mostra um computadorzinho com cabo conectado; Wi-Fi mostra barrinhas/ondas de sinal sem fio",
+                                "Cabo mostra um globo cortado; Wi-Fi mostra uma engrenagem vermelha",
+                                "Os dois usam exatamente o mesmo ícone de alto-falante",
+                                "A conexão por cabo exige digitar senha do Wi-Fi toda vez que o PC liga"
+                            ],
+                            correctAnswer: 0,
+                            explanation: "No Cabo (RJ-45) aparece o desenho do computadorzinho conectado na hora; no Wi-Fi aparecem as barrinhas/arcos de sinal sem fio."
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 6</h2>
-<h3>Tema: Personalização e Configurações Básicas do Windows</h3>
-<p>Até agora, aprendemos a organizar nossos arquivos e entender os programas. Mas como fazemos para deixar o computador com a nossa cara? E se precisarmos conectar no Wi-Fi ou apagar um programa que não usamos mais? Hoje, vamos conhecer o "Painel de Controle" moderno do Windows.</p>
+<h3>Tema: Configurações Básicas do Windows</h3>
+<p>Até agora, aprendemos a organizar arquivos, pastas e extensões. Mas como fazemos para conectar o computador na internet, ajustar o som ou desinstalar um programa do jeito certo? Hoje vamos dominar o <strong>Menu de Configurações</strong> do Windows.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>⚙️ Parte 1 – O Menu de Configurações (A Engrenagem)</h3>
-<p>No passado, tudo no Windows era ajustado pelo "Painel de Controle" clássico. Hoje, a Microsoft facilitou muito as coisas. Para ajustar qualquer coisa no seu computador, basta procurar pelo ícone da <strong>Engrenagem</strong>.</p>
-<p><strong>Como acessar:</strong></p>
-<ol>
-    <li>Clique no <strong>Menu Iniciar</strong>.</li>
-    <li>Clique no ícone de engrenagem chamado <strong>Configurações</strong>.</li>
-    <li>Uma tela se abrirá com categorias bem simples: Sistema, Dispositivos, Rede, Personalização e Aplicativos.</li>
-</ol>
+<p>Para ajustar qualquer detalhe do seu computador, basta clicar no <strong>Menu Iniciar</strong> e procurar o ícone de <strong>Engrenagem (Configurações)</strong> — ou usar o atalho <kbd>Win</kbd> + <kbd>I</kbd>. <strong>Clique em cada categoria abaixo</strong> para ver o que você resolve dentro dela:</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a6-settings-box" id="m2a6-settings-panel">
+    <div class="m2a6-settings-head">
+        <i class="fa-solid fa-gear fa-spin" style="--fa-animation-duration: 12s; color: #818cf8;"></i>
+        <strong>Configurações do Windows</strong>
+        <span>Clique em uma categoria</span>
+    </div>
+    <div class="m2a6-settings-grid">
+        <button type="button" class="m2a6-set-card active" data-set-cat="sistema">
+            <span class="m2a6-set-ico blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <strong>Sistema</strong>
+            <small>Tela, som e energia</small>
+        </button>
+
+        <button type="button" class="m2a6-set-card" data-set-cat="dispositivos">
+            <span class="m2a6-set-ico purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </span>
+            <strong>Dispositivos</strong>
+            <small>Mouse, impressora, Bluetooth</small>
+        </button>
+
+        <button type="button" class="m2a6-set-card" data-set-cat="rede">
+            <span class="m2a6-set-ico green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            </span>
+            <strong>Rede e Internet</strong>
+            <small>Wi-Fi e cabo Ethernet</small>
+        </button>
+
+        <button type="button" class="m2a6-set-card" data-set-cat="personalizacao">
+            <span class="m2a6-set-ico amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            </span>
+            <strong>Personalização</strong>
+            <small>Fundo, cores e tema</small>
+        </button>
+
+        <button type="button" class="m2a6-set-card" data-set-cat="aplicativos">
+            <span class="m2a6-set-ico red">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </span>
+            <strong>Aplicativos</strong>
+            <small>Instalar e desinstalar</small>
+        </button>
+    </div>
+
+    <div class="m2a6-settings-detail" id="m2a6-settings-detail">
+        <strong style="color:#93c5fd;">🖥️ Sistema — O coração dos ajustes do dia a dia</strong>
+        <p>Aqui você ajusta o <strong>brilho da tela</strong>, o <strong>volume do som</strong>, o tempo para o PC suspender e confere quanto espaço livre resta no <strong>Armazenamento (HD/SSD)</strong>.</p>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-6-configuracoes" data-clip-label="Parte 1 — Menu de Configurações do Windows"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🎨 Parte 2 – Personalizando o seu Ambiente</h3>
-<p>A Área de Trabalho é sua mesa virtual, e você pode decorá-la como quiser.</p>
-<p><strong>Como trocar o Papel de Parede (Fundo da Tela):</strong></p>
-<ol>
-    <li>Vá para a Área de Trabalho (feche ou minimize todas as janelas).</li>
-    <li>Clique com o <strong>Botão Direito</strong> do mouse em um espaço vazio.</li>
-    <li>Escolha a opção <strong>Personalizar</strong>.</li>
-    <li>Na tela que se abrir, na seção "Tela de Fundo", você pode escolher "Imagem" e clicar em <strong>Procurar</strong> para escolher uma foto sua, ou selecionar as imagens bonitas que já vêm no Windows.</li>
-</ol>
+<p>Para trocar rapidamente o Papel de Parede: vá para a <strong>Área de Trabalho</strong> → clique com o <strong>Botão Direito</strong> em um espaço vazio → <strong>Personalizar</strong> → em <em>Tela de Fundo</em> escolha <strong>Imagem</strong> ou <strong>Cor sólida</strong> (como praticamos na Aula 3).</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
-<h3>📶 Parte 3 – Conectando-se à Internet (Wi-Fi e Cabo)</h3>
-<p>No ambiente de trabalho ou em casa, saber conectar o computador à rede é essencial.</p>
-<ul>
-    <li><strong>Conexão por Cabo:</strong> Como vimos na aula de Hardware, se você conectar o cabo de rede (RJ-45) atrás do gabinete, o Windows reconhece a internet na hora. O ícone perto do relógio mudará para o desenho de um "computadorzinho com um cabo".</li>
-    <li><strong>Conexão Wi-Fi (Sem fio):</strong> Se você usa notebook ou um PC com antena:
-        <ol style="margin-top: 8px;">
-            <li>Clique no ícone de "Globo" ou nas "Barrinhas de sinal" perto do relógio.</li>
-            <li>Escolha o nome da rede (SSID) da sua empresa ou casa.</li>
-            <li>Clique em <strong>Conectar</strong>, digite a senha com cuidado (atenção às letras maiúsculas) e pronto!</li>
-        </ol>
-    </li>
-</ul>
+<h3>📶 Parte 3 – Conectando-se à Internet (Simulador da Bandeja)</h3>
+<p>Alterne abaixo entre <strong>Cabo de Rede (RJ-45)</strong> e <strong>Wi-Fi (Sem fio)</strong> para ver como o ícone perto do relógio muda na hora — e teste conectar em uma rede Wi-Fi com senha!</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a6-net-box" id="m2a6-net-sim">
+    <div class="m2a6-net-tabs" role="tablist">
+        <button type="button" class="hw-tab-btn active" data-net-tab="cabo"><i class="fa-solid fa-network-wired"></i><span>Cabo de Rede (RJ-45)</span></button>
+        <button type="button" class="hw-tab-btn" data-net-tab="wifi"><i class="fa-solid fa-wifi"></i><span>Wi-Fi (Sem fio)</span></button>
+    </div>
 
-<h3>🗑️ Parte 4 – Como Desinstalar Programas (O jeito certo!)</h3>
-<div style="background-color: var(--bg-hover); padding: 16px; border-radius: var(--border-radius); border-left: 4px solid #ef4444; margin-bottom: 16px;">
-    <p style="margin-bottom: 0;"><strong>🚨 Erro Clássico:</strong> Querer apagar um programa simplesmente jogando o ícone dele na Lixeira não apaga o programa, apenas exclui o atalho! O programa continuará roubando espaço no seu HD.</p>
+    <div class="m2a6-net-stage">
+        <!-- Painel Cabo -->
+        <div class="m2a6-net-panel active" data-net-panel="cabo">
+            <div class="m2a6-cabo-card">
+                <div class="m2a6-cabo-ico"><i class="fa-solid fa-desktop"></i></div>
+                <div>
+                    <strong>Conexão Instantânea via Cabo (Ethernet)</strong>
+                    <p>Basta plugar o cabo <strong>RJ-45</strong> atrás do gabinete ou notebook: o Windows conecta automaticamente, <strong>sem precisar digitar senha</strong>, e exibe o ícone de <strong>computadorzinho conectado</strong> perto do relógio.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel Wi-Fi -->
+        <div class="m2a6-net-panel" data-net-panel="wifi">
+            <p class="m2a6-wifi-hint" id="m2a6-wifi-hint">👉 Clique em uma das redes Wi-Fi disponíveis abaixo para digitar a senha e conectar:</p>
+            <div class="m2a6-wifi-list">
+                <div class="m2a6-wifi-item" data-wifi-ssid="WiFi_Escritorio">
+                    <button type="button" class="m2a6-wifi-row">
+                        <span><i class="fa-solid fa-wifi"></i> <strong>WiFi_Escritorio</strong> <small class="m2a6-wifi-tag">Segura</small></span>
+                        <span class="m2a6-wifi-state" data-wifi-status>Disponível</span>
+                    </button>
+                    <div class="m2a6-wifi-passbox" style="display: none;">
+                        <input type="password" class="m2a6-wifi-input" placeholder="Digite qualquer senha teste (ex: 123456)" value="TagsInfor2026">
+                        <button type="button" class="btn btn-primary btn-sm" data-wifi-connect>Conectar</button>
+                    </div>
+                </div>
+
+                <div class="m2a6-wifi-item" data-wifi-ssid="Casa_5G">
+                    <button type="button" class="m2a6-wifi-row">
+                        <span><i class="fa-solid fa-wifi"></i> <strong>Casa_5G</strong> <small class="m2a6-wifi-tag">Segura</small></span>
+                        <span class="m2a6-wifi-state" data-wifi-status>Disponível</span>
+                    </button>
+                    <div class="m2a6-wifi-passbox" style="display: none;">
+                        <input type="password" class="m2a6-wifi-input" placeholder="Digite qualquer senha teste (ex: 123456)" value="MinhaCasa5G">
+                        <button type="button" class="btn btn-primary btn-sm" data-wifi-connect>Conectar</button>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top: 10px; text-align: right;">
+                <button type="button" class="btn btn-secondary btn-sm" id="m2a6-wifi-disconnect" style="display: none;"><i class="fa-solid fa-link-slash"></i> Desconectar Wi-Fi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Tarefas simulada perto do relógio -->
+    <div class="m2a6-tray-preview">
+        <div class="m2a6-tray-status-text" id="m2a6-tray-label">
+            <span class="m2a6-dot-status on"></span>
+            <span><strong>Ethernet (Cabo):</strong> Acesso à Internet</span>
+        </div>
+        <div class="m2a6-tray-clock-group">
+            <span class="m2a6-tray-net-ico connected" id="m2a6-tray-icon" title="Status da Rede">
+                <i class="fa-solid fa-network-wired"></i>
+            </span>
+            <span class="m2a6-tray-lang">POR</span>
+            <span class="m2a6-tray-clock">14:32</span>
+        </div>
+    </div>
 </div>
-<p><strong>O passo a passo correto:</strong></p>
-<ol>
-    <li>Abra o Menu Iniciar e clique em <strong>Configurações</strong> (a engrenagem).</li>
-    <li>Clique na categoria <strong>Aplicativos</strong>.</li>
-    <li>O Windows vai listar tudo o que está instalado. Role a lista, encontre o programa que deseja remover e dê um clique nele.</li>
-    <li>Clique no botão <strong>Desinstalar</strong> e siga os passos na tela. O Windows removerá todas as raízes desse programa do seu computador de forma limpa e segura.</li>
-</ol>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="2-6-internet" data-clip-label="Parte 3 — Conectando via Cabo RJ-45 e Wi-Fi"></div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>O teclado está digitando errado (Aperto o "Ç" e sai o símbolo ";").</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> O padrão do seu teclado foi alterado. Perto do relógio, procure as letras "POR" ou "ENG". Clique nelas e mude para Português (Brasil ABNT2). Isso fará as teclas voltarem a bater com as letras impressas no plástico.</p>
-        </li>
-        <li><strong>O som do computador sumiu.</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Primeiro, olhe perto do relógio se o ícone do alto-falante não está com um "X" (Mudo). Depois, confira fisicamente se o cabo da caixa de som verde (P2) não se soltou do gabinete.</p>
-        </li>
-    </ul>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>🗑️ Parte 4 – Como Desinstalar Programas (Lixeira vs. Jeito Certo)</h3>
+<p>Teste os dois botões abaixo e observe o que acontece com o <strong>espaço livre do seu HD</strong>:</p>
+
+<div class="m2a6-uninst-box" id="m2a6-uninstall-sim">
+    <div class="m2a6-hd-meter">
+        <div class="m2a6-hd-top">
+            <span><i class="fa-solid fa-hard-drive"></i> Disco Local (C:)</span>
+            <strong id="m2a6-hd-pct" class="warn">Espaço usado: 90%</strong>
+        </div>
+        <div class="m2a6-hd-track">
+            <div class="m2a6-hd-fill warn" id="m2a6-hd-fill" style="width: 90%;"></div>
+        </div>
+    </div>
+
+    <div class="m2a6-app-card" id="m2a6-app-card">
+        <div class="m2a6-app-left">
+            <div class="m2a6-app-ico"><i class="fa-solid fa-cubes"></i></div>
+            <div>
+                <strong>Programa_Antigo</strong>
+                <small id="m2a6-app-meta">Tamanho instalado no HD: <strong>2 GB</strong></small>
+            </div>
+        </div>
+        <span class="m2a6-app-pill installed" id="m2a6-app-pill">Instalado</span>
+    </div>
+
+    <div class="m2-sim-actions" style="margin-top: 14px; margin-bottom: 10px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a6-btn-trash" style="border-color: #ef4444; color: #fca5a5;">
+            <i class="fa-solid fa-trash-can"></i> Jogar ícone na Lixeira
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="m2a6-btn-proper">
+            <i class="fa-solid fa-gear"></i> Configurações &gt; Aplicativos &gt; Desinstalar
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a6-btn-reset-uninst" style="display: none;">
+            <i class="fa-solid fa-rotate-left"></i> Resetar Simulação
+        </button>
+    </div>
+
+    <div class="m2a6-uninst-fb" id="m2a6-uninst-fb" style="display: none;"></div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Altere o Papel de Parede do seu computador para uma imagem que você goste (ou para a cor preta sólida).</li>
-        <li>Desconecte o Wi-Fi do seu computador (se estiver no notebook) e conecte novamente digitando a senha.</li>
-        <li>Abra as Configurações > Aplicativos, procure o programa "Calculadora" (Apenas olhe! Não clique em desinstalar, apenas faça o caminho para saber onde ele fica).</li>
-    </ol>
+<div class="m2-bonus-box" id="m2a6-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a6-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade (Atalhos de Configurações)</strong> <small>(Win+I, Win+A e Win+Espaço)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>I</kbd></div>
+                <strong>Abrir Configurações Direto</strong>
+                <span>Abre a tela de Configurações na hora, sem precisar procurar o ícone da engrenagem no Menu Iniciar.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>A</kbd></div>
+                <strong>Painel Rápido (Wi-Fi, Som e Brilho)</strong>
+                <span>Abre instantaneamente o painel lateral/rápido do Windows 10 e 11 para ligar Wi-Fi, Bluetooth e ajustar volume ou brilho.</span>
+            </div>
+            <div class="m2-shortcut-card" style="grid-column: 1 / -1;">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>Barra de Espaço</kbd></div>
+                <strong>Consertar o "Ç" em 1 Segundo (ENG → POR ABNT2)</strong>
+                <span>O teclado começou a digitar <code>;</code> no lugar do <code>Ç</code>? Aperte <strong>Windows + Barra de Espaço</strong> para alternar o idioma do teclado de volta para <strong>POR (Brasil ABNT2)</strong> na hora!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-6-desinstalar" data-clip-label="Parte 4 — Desinstalar Programas do Jeito Certo e Atalhos"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar a solução e marque cada verificação:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-keyboard" style="color: #fbbf24;"></i> O teclado está digitando errado (aperto "Ç" e sai ";")!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>O idioma do teclado mudou para inglês. Perto do relógio, clique em <strong>ENG</strong> ou <strong>POR</strong> e selecione <strong>Português (Brasil ABNT2)</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Truque rápido: aperte <kbd>Win</kbd> + <kbd>Barra de Espaço</kbd> para voltar ao <strong>POR ABNT2</strong> instantaneamente!</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-volume-xmark" style="color: #f87171;"></i> O som do computador sumiu!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Olhe perto do relógio (ou aperte <kbd>Win</kbd> + <kbd>A</kbd>) e verifique se o ícone de alto-falante não está com um <strong>"X" (Mudo)</strong> ou no volume zero.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Confira fisicamente se o cabo verde <strong>(P2)</strong> da caixa de som ou fone não se soltou atrás do gabinete (ou se a caixinha está ligada).</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-sliders" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Aperte <kbd>Win</kbd> + <kbd>I</kbd> para abrir as Configurações e explore rapidamente as categorias <strong>Sistema</strong> e <strong>Personalização</strong>.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Confira perto do relógio se o ícone de rede está no Cabo ou Wi-Fi (se estiver no notebook, teste desconectar e reconectar o Wi-Fi).</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Vá em <strong>Configurações → Aplicativos</strong> e encontre a <strong>Calculadora</strong> (apenas visualize o caminho, sem desinstalar) — e responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {
                     id: "2-7",
                     title: "Aula 07: Atualizações e segurança no sistema",
-                    duration: "Leitura (20 min)",
+                    duration: "Leitura & Prática (25 min)",
                     videoUrl: "https://www.youtube.com/embed/o1FiPSv60aY",
+                    quiz: [
+                        {
+                            question: "Qual é a função mais importante do Windows Update no seu computador?",
+                            options: [
+                                "Apagar suas fotos e documentos antigos automaticamente",
+                                "Fechar brechas de segurança contra vírus/hackers e corrigir falhas do sistema",
+                                "Substituir o mouse e o teclado por comandos de voz",
+                                "Desconectar o computador da internet definitivamente"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O Windows Update funciona como o mecânico do PC: baixa correções oficiais da Microsoft que fecham falhas de segurança exploradas por vírus e hackers."
+                        },
+                        {
+                            question: "Sobre proteção contra vírus no Windows 10 e Windows 11, qual afirmação está correta?",
+                            options: [
+                                "É obrigatório instalar dois antivírus pagos diferentes ao mesmo tempo para ficar seguro",
+                                "O Windows já vem com o Segurança do Windows (Windows Defender), um antivírus gratuito, nativo e eficiente",
+                                "Computadores com Windows nunca pegam vírus e não precisam de nenhum antivírus",
+                                "O Windows Defender só funciona se o cabo de rede estiver desligado"
+                            ],
+                            correctAnswer: 1,
+                            explanation: "O Windows Defender já vem integrado e gratuito no Windows 10/11, bloqueando ameaças automaticamente — e instalar dois antivírus ao mesmo tempo trava o PC!"
+                        },
+                        {
+                            question: "Você está apenas lendo uma notícia na internet e, de repente, a tela escurece (UAC) pedindo permissão para um arquivo desconhecido. O que fazer?",
+                            options: [
+                                "Clicar em 'Sim' rápido para a janela sumir",
+                                "Puxar o computador da tomada imediatamente",
+                                "Clicar em 'Não' imediatamente, pois você não pediu nenhuma instalação e pode ser um vírus",
+                                "Digitar a senha do banco na tela"
+                            ],
+                            correctAnswer: 2,
+                            explanation: "A Tela Escura (UAC) é a última barreira de defesa: só clique em 'Sim' quando VOCÊ mesmo baixou e iniciou a instalação de um programa confiável!"
+                        }
+                    ],
                     content: `<h2>📘 Apostila – Módulo 2 | Aula 7</h2>
 <h3>Tema: Atualizações e Segurança do Sistema</h3>
-<p>Sabe aquela mensagem chata de "Atualizando o Windows, não desligue o computador" bem na hora em que você está com pressa? Muitas pessoas odeiam isso, mas hoje vamos entender por que essa é a ação mais importante para a saúde e a segurança da sua máquina.</p>
+<p>Sabe aquela mensagem de <em>"Atualizando o Windows, não desligue o computador"</em> bem na hora em que você está com pressa? Hoje você vai entender por que o <strong>Windows Update</strong>, o <strong>Windows Defender</strong> e a <strong>Tela Escura (UAC)</strong> são o escudo que protege o seu computador todos os dias.</p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🔄 Parte 1 – Windows Update (O Mecânico do PC)</h3>
-<p>Imagine que o Windows é uma casa recém-construída. Com o tempo, os engenheiros descobrem que uma fechadura veio com defeito ou que o telhado pode vazar. As <strong>Atualizações</strong> são os "consertos" que a Microsoft envia pela internet para reforçar a sua casa.</p>
-<p>A ferramenta que faz isso se chama <strong>Windows Update</strong>.</p>
-<ul>
-    <li><strong>Por que atualizar?</strong> Além de trazer novos recursos e mudar o visual, as atualizações fecham "buracos" de segurança que os hackers descobrem. Um computador desatualizado é um alvo fácil para vírus.</li>
-    <li><strong>Como verificar se o seu PC está atualizado:</strong>
-        <ol style="margin-top: 8px;">
-            <li>Clique no Menu Iniciar e depois em <strong>Configurações</strong> (Engrenagem).</li>
-            <li>Vá na seção <strong>Atualização e Segurança</strong> (ou Windows Update).</li>
-            <li>Clique no botão <strong>Verificar se há atualizações</strong>. Se houver alguma pendente, o Windows vai baixar e instalar sozinho.</li>
-        </ol>
-    </li>
-</ul>
+<p>Imagine o Windows como uma casa: com o tempo, os engenheiros descobrem falhas nas fechaduras e enviam "consertos" oficiais pela internet para fechar qualquer brecha de segurança. <strong>Teste abaixo o Simulador do Windows Update:</strong></p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a7-sim-box" id="m2a7-update-sim">
+    <div class="m2a7-win-head">
+        <i class="fa-brands fa-windows" style="color: #60a5fa;"></i>
+        <strong>Configurações → Windows Update</strong>
+    </div>
+    <div class="m2a7-upd-row">
+        <div class="m2a7-upd-icon idle" id="m2a7-upd-icon"><i class="fa-solid fa-arrows-rotate"></i></div>
+        <div class="m2a7-upd-info">
+            <strong id="m2a7-upd-title">Atualizações disponíveis para verificação</strong>
+            <small id="m2a7-upd-sub">Última verificação: há 3 dias</small>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="m2a7-btn-check-upd">
+            <i class="fa-solid fa-rotate"></i> 🔄 Verificar se há atualizações
+        </button>
+    </div>
+
+    <div class="m2a7-prog-wrap" id="m2a7-upd-prog-wrap" style="display: none;">
+        <div class="m2a7-prog-top">
+            <span id="m2a7-upd-stage">Verificando...</span>
+            <strong id="m2a7-upd-pct">0%</strong>
+        </div>
+        <div class="m2a7-prog-track">
+            <div class="m2a7-prog-fill" id="m2a7-upd-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <div class="m2a7-status-banner ok" id="m2a7-upd-done" style="display: none;">
+        <i class="fa-solid fa-circle-check"></i>
+        <span><strong>✅ Você está atualizado!</strong> Brechas de segurança fechadas e sistema reforçado.</span>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-7-update" data-clip-label="Parte 1 — Windows Update e Por que Atualizar"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
 
 <h3>🛡️ Parte 2 – Antivírus e Windows Defender (O Segurança da Porta)</h3>
-<p>Antigamente, quando você comprava um computador, a primeira coisa a fazer era pagar por um antivírus pesado (como Avast, AVG ou Norton). Hoje as coisas mudaram!</p>
-<p>O Windows 10 e o Windows 11 já vêm com um antivírus excelente, gratuito e embutido no sistema: o <strong>Segurança do Windows</strong> (Windows Defender).</p>
-<ul>
-    <li>Ele funciona de forma invisível. Se você baixar um arquivo perigoso da internet, ele bloqueia automaticamente e manda uma notificação no canto da tela.</li>
-    <li><strong>Como fazer uma verificação manual (Procurar vírus):</strong>
-        <ol style="margin-top: 8px;">
-            <li>Vá no Menu Iniciar e digite <strong>Segurança do Windows</strong>.</li>
-            <li>Clique em <strong>Proteção contra vírus e ameaças</strong>.</li>
-            <li>Clique no botão <strong>Verificação Rápida</strong>. O sistema vai varrer o computador procurando invasores e apagar o que achar de errado.</li>
-        </ol>
-    </li>
-</ul>
+<p>O Windows 10 e o Windows 11 já vêm com um antivírus excelente, gratuito e embutido: o <strong>Segurança do Windows (Windows Defender)</strong>. Ele trabalha em silêncio e bloqueia arquivos perigosos na hora. <strong>Teste a verificação e o bloqueio abaixo:</strong></p>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="m2a7-sim-box m2a7-def-wrap" id="m2a7-defender-sim">
+    <div class="m2a7-win-head">
+        <i class="fa-solid fa-shield-halved" style="color: #34d399;"></i>
+        <strong>Segurança do Windows → Proteção contra vírus e ameaças</strong>
+    </div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border-left: 4px solid #f59e0b; margin-bottom: 24px;">
-    <h3 style="margin-top: 0; color: #f59e0b;">⚠️ Parte 3 – Permissões de Administrador (A Tela Escura)</h3>
-    <p>Você já foi instalar um programa e, de repente, a tela inteira escureceu e apareceu uma caixa perguntando: <em>"Deseja permitir que este aplicativo faça alterações no seu dispositivo?"</em></p>
-    <p>Isso se chama <strong>Controle de Conta de Usuário (UAC)</strong>. É a última linha de defesa do Windows.</p>
-    <ul>
-        <li>O computador está dizendo: "Olha, tem um programa querendo mexer profundamente no sistema. Foi você quem pediu?"</li>
-        <li>Se você estiver instalando um programa que você baixou (ex: Google Chrome, Zoom), clique em <strong>Sim</strong>.</li>
-        <li><strong>ALERTA:</strong> Se você estiver apenas navegando na internet e essa tela aparecer "do nada", clique em <strong>Não</strong> imediatamente! Pode ser um vírus tentando entrar sem ser convidado.</li>
-    </ul>
+    <div class="m2a7-def-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="m2a7-btn-scan">
+            <i class="fa-solid fa-shield-virus"></i> 🛡️ Iniciar Verificação Rápida
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="m2a7-btn-threat" style="border-color: #f59e0b; color: #fde68a;">
+            <i class="fa-solid fa-bug"></i> 🧪 Simular Download Suspeito
+        </button>
+    </div>
+
+    <div class="m2a7-prog-wrap" id="m2a7-scan-prog-wrap" style="display: none;">
+        <div class="m2a7-prog-top">
+            <span id="m2a7-scan-files">Arquivos verificados: 0</span>
+            <strong id="m2a7-scan-pct">0%</strong>
+        </div>
+        <div class="m2a7-prog-track">
+            <div class="m2a7-prog-fill green" id="m2a7-scan-bar" style="width: 0%;"></div>
+        </div>
+    </div>
+
+    <div class="m2a7-status-banner ok" id="m2a7-scan-done" style="display: none;">
+        <i class="fa-solid fa-shield-check"></i>
+        <span><strong>✅ Nenhuma ameaça encontrada.</strong> Seu computador está protegido (14.820 arquivos verificados).</span>
+    </div>
+
+    <!-- Notificação estilo Windows no canto do card -->
+    <div class="m2a7-win-toast" id="m2a7-threat-toast" style="display: none;">
+        <div class="m2a7-toast-ico"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="m2a7-toast-body">
+            <strong>⚠️ Ameaça bloqueada!</strong>
+            <span>O Windows Defender impediu um arquivo perigoso (<code>Premio_Rapido.exe</code>) antes que ele infectasse seu PC.</span>
+        </div>
+        <button type="button" class="m2a7-toast-close" id="m2a7-toast-close" aria-label="Fechar aviso">&times;</button>
+    </div>
 </div>
 
-<hr style="border-color: var(--border-color); margin: 32px 0;">
+<div class="lesson-clip-slot" data-clip-slot="2-7-defender" data-clip-label="Parte 2 — Segurança do Windows (Windows Defender)"></div>
 
-<div style="background-color: var(--bg-hover); padding: 24px; border-radius: var(--border-radius); border: 1px solid var(--accent-color); margin-bottom: 24px;">
-    <h3 style="margin-top: 0;">🛠️ Guia Rápido: Resolução de Problemas no Dia a Dia</h3>
-    <ul>
-        <li><strong>Fui desligar o computador para ir embora e ele começou a atualizar e demorar muito.</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Paciência é a única solução segura. Nunca tire o computador da tomada durante esse processo. O Windows está trocando arquivos vitais. Se você desligar à força, o sistema corrompe e o computador pode não ligar no dia seguinte.</p>
-        </li>
-        <li><strong>Tentei baixar um programa para o trabalho, mas o Windows Defender bloqueou dizendo que é vírus.</strong>
-            <p style="margin-bottom: 16px;"><em>A solução:</em> Confie no Windows. Muitas vezes programas "piratas" ou baixados de sites suspeitos vêm com vírus escondidos. O bloqueio é para a sua segurança.</p>
-        </li>
-        <li><strong>Meu computador ficou extremamente lento de repente!</strong>
-            <p style="margin-bottom: 0;"><em>A solução:</em> Vá no Windows Update e veja se ele está baixando uma atualização grande em segundo plano. Se estiver, deixe ele terminar e reinicie a máquina. Ela voltará a ficar rápida.</p>
-        </li>
-    </ul>
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<h3>⚠️ Parte 3 – Permissões de Administrador (Desafio da Tela Escura / UAC)</h3>
+<p>Quando algum programa tenta alterar arquivos profundos do sistema, o Windows escurece a tela com o <strong>Controle de Conta de Usuário (UAC)</strong>. <strong>Escolha cada cenário abaixo e decida se clica em SIM ou NÃO:</strong></p>
+
+<div class="hw-challenge-box" id="m2a7-uac-sim" style="border-color: rgba(245, 158, 11, 0.45);">
+    <div class="hw-challenge-top">
+        <div>
+            <span class="hw-challenge-pill" style="background: rgba(245, 158, 11, 0.16); color: #fde68a;"><i class="fa-solid fa-user-shield"></i> ÚLTIMA LINHA DE DEFESA</span>
+            <h4>🖥️ Desafio Interativo da Tela Escura (UAC)</h4>
+        </div>
+        <div class="hw-challenge-score" id="m2a7-uac-score">Acertos: 0 de 2</div>
+    </div>
+
+    <div class="m2a7-scen-grid">
+        <button type="button" class="m2a7-scen-btn" data-uac-scen="chrome">
+            <span class="m2a7-scen-badge">Cenário 1</span>
+            <strong>Instalação que VOCÊ pediu</strong>
+            <small>"Você baixou o Google Chrome no site oficial e clicou para instalar."</small>
+        </button>
+        <button type="button" class="m2a7-scen-btn" data-uac-scen="promo">
+            <span class="m2a7-scen-badge warn">Cenário 2</span>
+            <strong>Janela que apareceu DO NADA</strong>
+            <small>"Você está apenas lendo uma notícia na internet e a tela escureceu pedindo permissão para 'Promo_Gratis.exe'."</small>
+        </button>
+    </div>
+
+    <!-- Janela UAC simulada com fundo escurecido -->
+    <div class="m2a7-uac-backdrop" id="m2a7-uac-stage" style="display: none;">
+        <div class="m2a7-uac-dialog">
+            <div class="m2a7-uac-bar">
+                <span><i class="fa-solid fa-shield-halved"></i> Controle de Conta de Usuário</span>
+            </div>
+            <div class="m2a7-uac-body">
+                <h4>Deseja permitir que este aplicativo faça alterações no seu dispositivo?</h4>
+                <div class="m2a7-uac-appbox" id="m2a7-uac-appbox"></div>
+                <div class="m2a7-uac-btns">
+                    <button type="button" class="btn btn-primary btn-sm" data-uac-ans="sim">Sim</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-uac-ans="nao">Não</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="m2a7-uac-fb" id="m2a7-uac-fb" style="display: none;"></div>
 </div>
 
-<div style="background-color: var(--bg-main); padding: 24px; border-radius: var(--border-radius); border: 1px dashed var(--border-color);">
-    <h3 style="margin-top: 0;">🧠 Atividade Final da Aula (Prática no Computador)</h3>
-    <p><strong>📝 Mão na massa:</strong></p>
-    <ol style="margin-bottom: 0;">
-        <li>Abra o Menu Iniciar, pesquise por "Windows Update" e veja se o computador que você está usando agora está atualizado ou se precisa baixar algo.</li>
-        <li>Abra a "Segurança do Windows" e faça uma Verificação Rápida. Aguarde terminar e anote no caderno se alguma ameaça foi encontrada.</li>
-        <li>Debata com seu colega: Você já perdeu algum arquivo por causa de vírus no pendrive? Como o Windows Defender poderia ter ajudado?</li>
-    </ol>
+<div class="m2-bonus-box" id="m2a7-bonus-box">
+    <button type="button" class="m2-bonus-trigger" id="m2a7-bonus-toggle">
+        <span><i class="fa-solid fa-rocket" style="color: #fbbf24;"></i> <strong>🚀 Bônus: Modo Produtividade e Segurança</strong> <small>(Horário Ativo, Win+I e Regra dos Antivírus)</small></span>
+        <i class="fa-solid fa-chevron-down m2-bonus-chevron"></i>
+    </button>
+    <div class="m2-bonus-body">
+        <div class="m2-shortcuts-grid">
+            <div class="m2-shortcut-card" style="grid-column: 1 / -1;">
+                <div class="m2-kbd-combo"><span class="p4-os-badge win">⏰ Sem Reinícios Surpresa</span></div>
+                <strong>Configure o "Horário Ativo" no Windows Update</strong>
+                <span>Dentro do Windows Update, clique em <strong>Alterar horário ativo</strong> e informe seu horário de trabalho (ex.: <strong>08h às 18h</strong>). Assim, o Windows só reinicia para atualizar fora do seu expediente!</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><kbd>Win</kbd> + <kbd>I</kbd></div>
+                <strong>Abrir Configurações Direto</strong>
+                <span>Pula o Menu Iniciar e abre a tela de Configurações em 1 segundo para checar o Windows Update.</span>
+            </div>
+            <div class="m2-shortcut-card">
+                <div class="m2-kbd-combo"><span class="p4-os-badge mobile">🛡️ Regra de Ouro</span></div>
+                <strong>Nunca Instale 2 Antivírus ao Mesmo Tempo</strong>
+                <span>Dois antivírus rodando juntos competem pelos mesmos arquivos, travam o computador e podem até anular a proteção um do outro. O <strong>Windows Defender</strong> já dá conta do recado!</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="lesson-clip-slot" data-clip-slot="2-7-uac" data-clip-label="Parte 3 — Tela Escura (UAC) e Regras de Segurança"></div>
+
+<hr style="border-color: var(--border-color); margin: 28px 0;">
+
+<div class="hw-trouble-box">
+    <div class="lesson-visual-title"><i class="fa-solid fa-screwdriver-wrench"></i> Guia Rápido: Resolução de Problemas no Dia a Dia</div>
+    <p class="lesson-visual-lead">Clique no problema para revelar a solução e marque cada passo realizado:</p>
+
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-triangle-exclamation" style="color: #ef4444;"></i> Fui desligar o PC para ir embora e ele começou a atualizar e demorar muito!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <div class="m2a7-danger-alert">
+                    <i class="fa-solid fa-plug-circle-xmark"></i>
+                    <span><strong>🚨 ATENÇÃO MÁXIMA: NUNCA tire o computador da tomada durante a atualização!</strong> O Windows está trocando arquivos vitais — desligar à força pode corromper o sistema e impedir o PC de ligar.</span>
+                </div>
+                <label class="hw-check-item"><input type="checkbox"> <span>Aguarde com paciência até a tela concluir os 100% e desligar/reiniciar sozinha com segurança.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se for notebook, certifique-se de deixá-lo conectado na tomada até finalizar para a bateria não acabar no meio.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-shield-virus" style="color: #fbbf24;"></i> Tentei baixar um programa para o trabalho, mas o Windows Defender bloqueou!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span><strong>Confie no Windows Defender!</strong> Programas "piratas" ou baixados de sites cheios de botões falsos de download costumam esconder vírus.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Apague o arquivo suspeito e procure sempre baixar somente no <strong>site oficial</strong> do fabricante do programa.</span></label>
+            </div>
+        </div>
+
+        <div class="hw-acc-item">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-gauge-simple" style="color: #60a5fa;"></i> Meu computador ficou extremamente lento de repente!</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/2</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>Aperte <kbd>Win</kbd> + <kbd>I</kbd> → <strong>Windows Update</strong> e veja se ele está baixando ou instalando uma atualização grande em segundo plano.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>Se estiver atualizando, deixe terminar e clique em <strong>Reiniciar agora</strong> — a velocidade normal volta logo depois!</span></label>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="hw-trouble-box" style="border-style: dashed; margin-top: 20px;">
+    <div class="lesson-visual-title"><i class="fa-solid fa-list-check" style="color: #34d399;"></i> 🧠 Atividade Final da Aula (Mão na Massa — Marque Conforme Concluir)</div>
+    <div class="hw-accordion">
+        <div class="hw-acc-item open">
+            <button type="button" class="hw-acc-trigger" data-acc-toggle>
+                <span class="hw-acc-title"><i class="fa-solid fa-shield-halved" style="color: #818cf8;"></i> Checklist Prático no Computador</span>
+                <span class="hw-acc-meta"><span class="hw-acc-progress">0/3</span> <i class="fa-solid fa-chevron-down hw-acc-chevron"></i></span>
+            </button>
+            <div class="hw-acc-body">
+                <label class="hw-check-item"><input type="checkbox"> <span>1. Aperte <kbd>Win</kbd> + <kbd>I</kbd>, abra o <strong>Windows Update</strong> e verifique se o seu PC está atualizado ou se há correções pendentes.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>2. Abra o <strong>Segurança do Windows</strong> no Menu Iniciar e faça uma <strong>Verificação Rápida</strong> real para conferir se o PC está limpo.</span></label>
+                <label class="hw-check-item"><input type="checkbox"> <span>3. Reflita sobre uma situação real (ex.: vírus em pendrive ou pop-up suspeito) e responda ao <strong>Mini-Quiz</strong> abaixo!</span></label>
+            </div>
+        </div>
+    </div>
 </div>`
                 },
                 {

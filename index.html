@@ -61,7 +61,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="icon" type="image/png" href="/public/favicon.png">
-    <link rel="stylesheet" href="/public/assets/css/landing.css?v=9">
+    <link rel="stylesheet" href="/public/assets/css/landing.css?v=12">
 </head>
 
 <body>
@@ -342,21 +342,25 @@
             <form id="form-auth-register" class="auth-form" style="display: none;">
                 <div class="form-group">
                     <label>Nome Completo *</label>
-                    <input type="text" name="nome" required placeholder="Seu nome completo">
+                    <input type="text" id="reg-nome-input" name="nome" required placeholder="Nome e sobrenome (como sairá no certificado)">
+                    <small id="reg-nome-hint" class="field-hint"></small>
                 </div>
                 <div class="form-row-2">
                     <div class="form-group">
                         <label>CPF *</label>
-                        <input type="text" id="reg-cpf-input" name="cpf" required maxlength="14" placeholder="000.000.000-00">
+                        <input type="text" id="reg-cpf-input" name="cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00">
+                        <small id="reg-cpf-hint" class="field-hint"></small>
                     </div>
                     <div class="form-group">
                         <label>WhatsApp *</label>
-                        <input type="tel" name="telefone" required placeholder="(92) 99999-9999">
+                        <input type="tel" id="reg-tel-input" name="telefone" required maxlength="15" inputmode="tel" placeholder="(92) 99999-9999">
+                        <small id="reg-tel-hint" class="field-hint"></small>
                     </div>
                 </div>
                 <div class="form-group">
                     <label>E-mail Principal *</label>
-                    <input type="email" name="email" required placeholder="seu@email.com">
+                    <input type="email" id="reg-email-input" name="email" required placeholder="seu@email.com">
+                    <small id="reg-email-hint" class="field-hint"></small>
                 </div>
                 <div class="form-group">
                     <label>Criar Senha (mín. 6 caracteres) *</label>
@@ -396,8 +400,8 @@
         <span id="toast-message">Mensagem enviada com sucesso!</span>
     </div>
 
-    <script src="/public/assets/js/config.js?v=11"></script>
-    <script src="/public/assets/js/landing.js?v=11"></script>
+    <script src="/public/assets/js/config.js?v=12"></script>
+    <script src="/public/assets/js/landing.js?v=12"></script>
 </body>
 
 </html>
